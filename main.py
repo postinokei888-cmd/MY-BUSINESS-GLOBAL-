@@ -303,9 +303,18 @@ def market():
                     <p class="seller">Boutique Gamma · Conakry · Guinée</p>
                     <button>Voir l'annonce</button>
                 </div>
+                    <div class="product">
+                    <div class="photo">⌚</div>
+                    <h3>Montre classique</h3>
+                    <p class="category">Accessoires</p>
+                    <p class="etat">Neuf</p>
+                    <p class="price">500 SLE</p>
+                    <p class="seller">Boutique Delta · Freetown · Sierra Leone</p>
+                    <button>Voir l'annonce</button>
+                </div>
             </div>
         </main>
-
+          
         <script>
             function filterProducts() {
                 const query = document.getElementById("search").value.toLowerCase();
