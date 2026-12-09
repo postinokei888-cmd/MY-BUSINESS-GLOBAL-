@@ -361,7 +361,15 @@ def market():
 
   <input id="pointure" type="number" placeholder="Pointure">
 
-  <input id="ville" type="text" placeholder="Ville">
+  <select id="ville">
+  <option value="">Toutes les villes</option>
+  <option value="Conakry">Conakry</option>
+  <option value="Nzérékoré">Nzérékoré</option>
+  <option value="Freetown">Freetown</option>
+  <option value="Beyla">Beyla</option>
+  <option value="Kindia">Kindia</option>
+  <option value="Labé">Labé</option>
+</select>
 
   <input id="min" type="number" placeholder="Prix minimum">
 
