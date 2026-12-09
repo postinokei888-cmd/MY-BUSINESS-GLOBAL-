@@ -207,18 +207,19 @@ def market():
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT name, category, state, price, currency,
-               country, city, size, shop, photo
-        FROM products
-        ORDER BY id DESC
-    """)
-    annonces = cursor.fetchall()
+        cursor.execute("""
+    SELECT id, name, category, state, price, currency,
+           country, city, size, shop, photo
+    FROM products
+    ORDER BY id DESC
+""")
+annonces = cursor.fetchall()
     conn.close()
 
     produits_html = ""
 
     for a in annonces:
-        nom, categorie, etat, prix, devise, pays, ville, taille, boutique, photo = a
+        identifiant, nom, categorie, etat, prix, devise, pays, ville, taille, boutique, photo = a
 
         nom = html_lib.escape(str(nom))
         categorie = html_lib.escape(str(categorie or ""))
@@ -247,7 +248,7 @@ def market():
             <p class="price">{prix_affiche} {devise}</p>
             <p class="currency">{devise}</p>
             <p class="seller">{boutique} · {ville} · {pays}</p>
-            <button>Voir l'annonce</button>
+            <a href="/produit/{identifiant}" style="display:block;margin:10px;padding:10px;background:#123b70;color:white;text-align:center;text-decoration:none;border-radius:7px;">Voir l'annonce</a>
         </div>
         """
 
@@ -629,4 +630,64 @@ async def enregistrer_annonce(
         <h1>Annonce enregistrée avec succès !</h1>
         <p>Votre produit est maintenant enregistré.</p>
         <a href="/market">Retour à MY MARKET</a>
+    """)
+    @app.get("/produit/{identifiant}", response_class=HTMLResponse)
+def details_produit(identifiant: int):
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT name, category, state, price, currency,
+               country, city, size, shop, photo
+        FROM products
+        WHERE id = ?
+    """, (identifiant,))
+
+    produit = cursor.fetchone()
+    conn.close()
+
+    if produit is None:
+        return HTMLResponse("Produit introuvable.", status_code=404)
+
+    nom, categorie, etat, prix, devise, pays, ville, taille, boutique, photo = produit
+
+    nom = html_lib.escape(str(nom))
+    categorie = html_lib.escape(str(categorie or ""))
+    etat = html_lib.escape(str(etat or ""))
+    devise = html_lib.escape(str(devise or ""))
+    pays = html_lib.escape(str(pays or ""))
+    ville = html_lib.escape(str(ville or ""))
+    taille = html_lib.escape(str(taille or ""))
+    boutique = html_lib.escape(str(boutique or ""))
+    photo = html_lib.escape(str(photo or ""))
+
+    prix_affiche = f"{prix:,.0f}".replace(",", " ")
+
+    image = (
+        f'<img src="/uploads/{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
+        if photo else "<p>📦 Aucune photo disponible</p>"
+    )
+
+    return HTMLResponse(f"""
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>{nom} - MY BUSINESS</title>
+        </head>
+        <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
+            <h1>MY MARKET - Détails du produit</h1>
+            {image}
+            <h2>{nom}</h2>
+            <p><strong>Prix :</strong> {prix_affiche} {devise}</p>
+            <p><strong>Catégorie :</strong> {categorie}</p>
+            <p><strong>État :</strong> {etat}</p>
+            <p><strong>Pointure / Taille :</strong> {taille}</p>
+            <p><strong>Vendeur :</strong> {boutique}</p>
+            <p><strong>Ville :</strong> {ville}</p>
+            <p><strong>Pays :</strong> {pays}</p>
+            <a href="/market">Retour à MY MARKET</a>
+        </body>
+        </html>
     """)
