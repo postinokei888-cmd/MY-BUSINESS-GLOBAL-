@@ -1,7 +1,9 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 import sqlite3
+import uuid
 from pathlib import Path
 from fastapi import Form, UploadFile, File
 app = FastAPI(
@@ -35,6 +37,9 @@ def init_db():
     conn.close()
 
 init_db()
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -472,15 +477,16 @@ def publier():
     <body>
         <h1>Publier une annonce</h1>
 
-        <form>
+        <form action="/publier" method="post" enctype="multipart/form-data">
+
             <label>Photo du produit</label>
-            <input type="file" accept="image/*">
+            <input type="file" name="photo" accept="image/*" required>
 
             <label>Nom du produit</label>
-            <input type="text" placeholder="Nom du produit" required>
+            <input type="text" name="name" required>
 
             <label>Catégorie</label>
-            <select>
+            <select name="category">
                 <option>Mode</option>
                 <option>Accessoires</option>
                 <option>Électronique</option>
@@ -488,16 +494,16 @@ def publier():
             </select>
 
             <label>État</label>
-            <select>
+            <select name="state">
                 <option>Neuf</option>
                 <option>Occasion</option>
             </select>
 
             <label>Prix</label>
-            <input type="number" placeholder="Prix" required>
+            <input type="number" name="price" min="0" step="0.01" required>
 
             <label>Devise</label>
-            <select required>
+            <select name="currency">
                 <option value="GNF">GNF</option>
                 <option value="SLE">SLE</option>
                 <option value="USD">USD</option>
@@ -505,24 +511,71 @@ def publier():
             </select>
 
             <label>Pays</label>
-            <select required>
+            <select name="country">
                 <option>Guinée</option>
                 <option>Sierra Leone</option>
             </select>
 
             <label>Ville</label>
-            <input type="text" placeholder="Ville" required>
+            <input type="text" name="city" required>
 
             <label>Taille ou pointure</label>
-            <input type="text" placeholder="Taille ou pointure">
+            <input type="text" name="size">
 
             <label>Nom de la boutique</label>
-            <input type="text" placeholder="Nom de la boutique" required>
+            <input type="text" name="shop" required>
 
             <button type="submit">Publier l'annonce</button>
         </form>
     </body>
     </html>
     """
-    
 
+
+@app.post("/publier", response_class=HTMLResponse)
+async def enregistrer_annonce(
+    name: str = Form(...),
+    category: str = Form(...),
+    state: str = Form(...),
+    price: float = Form(...),
+    currency: str = Form(...),
+    country: str = Form(...),
+    city: str = Form(...),
+    size: str = Form(""),
+    shop: str = Form(...),
+    photo: UploadFile = File(...)
+):
+    if not photo.content_type or not photo.content_type.startswith("image/"):
+        return HTMLResponse("Veuillez choisir une image valide.", status_code=400)
+
+    extension = Path(photo.filename or "").suffix.lower()
+
+    if extension not in [".jpg", ".jpeg", ".png", ".webp"]:
+        return HTMLResponse("Format d'image non accepté.", status_code=400)
+
+    filename = str(uuid.uuid4()) + extension
+    photo_path = UPLOAD_DIR / filename
+
+    with open(photo_path, "wb") as image_file:
+        image_file.write(await photo.read())
+
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO products
+        (name, category, state, price, currency, country, city, size, shop, photo)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        name, category, state, price, currency,
+        country, city, size, shop, filename
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return HTMLResponse("""
+        <h1>Annonce enregistrée avec succès !</h1>
+        <p>Votre produit est maintenant enregistré.</p>
+        <a href="/market">Retour à MY MARKET</a>
+    """)
