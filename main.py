@@ -432,5 +432,70 @@ def market():
 </body>
 </html> 
 """
+
+@app.get("/publier", response_class=HTMLResponse)
+def publier():
+    return """
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <title>Publier une annonce - MY BUSINESS</title>
+    </head>
+    <body>
+        <h1>Publier une annonce</h1>
+
+        <form>
+            <label>Photo du produit</label>
+            <input type="file" accept="image/*">
+
+            <label>Nom du produit</label>
+            <input type="text" placeholder="Nom du produit" required>
+
+            <label>Catégorie</label>
+            <select>
+                <option>Mode</option>
+                <option>Accessoires</option>
+                <option>Électronique</option>
+                <option>Maison</option>
+            </select>
+
+            <label>État</label>
+            <select>
+                <option>Neuf</option>
+                <option>Occasion</option>
+            </select>
+
+            <label>Prix</label>
+            <input type="number" placeholder="Prix" required>
+
+            <label>Devise</label>
+            <select required>
+                <option value="GNF">GNF</option>
+                <option value="SLE">SLE</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+            </select>
+
+            <label>Pays</label>
+            <select required>
+                <option>Guinée</option>
+                <option>Sierra Leone</option>
+            </select>
+
+            <label>Ville</label>
+            <input type="text" placeholder="Ville" required>
+
+            <label>Taille ou pointure</label>
+            <input type="text" placeholder="Taille ou pointure">
+
+            <label>Nom de la boutique</label>
+            <input type="text" placeholder="Nom de la boutique" required>
+
+            <button type="submit">Publier l'annonce</button>
+        </form>
+    </body>
+    </html>
+    """
     
 
