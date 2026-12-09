@@ -1,13 +1,40 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+import sqlite3
+from pathlib import Path
+from fastapi import Form, UploadFile, File
 app = FastAPI(
     title="MY BUSINESS GLOBAL",
     description="Marketplace mondiale de commerce et de services",
     version="1.1.0"
 )
+DATABASE = "my_business.db"
 
+def init_db():
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            category TEXT,
+            state TEXT,
+            price REAL NOT NULL,
+            currency TEXT NOT NULL,
+            country TEXT NOT NULL,
+            city TEXT NOT NULL,
+            size TEXT,
+            shop TEXT NOT NULL,
+            photo TEXT
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+init_db()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
