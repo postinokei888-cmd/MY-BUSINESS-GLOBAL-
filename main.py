@@ -319,6 +319,7 @@ def market():
   const type = document.getElementById("type").value;
   const etat = document.getElementById("etat").value;
   const pointure = document.getElementById("pointure").value;
+  const pays = document.getElementById("pays").value.trim().toLowerCase();
   const ville = document.getElementById("ville").value.trim().toLowerCase();
   const min = Number(document.getElementById("min").value) || 0;
   const max = Number(document.getElementById("max").value) || Infinity;
@@ -334,6 +335,7 @@ def market():
       (!type || texte.includes(type.toLowerCase())) &&
       (!etat || texte.includes(etat.toLowerCase())) &&
       (!pointure || texte.includes(pointure)) &&
+      (!pays || texte.includes(pays)) &&
       (!ville || texte.includes(ville)) &&
       prix >= min &&
       prix <= max;
@@ -360,8 +362,13 @@ def market():
   </select>
 
   <input id="pointure" type="number" placeholder="Pointure">
-
-  <select id="ville">
+  
+<select id="pays">
+  <option value="">Tous les pays</option>
+  <option value="Guinée">Guinée</option>
+  <option value="Sierra Leone">Sierra Leone</option>
+</select>
+<select id="ville">
   <option value="">Toutes les villes</option>
 
   <optgroup label="Guinée">
