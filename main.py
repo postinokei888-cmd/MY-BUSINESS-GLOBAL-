@@ -315,5 +315,5 @@ def market():
         </script>
     </body>
     </html>
-    """
+   <div id="market-filters"></div> """
 
