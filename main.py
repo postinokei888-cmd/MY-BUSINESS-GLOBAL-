@@ -280,6 +280,9 @@ def market():
                 <div class="product">
                     <div class="photo">👞</div>
                     <h3>Chaussures classiques</h3>
+                    <p class="category">Mode</p>
+                    <p class="etat">Neuf</p>
+                    <p class="pointure">42</p>
                     <p class="price">350 000 GNF</p>
                     <p class="seller">Boutique Alpha · Conakry</p>
                     <button>Voir l'annonce</button>
