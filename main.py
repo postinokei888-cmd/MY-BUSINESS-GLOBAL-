@@ -334,7 +334,7 @@ def market():
       (!type || texte.includes(type.toLowerCase())) &&
       (!etat || texte.includes(etat.toLowerCase())) &&
       (!pointure || texte.includes(pointure)) &&
-      (!ville || villeProduit.includes(ville)) &&
+      (!ville || texte.includes(ville)) &&
       prix >= min &&
       prix <= max;
 
