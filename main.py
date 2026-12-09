@@ -363,12 +363,33 @@ def market():
 
   <select id="ville">
   <option value="">Toutes les villes</option>
-  <option value="Conakry">Conakry</option>
-  <option value="Nzérékoré">Nzérékoré</option>
-  <option value="Freetown">Freetown</option>
-  <option value="Beyla">Beyla</option>
-  <option value="Kindia">Kindia</option>
-  <option value="Labé">Labé</option>
+
+  <optgroup label="Guinée">
+    <option value="Conakry">Conakry</option>
+    <option value="Nzérékoré">Nzérékoré</option>
+    <option value="Beyla">Beyla</option>
+    <option value="Kindia">Kindia</option>
+    <option value="Labé">Labé</option>
+    <option value="Kankan">Kankan</option>
+    <option value="Mamou">Mamou</option>
+    <option value="Boké">Boké</option>
+    <option value="Faranah">Faranah</option>
+    <option value="Guéckédou">Guéckédou</option>
+    <option value="Kissidougou">Kissidougou</option>
+    <option value="Siguiri">Siguiri</option>
+    <option value="Macenta">Macenta</option>
+    <option value="Lola">Lola</option>
+  </optgroup>
+
+  <optgroup label="Sierra Leone">
+    <option value="Freetown">Freetown</option>
+    <option value="Bo">Bo</option>
+    <option value="Kenema">Kenema</option>
+    <option value="Makeni">Makeni</option>
+    <option value="Koidu">Koidu</option>
+    <option value="Port Loko">Port Loko</option>
+    <option value="Waterloo">Waterloo</option>
+  </optgroup>
 </select>
 
   <input id="min" type="number" placeholder="Prix minimum">
