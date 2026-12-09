@@ -312,6 +312,29 @@ def market():
                         ? "" : "none";
                 });
             }
+        function applyFilters() {
+  const type = document.getElementById("type").value;
+  const etat = document.getElementById("etat").value;
+  const pointure = document.getElementById("pointure").value;
+  const ville = document.getElementById("ville").value.toLowerCase();
+  const min = Number(document.getElementById("min").value) || 0;
+  const max = Number(document.getElementById("max").value) || Infinity;
+
+  document.querySelectorAll(".product-card").forEach(card => {
+    const texte = card.innerText.toLowerCase();
+    const prix = Number(card.dataset.price || 0);
+
+    const ok =
+      (!type || texte.includes(type.toLowerCase())) &&
+      (!etat || texte.includes(etat.toLowerCase())) &&
+      (!pointure || texte.includes(pointure)) &&
+      (!ville || texte.includes(ville)) &&
+      prix >= min &&
+      prix <= max;
+
+    card.style.display = ok ? "" : "none";
+  });
+}
         </script>
 
 <div id="market-filters"></div>
