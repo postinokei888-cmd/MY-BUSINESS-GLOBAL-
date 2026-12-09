@@ -284,7 +284,7 @@ def market():
                     <p class="etat">Neuf</p>
                     <p class="pointure">42</p>
                     <p class="price">350 000 GNF</p>
-                    <p class="seller">Boutique Alpha · Conakry</p>
+                    <p class="seller">Boutique Alpha · Conakry · Guinée</p>
                     <button>Voir l'annonce</button>
                 </div>
 
