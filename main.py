@@ -631,7 +631,7 @@ async def enregistrer_annonce(
         <p>Votre produit est maintenant enregistré.</p>
         <a href="/market">Retour à MY MARKET</a>
     """)
-    @app.get("/produit/{identifiant}", response_class=HTMLResponse)
+@app.get("/produit/{identifiant}", response_class=HTMLResponse)
 def details_produit(identifiant: int):
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
