@@ -284,6 +284,7 @@ def market():
                     <p class="etat">Neuf</p>
                     <p class="pointure">42</p>
                     <p class="price">350 000 GNF</p>
+                    <p class="currency">GNF</p>
                     <p class="seller">Boutique Alpha · Conakry · Guinée</p>
                     <button>Voir l'annonce</button>
                 </div>
@@ -292,6 +293,7 @@ def market():
                     <div class="photo">👟</div>
                     <h3>Chaussures sport</h3>
                     <p class="price">250 000 GNF</p>
+                    <p class="currency">GNF</p>
                     <p class="seller">Boutique Beta · Nzérékoré · Guinée</p>
                     <button>Voir l'annonce</button>
                 </div>
@@ -300,6 +302,7 @@ def market():
                     <div class="photo">🎒</div>
                     <h3>Sac à dos</h3>
                     <p class="price">180 000 GNF</p>
+                    <p class="currency">GNF</p>
                     <p class="seller">Boutique Gamma · Conakry · Guinée</p>
                     <button>Voir l'annonce</button>
                 </div>
@@ -309,6 +312,7 @@ def market():
                     <p class="category">Accessoires</p>
                     <p class="etat">Neuf</p>
                     <p class="price">500 SLE</p>
+                    <p class="currency">SLE</p>
                     <p class="seller">Boutique Delta · Freetown · Sierra Leone</p>
                     <button>Voir l'annonce</button>
                 </div>
@@ -329,12 +333,14 @@ def market():
   const etat = document.getElementById("etat").value;
   const pointure = document.getElementById("pointure").value;
   const pays = document.getElementById("pays").value.trim().toLowerCase();
+  const devise = document.getElementById("devise").value.trim().toLowerCase();
   const ville = document.getElementById("ville").value.trim().toLowerCase();
   const min = Number(document.getElementById("min").value) || 0;
   const max = Number(document.getElementById("max").value) || Infinity;
 
   document.querySelectorAll(".product").forEach(card => {
     const texte = card.innerText.toLowerCase();
+    const deviseProduit = card.querySelector(".currency")?.innerText.trim().toLowerCase() || "";
     const villeProduit = card.querySelector(".seller")?.innerText.toLowerCase().split("·").pop().trim() || "";
     const prix = Number(
   (card.querySelector(".price")?.innerText || "").replace(/[^\d]/g, "")
@@ -345,6 +351,7 @@ def market():
       (!etat || texte.includes(etat.toLowerCase())) &&
       (!pointure || texte.includes(pointure)) &&
       (!pays || texte.includes(pays)) &&
+      (!devise || deviseProduit === devise) &&
       (!ville || texte.includes(ville)) &&
       prix >= min &&
       prix <= max;
@@ -376,6 +383,13 @@ def market():
   <option value="">Tous les pays</option>
   <option value="Guinée">Guinée</option>
   <option value="Sierra Leone">Sierra Leone</option>
+</select>
+<select id="devise">
+  <option value="">Toutes les devises</option>
+  <option value="GNF">Franc guinéen (GNF)</option>
+  <option value="SLE">Leone sierra-léonais (SLE)</option>
+  <option value="USD">Dollar américain (USD)</option>
+  <option value="EUR">Euro (EUR)</option>
 </select>
 <select id="ville">
   <option value="">Toutes les villes</option>
