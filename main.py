@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import sqlite3
 import uuid
+import html as html_lib
 from pathlib import Path
 from fastapi import Form, UploadFile, File
 app = FastAPI(
@@ -203,7 +204,54 @@ from fastapi.responses import HTMLResponse
 
 @app.get("/market", response_class=HTMLResponse)
 def market():
-    return """
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT name, category, state, price, currency,
+               country, city, size, shop, photo
+        FROM products
+        ORDER BY id DESC
+    """)
+    annonces = cursor.fetchall()
+    conn.close()
+
+    produits_html = ""
+
+    for a in annonces:
+        nom, categorie, etat, prix, devise, pays, ville, taille, boutique, photo = a
+
+        nom = html_lib.escape(str(nom))
+        categorie = html_lib.escape(str(categorie or ""))
+        etat = html_lib.escape(str(etat or ""))
+        devise = html_lib.escape(str(devise or ""))
+        pays = html_lib.escape(str(pays or ""))
+        ville = html_lib.escape(str(ville or ""))
+        taille = html_lib.escape(str(taille or ""))
+        boutique = html_lib.escape(str(boutique or ""))
+        photo = html_lib.escape(str(photo or ""))
+
+        prix_affiche = f"{prix:,.0f}".replace(",", " ")
+
+        if photo:
+            image = f'<img src="/uploads/{photo}" style="width:100%;height:125px;object-fit:cover;">'
+        else:
+            image = "📦"
+
+        produits_html += f"""
+        <div class="product">
+            <div class="photo">{image}</div>
+            <h3>{nom}</h3>
+            <p>{categorie}</p>
+            <p>{etat}</p>
+            <p>{taille}</p>
+            <p class="price">{prix_affiche} {devise}</p>
+            <p class="currency">{devise}</p>
+            <p class="seller">{boutique} · {ville} · {pays}</p>
+            <button>Voir l'annonce</button>
+        </div>
+        """
+
+    page = """
     <!DOCTYPE html>
     <html lang="fr">
     <head>
@@ -223,7 +271,6 @@ def market():
                 padding: 22px 16px;
                 text-align: center;
             }
-            header h1 { margin: 0 0 8px; }
             .search {
                 width: 90%;
                 max-width: 500px;
@@ -266,9 +313,7 @@ def market():
                 justify-content: center;
                 font-size: 42px;
             }
-            .product h3, .product p {
-                margin: 10px;
-            }
+            .product h3, .product p { margin: 10px; }
             .price {
                 color: #087b48;
                 font-weight: bold;
@@ -284,6 +329,16 @@ def market():
                 border-radius: 7px;
                 background: #123b70;
                 color: white;
+            }
+            .filters {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 20px;
+            }
+            .filters input, .filters select {
+                padding: 10px;
+                max-width: 100%;
             }
         </style>
     </head>
@@ -307,8 +362,74 @@ def market():
                 <div class="category">Véhicules</div>
             </div>
 
+            <h2>Filtres</h2>
+            <div class="filters">
+                <select id="type">
+                    <option value="">Tous les types</option>
+                    <option value="Mode">Mode</option>
+                    <option value="Accessoires">Accessoires</option>
+                </select>
+
+                <select id="etat">
+                    <option value="">Tous les états</option>
+                    <option value="Neuf">Neuf</option>
+                    <option value="Occasion">Occasion</option>
+                </select>
+
+                <input id="pointure" type="text" placeholder="Pointure">
+
+                <select id="pays">
+                    <option value="">Tous les pays</option>
+                    <option value="Guinée">Guinée</option>
+                    <option value="Sierra Leone">Sierra Leone</option>
+                </select>
+
+                <select id="devise">
+                    <option value="">Toutes les devises</option>
+                    <option value="GNF">GNF</option>
+                    <option value="SLE">SLE</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                </select>
+
+                <select id="ville">
+                    <option value="">Toutes les villes</option>
+                    <optgroup label="Guinée">
+                        <option value="Conakry">Conakry</option>
+                        <option value="Nzérékoré">Nzérékoré</option>
+                        <option value="Beyla">Beyla</option>
+                        <option value="Kindia">Kindia</option>
+                        <option value="Labé">Labé</option>
+                        <option value="Kankan">Kankan</option>
+                        <option value="Mamou">Mamou</option>
+                        <option value="Boké">Boké</option>
+                        <option value="Faranah">Faranah</option>
+                        <option value="Guéckédou">Guéckédou</option>
+                        <option value="Kissidougou">Kissidougou</option>
+                        <option value="Siguiri">Siguiri</option>
+                        <option value="Macenta">Macenta</option>
+                        <option value="Lola">Lola</option>
+                    </optgroup>
+                    <optgroup label="Sierra Leone">
+                        <option value="Freetown">Freetown</option>
+                        <option value="Bo">Bo</option>
+                        <option value="Kenema">Kenema</option>
+                        <option value="Makeni">Makeni</option>
+                        <option value="Koidu">Koidu</option>
+                        <option value="Port Loko">Port Loko</option>
+                        <option value="Waterloo">Waterloo</option>
+                    </optgroup>
+                </select>
+
+                <input id="min" type="number" placeholder="Prix minimum">
+                <input id="max" type="number" placeholder="Prix maximum">
+                <button onclick="applyFilters()">Filtrer</button>
+            </div>
+
             <h2>Produits disponibles</h2>
             <div class="products" id="products">
+                <!-- PRODUITS_DYNAMIQUES -->
+
                 <div class="product">
                     <div class="photo">👞</div>
                     <h3>Chaussures classiques</h3>
@@ -338,7 +459,8 @@ def market():
                     <p class="seller">Boutique Gamma · Conakry · Guinée</p>
                     <button>Voir l'annonce</button>
                 </div>
-                    <div class="product">
+
+                <div class="product">
                     <div class="photo">⌚</div>
                     <h3>Montre classique</h3>
                     <p class="category">Accessoires</p>
@@ -350,121 +472,50 @@ def market():
                 </div>
             </div>
         </main>
-          
+
         <script>
             function filterProducts() {
                 const query = document.getElementById("search").value.toLowerCase();
                 document.querySelectorAll(".product").forEach(product => {
                     product.style.display =
-                        product.innerText.toLowerCase().includes(query)
-                        ? "" : "none";
+                        product.innerText.toLowerCase().includes(query) ? "" : "none";
                 });
             }
-        function applyFilters() {
-  const type = document.getElementById("type").value;
-  const etat = document.getElementById("etat").value;
-  const pointure = document.getElementById("pointure").value;
-  const pays = document.getElementById("pays").value.trim().toLowerCase();
-  const devise = document.getElementById("devise").value.trim().toLowerCase();
-  const ville = document.getElementById("ville").value.trim().toLowerCase();
-  const min = Number(document.getElementById("min").value) || 0;
-  const max = Number(document.getElementById("max").value) || Infinity;
 
-  document.querySelectorAll(".product").forEach(card => {
-    const texte = card.innerText.toLowerCase();
-    const deviseProduit = card.querySelector(".currency")?.innerText.trim().toLowerCase() || "";
-    const villeProduit = card.querySelector(".seller")?.innerText.toLowerCase().split("·").pop().trim() || "";
-    const prix = Number(
-  (card.querySelector(".price")?.innerText || "").replace(/[^\d]/g, "")
-) || 0;
+            function applyFilters() {
+                const type = document.getElementById("type").value.toLowerCase();
+                const etat = document.getElementById("etat").value.toLowerCase();
+                const pointure = document.getElementById("pointure").value.toLowerCase();
+                const pays = document.getElementById("pays").value.toLowerCase();
+                const devise = document.getElementById("devise").value.toLowerCase();
+                const ville = document.getElementById("ville").value.toLowerCase();
+                const min = Number(document.getElementById("min").value) || 0;
+                const max = Number(document.getElementById("max").value) || Infinity;
 
-    const ok =
-      (!type || texte.includes(type.toLowerCase())) &&
-      (!etat || texte.includes(etat.toLowerCase())) &&
-      (!pointure || texte.includes(pointure)) &&
-      (!pays || texte.includes(pays)) &&
-      (!devise || deviseProduit === devise) &&
-      (!ville || texte.includes(ville)) &&
-      prix >= min &&
-      prix <= max;
+                document.querySelectorAll(".product").forEach(card => {
+                    const texte = card.innerText.toLowerCase();
+                    const deviseProduit = card.querySelector(".currency")?.innerText.trim().toLowerCase() || "";
+                    const prix = Number((card.querySelector(".price")?.innerText || "").replace(/[^\d]/g, "")) || 0;
 
-    card.style.display = ok ? "" : "none";
-  });
-}
+                    const ok =
+                        (!type || texte.includes(type)) &&
+                        (!etat || texte.includes(etat)) &&
+                        (!pointure || texte.includes(pointure)) &&
+                        (!pays || texte.includes(pays)) &&
+                        (!devise || deviseProduit === devise) &&
+                        (!ville || texte.includes(ville)) &&
+                        prix >= min && prix <= max;
+
+                    card.style.display = ok ? "" : "none";
+                });
+            }
         </script>
+    </body>
+    </html>
+    """
 
-<div id="market-filters"></div>
-
-<div class="filters">
-  <div class="filters">
-  <select id="type">
-    <option value="">Tous les types</option>
-    <option value="Mode">Mode</option>
-    <option value="Accessoires">Accessoires</option>
-  </select>
-
-  <select id="etat">
-    <option value="">Tous les états</option>
-    <option value="Neuf">Neuf</option>
-    <option value="Occasion">Occasion</option>
-  </select>
-
-  <input id="pointure" type="number" placeholder="Pointure">
-  
-<select id="pays">
-  <option value="">Tous les pays</option>
-  <option value="Guinée">Guinée</option>
-  <option value="Sierra Leone">Sierra Leone</option>
-</select>
-<select id="devise">
-  <option value="">Toutes les devises</option>
-  <option value="GNF">Franc guinéen (GNF)</option>
-  <option value="SLE">Leone sierra-léonais (SLE)</option>
-  <option value="USD">Dollar américain (USD)</option>
-  <option value="EUR">Euro (EUR)</option>
-</select>
-<select id="ville">
-  <option value="">Toutes les villes</option>
-
-  <optgroup label="Guinée">
-    <option value="Conakry">Conakry</option>
-    <option value="Nzérékoré">Nzérékoré</option>
-    <option value="Beyla">Beyla</option>
-    <option value="Kindia">Kindia</option>
-    <option value="Labé">Labé</option>
-    <option value="Kankan">Kankan</option>
-    <option value="Mamou">Mamou</option>
-    <option value="Boké">Boké</option>
-    <option value="Faranah">Faranah</option>
-    <option value="Guéckédou">Guéckédou</option>
-    <option value="Kissidougou">Kissidougou</option>
-    <option value="Siguiri">Siguiri</option>
-    <option value="Macenta">Macenta</option>
-    <option value="Lola">Lola</option>
-  </optgroup>
-
-  <optgroup label="Sierra Leone">
-    <option value="Freetown">Freetown</option>
-    <option value="Bo">Bo</option>
-    <option value="Kenema">Kenema</option>
-    <option value="Makeni">Makeni</option>
-    <option value="Koidu">Koidu</option>
-    <option value="Port Loko">Port Loko</option>
-    <option value="Waterloo">Waterloo</option>
-  </optgroup>
-</select>
-
-  <input id="min" type="number" placeholder="Prix minimum">
-
-  <input id="max" type="number" placeholder="Prix maximum">
-
-  <button onclick="applyFilters()">Filtrer</button>
-</div>
-
-</body>
-</html> 
-"""
-
+    page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
+    return HTMLResponse(page)
 @app.get("/publier", response_class=HTMLResponse)
 def publier():
     return """
