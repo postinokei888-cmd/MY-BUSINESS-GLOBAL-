@@ -292,7 +292,7 @@ def market():
                     <div class="photo">👟</div>
                     <h3>Chaussures sport</h3>
                     <p class="price">250 000 GNF</p>
-                    <p class="seller">Boutique Beta · Nzérékoré</p>
+                    <p class="seller">Boutique Beta · Nzérékoré · Guinée</p>
                     <button>Voir l'annonce</button>
                 </div>
 
@@ -300,7 +300,7 @@ def market():
                     <div class="photo">🎒</div>
                     <h3>Sac à dos</h3>
                     <p class="price">180 000 GNF</p>
-                    <p class="seller">Boutique Gamma · Conakry</p>
+                    <p class="seller">Boutique Gamma · Conakry · Guinée</p>
                     <button>Voir l'annonce</button>
                 </div>
             </div>
