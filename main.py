@@ -319,7 +319,7 @@ def market():
   const type = document.getElementById("type").value;
   const etat = document.getElementById("etat").value;
   const pointure = document.getElementById("pointure").value;
-  const ville = document.getElementById("ville").value.toLowerCase();
+  const ville = document.getElementById("ville").value.trim().toLowerCase();
   const min = Number(document.getElementById("min").value) || 0;
   const max = Number(document.getElementById("max").value) || Infinity;
 
