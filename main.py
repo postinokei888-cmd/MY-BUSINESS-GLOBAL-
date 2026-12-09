@@ -325,7 +325,7 @@ def market():
 
   document.querySelectorAll(".product").forEach(card => {
     const texte = card.innerText.toLowerCase();
-    const villeProduit = card.querySelector(".seller")?.innerText.toLowerCase() || "";
+    const villeProduit = card.querySelector(".seller")?.innerText.toLowerCase().split("·").pop().trim() || "";
     const prix = Number(
   (card.querySelector(".price")?.innerText || "").replace(/[^\d]/g, "")
 ) || 0;
