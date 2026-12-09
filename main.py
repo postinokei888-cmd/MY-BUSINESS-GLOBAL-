@@ -165,3 +165,155 @@ def rechercher_produits(
         "total": len(results),
         "products": results
     }
+
+
+from fastapi.responses import HTMLResponse
+
+@app.get("/market", response_class=HTMLResponse)
+def market():
+    return """
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MY MARKET - MY BUSINESS GLOBAL</title>
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background: #f4f6f9;
+                color: #222;
+            }
+            header {
+                background: #123b70;
+                color: white;
+                padding: 22px 16px;
+                text-align: center;
+            }
+            header h1 { margin: 0 0 8px; }
+            .search {
+                width: 90%;
+                max-width: 500px;
+                padding: 14px;
+                border: none;
+                border-radius: 8px;
+                margin-top: 12px;
+                font-size: 16px;
+            }
+            main { padding: 18px; }
+            .categories {
+                display: flex;
+                gap: 10px;
+                overflow-x: auto;
+                padding-bottom: 15px;
+            }
+            .category {
+                background: white;
+                padding: 12px 18px;
+                border-radius: 20px;
+                white-space: nowrap;
+            }
+            .products {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+            .product {
+                background: white;
+                border-radius: 12px;
+                overflow: hidden;
+                padding-bottom: 12px;
+                box-shadow: 0 2px 8px #00000012;
+            }
+            .photo {
+                height: 125px;
+                background: #e3e9f1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 42px;
+            }
+            .product h3, .product p {
+                margin: 10px;
+            }
+            .price {
+                color: #087b48;
+                font-weight: bold;
+            }
+            .seller {
+                color: #666;
+                font-size: 13px;
+            }
+            button {
+                margin: 0 10px;
+                padding: 10px;
+                border: none;
+                border-radius: 7px;
+                background: #123b70;
+                color: white;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>MY MARKET</h1>
+            <p>Le commerce sans frontières</p>
+            <input class="search" id="search"
+                placeholder="Rechercher un produit..."
+                oninput="filterProducts()">
+        </header>
+
+        <main>
+            <h2>Catégories</h2>
+            <div class="categories">
+                <div class="category">Tous</div>
+                <div class="category">Mode</div>
+                <div class="category">Téléphones</div>
+                <div class="category">Informatique</div>
+                <div class="category">Maison</div>
+                <div class="category">Véhicules</div>
+            </div>
+
+            <h2>Produits disponibles</h2>
+            <div class="products" id="products">
+                <div class="product">
+                    <div class="photo">👞</div>
+                    <h3>Chaussures classiques</h3>
+                    <p class="price">350 000 GNF</p>
+                    <p class="seller">Boutique Alpha · Conakry</p>
+                    <button>Voir l'annonce</button>
+                </div>
+
+                <div class="product">
+                    <div class="photo">👟</div>
+                    <h3>Chaussures sport</h3>
+                    <p class="price">250 000 GNF</p>
+                    <p class="seller">Boutique Beta · Nzérékoré</p>
+                    <button>Voir l'annonce</button>
+                </div>
+
+                <div class="product">
+                    <div class="photo">🎒</div>
+                    <h3>Sac à dos</h3>
+                    <p class="price">180 000 GNF</p>
+                    <p class="seller">Boutique Gamma · Conakry</p>
+                    <button>Voir l'annonce</button>
+                </div>
+            </div>
+        </main>
+
+        <script>
+            function filterProducts() {
+                const query = document.getElementById("search").value.toLowerCase();
+                document.querySelectorAll(".product").forEach(product => {
+                    product.style.display =
+                        product.innerText.toLowerCase().includes(query)
+                        ? "" : "none";
+                });
+            }
+        </script>
+    </body>
+    </html>
+    """
+
