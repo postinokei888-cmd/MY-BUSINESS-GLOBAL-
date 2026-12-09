@@ -313,10 +313,11 @@ def market():
                 });
             }
         </script>
-    </body>
-    </html>
-   <div id="market-filters"></div> """
-    <div class="filters">
+
+<div id="market-filters"></div>
+
+<div class="filters">
+  <div class="filters">
   <select id="type">
     <option value="">Tous les types</option>
     <option value="Mode">Mode</option>
@@ -329,12 +330,19 @@ def market():
     <option value="Occasion">Occasion</option>
   </select>
 
-  <input id="pointure" placeholder="Pointure">
-  <input id="ville" placeholder="Ville">
+  <input id="pointure" type="number" placeholder="Pointure">
+
+  <input id="ville" type="text" placeholder="Ville">
 
   <input id="min" type="number" placeholder="Prix minimum">
+
   <input id="max" type="number" placeholder="Prix maximum">
 
   <button onclick="applyFilters()">Filtrer</button>
 </div>
+
+</body>
+</html> 
+"""
+    
 
