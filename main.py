@@ -320,15 +320,18 @@ def market():
   const min = Number(document.getElementById("min").value) || 0;
   const max = Number(document.getElementById("max").value) || Infinity;
 
-  document.querySelectorAll(".product-card").forEach(card => {
+  document.querySelectorAll(".product").forEach(card => {
     const texte = card.innerText.toLowerCase();
-    const prix = Number(card.dataset.price || 0);
+    const villeProduit = card.querySelector(".seller")?.innerText.toLowerCase() || "";
+    const prix = Number(
+  (card.querySelector(".price")?.innerText || "").replace(/[^\d]/g, "")
+) || 0;
 
     const ok =
       (!type || texte.includes(type.toLowerCase())) &&
       (!etat || texte.includes(etat.toLowerCase())) &&
       (!pointure || texte.includes(pointure)) &&
-      (!ville || texte.includes(ville)) &&
+      (!ville || villeProduit.includes(ville)) &&
       prix >= min &&
       prix <= max;
 
