@@ -206,14 +206,14 @@ from fastapi.responses import HTMLResponse
 def market():
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
+       
     cursor.execute("""
-        cursor.execute("""
-    SELECT id, name, category, state, price, currency,
-           country, city, size, shop, photo
-    FROM products
-    ORDER BY id DESC
-""")
-annonces = cursor.fetchall()
+        SELECT id, name, category, state, price, currency,
+               country, city, size, shop, photo
+        FROM products
+        ORDER BY id DESC
+    """)
+    annonces = cursor.fetchall()
     conn.close()
 
     produits_html = ""
