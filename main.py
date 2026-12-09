@@ -316,4 +316,25 @@ def market():
     </body>
     </html>
    <div id="market-filters"></div> """
+    <div class="filters">
+  <select id="type">
+    <option value="">Tous les types</option>
+    <option value="Mode">Mode</option>
+    <option value="Accessoires">Accessoires</option>
+  </select>
+
+  <select id="etat">
+    <option value="">Tous les états</option>
+    <option value="Neuf">Neuf</option>
+    <option value="Occasion">Occasion</option>
+  </select>
+
+  <input id="pointure" placeholder="Pointure">
+  <input id="ville" placeholder="Ville">
+
+  <input id="min" type="number" placeholder="Prix minimum">
+  <input id="max" type="number" placeholder="Prix maximum">
+
+  <button onclick="applyFilters()">Filtrer</button>
+</div>
 
