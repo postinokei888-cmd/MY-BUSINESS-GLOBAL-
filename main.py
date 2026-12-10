@@ -3,6 +3,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import sqlite3
+import os
+from supabase import create_client
 import uuid
 import html as html_lib
 from pathlib import Path
