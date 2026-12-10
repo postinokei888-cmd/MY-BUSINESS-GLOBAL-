@@ -14,6 +14,10 @@ app = FastAPI(
     description="Marketplace mondiale de commerce et de services",
     version="1.1.0"
 )
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+
+supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 DATABASE = "my_business.db"
 
 def init_db():
