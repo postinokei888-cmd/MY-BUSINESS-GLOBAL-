@@ -215,7 +215,7 @@ def market():
     produits_html = ""
 
     for a in annonces:
-                identifiant = a.get("id")
+        identifiant = a.get("id")
         nom = a.get("name")
         categorie = a.get("category") or ""
         etat = a.get("state") or ""
