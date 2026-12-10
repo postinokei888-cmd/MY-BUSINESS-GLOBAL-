@@ -239,8 +239,8 @@ def market():
 
         prix_affiche = f"{prix:,.0f}".replace(",", " ")
 
-        if photo:
-            image = f'<img src="/uploads/{photo}" style="width:100%;height:125px;object-fit:cover;">'
+                if photo:
+            image = f'<img src="{photo}" style="width:100%;height:125px;object-fit:cover;">'
         else:
             image = "📦"
 
@@ -666,10 +666,9 @@ def details_produit(identifiant: int):
     prix_affiche = f"{prix:,.0f}".replace(",", " ")
 
     image = (
-        f'<img src="/uploads/{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
+        f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
         if photo else "<p>📦 Aucune photo disponible</p>"
     )
-
     return HTMLResponse(f"""
         <!DOCTYPE html>
         <html lang="fr">
