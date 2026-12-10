@@ -210,7 +210,7 @@ from fastapi.responses import HTMLResponse
 
 @app.get("/market", response_class=HTMLResponse)
 def market():
-        resultat = supabase.table("products").select("*").order("id", desc=True).execute()
+    resultat = supabase.table("products").select("*").order("id", desc=True).execute()
     annonces = resultat.data
     produits_html = ""
 
