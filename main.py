@@ -637,23 +637,22 @@ async def enregistrer_annonce(
     """)
 @app.get("/produit/{identifiant}", response_class=HTMLResponse)
 def details_produit(identifiant: int):
-       resultat = supabase.table("products").select("*").eq("id", identifiant).execute()
+    resultat = supabase.table("products").select("*").eq("id", identifiant).execute()
 
     if not resultat.data:
         return HTMLResponse("Produit introuvable.", status_code=404)
 
     produit = resultat.data[0]
     nom = produit.get("name")
-categorie = produit.get("category")
-etat = produit.get("state")
-prix = produit.get("price")
-devise = produit.get("currency")
-pays = produit.get("country")
-ville = produit.get("city")
-taille = produit.get("size")
-boutique = produit.get("shop")
-photo = produit.get("photo")
-
+    categorie = produit.get("category")
+    etat = produit.get("state")
+    prix = produit.get("price")
+    devise = produit.get("currency")
+    pays = produit.get("country")
+    ville = produit.get("city")
+    taille = produit.get("size")
+    boutique = produit.get("shop")
+    photo = produit.get("photo")
     nom = html_lib.escape(str(nom))
     categorie = html_lib.escape(str(categorie or ""))
     etat = html_lib.escape(str(etat or ""))
