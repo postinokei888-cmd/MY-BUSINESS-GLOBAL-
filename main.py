@@ -239,11 +239,10 @@ def market():
 
         prix_affiche = f"{prix:,.0f}".replace(",", " ")
 
-                if photo:
+        if photo:
             image = f'<img src="{photo}" style="width:100%;height:125px;object-fit:cover;">'
         else:
             image = "📦"
-
         produits_html += f"""
         <div class="product">
             <div class="photo">{image}</div>
