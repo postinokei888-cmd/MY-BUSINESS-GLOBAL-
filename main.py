@@ -15,9 +15,9 @@ app = FastAPI(
     version="1.1.0"
 )
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY")
 
-supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+supabase = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 DATABASE = "my_business.db"
 
 def init_db():
@@ -210,22 +210,22 @@ from fastapi.responses import HTMLResponse
 
 @app.get("/market", response_class=HTMLResponse)
 def market():
-    conn = sqlite3.connect(DATABASE)
-    cursor = conn.cursor()
-       
-    cursor.execute("""
-        SELECT id, name, category, state, price, currency,
-               country, city, size, shop, photo
-        FROM products
-        ORDER BY id DESC
-    """)
-    annonces = cursor.fetchall()
-    conn.close()
-
+        resultat = supabase.table("products").select("*").order("id", desc=True).execute()
+    annonces = resultat.data
     produits_html = ""
 
     for a in annonces:
-        identifiant, nom, categorie, etat, prix, devise, pays, ville, taille, boutique, photo = a
+                identifiant = a.get("id")
+        nom = a.get("name")
+        categorie = a.get("category") or ""
+        etat = a.get("state") or ""
+        prix = a.get("price")
+        devise = a.get("currency")
+        pays = a.get("country")
+        ville = a.get("city")
+        taille = a.get("size") or ""
+        boutique = a.get("shop")
+        photo = a.get("photo")
 
         nom = html_lib.escape(str(nom))
         categorie = html_lib.escape(str(categorie or ""))
@@ -617,20 +617,18 @@ async def enregistrer_annonce(
     with open(photo_path, "wb") as image_file:
         image_file.write(await photo.read())
 
-    conn = sqlite3.connect(DATABASE)
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        INSERT INTO products
-        (name, category, state, price, currency, country, city, size, shop, photo)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        name, category, state, price, currency,
-        country, city, size, shop, filename
-    ))
-
-    conn.commit()
-    conn.close()
+        resultat = supabase.table("products").insert({
+        "name": name,
+        "category": category,
+        "state": state,
+        "price": price,
+        "currency": currency,
+        "country": country,
+        "city": city,
+        "size": size,
+        "shop": shop,
+        "photo": filename
+    }).execute()
 
     return HTMLResponse("""
         <h1>Annonce enregistrée avec succès !</h1>
@@ -639,23 +637,22 @@ async def enregistrer_annonce(
     """)
 @app.get("/produit/{identifiant}", response_class=HTMLResponse)
 def details_produit(identifiant: int):
-    conn = sqlite3.connect(DATABASE)
-    cursor = conn.cursor()
+       resultat = supabase.table("products").select("*").eq("id", identifiant).execute()
 
-    cursor.execute("""
-        SELECT name, category, state, price, currency,
-               country, city, size, shop, photo
-        FROM products
-        WHERE id = ?
-    """, (identifiant,))
-
-    produit = cursor.fetchone()
-    conn.close()
-
-    if produit is None:
+    if not resultat.data:
         return HTMLResponse("Produit introuvable.", status_code=404)
 
-    nom, categorie, etat, prix, devise, pays, ville, taille, boutique, photo = produit
+    produit = resultat.data[0]
+    nom = produit.get("name")
+categorie = produit.get("category")
+etat = produit.get("state")
+prix = produit.get("price")
+devise = produit.get("currency")
+pays = produit.get("country")
+ville = produit.get("city")
+taille = produit.get("size")
+boutique = produit.get("shop")
+photo = produit.get("photo")
 
     nom = html_lib.escape(str(nom))
     categorie = html_lib.escape(str(categorie or ""))
