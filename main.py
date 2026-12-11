@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import sqlite3
@@ -9,6 +10,7 @@ import uuid
 import html as html_lib
 from pathlib import Path
 from fastapi import Form, UploadFile, File
+from fastapi.responses import RedirectResponse
 app = FastAPI(
     title="MY BUSINESS GLOBAL",
     description="Marketplace mondiale de commerce et de services",
@@ -19,6 +21,43 @@ SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY")
 
 supabase = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 DATABASE = "my_business.db"
+@app.get("/inscription", response_class=HTMLResponse)
+def inscription():
+    return """
+    <h1>Créer un compte MY BUSINESS GLOBAL</h1>
+    <form action="/inscription" method="post">
+        <input type="text" name="nom" placeholder="Nom complet" required>
+        <input type="email" name="email" placeholder="Adresse email" required>
+        <input type="password" name="mot_de_passe" placeholder="Mot de passe" required>
+        <button type="submit">Créer mon compte</button>
+    </form>
+    """
+@app.post("/inscription", response_class=HTMLResponse)
+def creer_compte(
+    nom: str = Form(...),
+    email: str = Form(...),
+    mot_de_passe: str = Form(...)
+):
+    try:
+        resultat = supabase.auth.sign_up({
+            "email": email,
+            "password": mot_de_passe,
+            "options": {
+                "data": {
+                    "nom": nom
+                }
+            }
+        })
+
+        return HTMLResponse(
+            "Compte créé ! Vérifie ton email pour confirmer ton inscription."
+        )
+
+    except Exception as e:
+        return HTMLResponse(
+            f"Erreur lors de l'inscription : {html_lib.escape(str(e))}",
+            status_code=400
+        )
 
 def init_db():
     conn = sqlite3.connect(DATABASE)
