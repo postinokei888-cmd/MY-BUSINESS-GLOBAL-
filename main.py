@@ -58,6 +58,36 @@ def creer_compte(
             f"Erreur lors de l'inscription : {html_lib.escape(str(e))}",
             status_code=400
         )
+@app.get("/connexion", response_class=HTMLResponse)
+def page_connexion():
+    return """
+    <h1>Connexion MY BUSINESS GLOBAL</h1>
+    <form action="/connexion" method="post">
+        <input type="email" name="email" placeholder="Adresse email" required>
+        <input type="password" name="mot_de_passe" placeholder="Mot de passe" required>
+        <button type="submit">Se connecter</button>
+    </form>
+    """
+@app.post("/connexion", response_class=HTMLResponse)
+def connecter_utilisateur(
+    email: str = Form(...),
+    mot_de_passe: str = Form(...)
+):
+    try:
+        resultat = supabase.auth.sign_in_with_password({
+            "email": email,
+            "password": mot_de_passe
+        })
+
+        return HTMLResponse(
+            "<h2>Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL.</h2>"
+        )
+
+    except Exception:
+        return HTMLResponse(
+            "Email ou mot de passe incorrect.",
+            status_code=401
+        )
 
 def init_db():
     conn = sqlite3.connect(DATABASE)
