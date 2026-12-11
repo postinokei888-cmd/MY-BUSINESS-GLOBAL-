@@ -11,10 +11,17 @@ import html as html_lib
 from pathlib import Path
 from fastapi import Form, UploadFile, File
 from fastapi.responses import RedirectResponse
+from starlette.middleware.sessions import SessionMiddleware
 app = FastAPI(
     title="MY BUSINESS GLOBAL",
     description="Marketplace mondiale de commerce et de services",
     version="1.1.0"
+)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.environ.get("SESSION_SECRET_KEY", "cle-temporaire-a-remplacer"),
+    same_site="lax",
+    https_only=True
 )
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY")
