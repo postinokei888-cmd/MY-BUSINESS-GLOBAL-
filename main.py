@@ -88,6 +88,7 @@ def connecter_utilisateur(
         })
         request.session["user_id"] = str(resultat.user.id)
         request.session["user_email"] = email
+        request.session["user_nom"] = (resultat.user.user_metadata or {}).get("nom", "")
 
         return HTMLResponse(
             "<h2>Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL.</h2>"
@@ -102,6 +103,7 @@ def connecter_utilisateur(
 def mon_compte(request: Request):
     user_id = request.session.get("user_id")
     email = request.session.get("user_email")
+    nom = request.session.get("user_nom")
 
     if not user_id:
         return HTMLResponse(
@@ -110,6 +112,7 @@ def mon_compte(request: Request):
         )
     return HTMLResponse(
         f"<h1>Bienvenue dans ton compte MY BUSINESS GLOBAL</h1>"
+        f"<h2>Nom : {html_lib.escape(str(nom or 'Non renseigné'))}</h2>"
         f"<p>Email : {html_lib.escape(str(email or ''))}</p>"
         '<form action="/deconnexion" method="post">'
         '<button type="submit">Se déconnecter</button>'
