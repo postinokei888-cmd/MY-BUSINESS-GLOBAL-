@@ -352,7 +352,7 @@ async def ajouter_photo_profil(
 
         return RedirectResponse("/mon-compte", status_code=303)
 
-        except Exception as e:
+    except Exception as e:
         print("ERREUR PHOTO PROFIL :", repr(e))
         return HTMLResponse(
             f"Erreur photo : {html_lib.escape(str(e))}",
