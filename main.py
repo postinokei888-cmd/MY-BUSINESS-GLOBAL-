@@ -122,7 +122,11 @@ def mon_compte(request: Request):
 
     pays = html_lib.escape(str(profil.get("country") or ""))
     telephone = html_lib.escape(str(profil.get("phone") or ""))
-
+    avatar_url = html_lib.escape(str(profil.get("avatar_url") or ""))
+    avatar_html = (
+        f'<img src="{avatar_url}" style="width:75px;height:75px;border-radius:50%;object-fit:cover;">'
+        if avatar_url else "👤"
+    )
     
     return HTMLResponse(
         f"""
@@ -203,10 +207,17 @@ def mon_compte(request: Request):
         <body>
             <div class="container">
                 <div class="header">
-                    <div class="avatar">👤</div>
+                    <div class="avatar">{avatar_html}</div>
                     <h1>Mon compte</h1>
                     <p>MY BUSINESS GLOBAL</p>
                 </div>
+                <div class="card">
+    <h2>Ma photo de profil</h2>
+    <form action="/profil/photo" method="post" enctype="multipart/form-data">
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+        <button type="submit">Ajouter ma photo</button>
+    </form>
+</div>
 
                 <div class="card">
                     <h2>Mes informations</h2>
