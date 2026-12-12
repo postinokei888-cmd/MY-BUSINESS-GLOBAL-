@@ -982,14 +982,11 @@ def publier():
     """
 
 
+
 @app.post("/publier", response_class=HTMLResponse)
 async def enregistrer_annonce(
     request: Request,
     name: str = Form(...),
-    user_id = request.session.get("user_id")
-
-    if not user_id:
-        return RedirectResponse("/connexion", status_code=303)
     category: str = Form(...),
     state: str = Form(...),
     price: float = Form(...),
@@ -1000,6 +997,11 @@ async def enregistrer_annonce(
     shop: str = Form(...),
     photo: UploadFile = File(...)
 ):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
     if not photo.content_type or not photo.content_type.startswith("image/"):
         return HTMLResponse("Veuillez choisir une image valide.", status_code=400)
 
@@ -1014,10 +1016,9 @@ async def enregistrer_annonce(
     with open(photo_path, "wb") as image_file:
         image_file.write(await photo.read())
 
-        resultat = supabase.table("products").insert({
+    resultat = supabase.table("products").insert({
         "user_id": user_id,
         "name": name,
-        "category": category,
         "category": category,
         "state": state,
         "price": price,
@@ -1034,6 +1035,7 @@ async def enregistrer_annonce(
         <p>Votre produit est maintenant enregistré.</p>
         <a href="/market">Retour à MY MARKET</a>
     """)
+
 @app.get("/produit/{identifiant}", response_class=HTMLResponse)
 def details_produit(identifiant: int):
     resultat = supabase.table("products").select("*").eq("id", identifiant).execute()
