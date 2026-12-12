@@ -98,6 +98,21 @@ def connecter_utilisateur(
             "Email ou mot de passe incorrect.",
             status_code=401
         )
+@app.get("/mon-compte", response_class=HTMLResponse)
+def mon_compte(request: Request):
+    user_id = request.session.get("user_id")
+    email = request.session.get("user_email")
+
+    if not user_id:
+        return HTMLResponse(
+            '<h2>Tu dois te connecter.</h2><a href="/connexion">Se connecter</a>',
+            status_code=401
+        )
+
+    return HTMLResponse(
+        f"<h1>Bienvenue dans ton compte MY BUSINESS GLOBAL</h1>"
+        f"<p>Email : {html_lib.escape(str(email or ''))}</p>"
+    )
 
 def init_db():
     conn = sqlite3.connect(DATABASE)
