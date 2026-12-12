@@ -336,14 +336,14 @@ async def ajouter_photo_profil(
 
         filename = str(uuid.uuid4()) + extensions[photo.content_type]
 
-        client_profil.storage.from_("profile-photos").upload(
+        client_profil.storage.from_("server profile photos").upload(
             filename,
             contenu_photo,
             file_options={"content-type": photo.content_type}
         )
 
         photo_url = client_profil.storage.from_(
-            "profile-photos"
+            "server profile photos"
         ).get_public_url(filename)
 
         client_profil.table("profiles").update({
