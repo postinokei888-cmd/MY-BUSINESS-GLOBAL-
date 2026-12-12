@@ -1010,11 +1010,20 @@ async def enregistrer_annonce(
     if extension not in [".jpg", ".jpeg", ".png", ".webp"]:
         return HTMLResponse("Format d'image non accepté.", status_code=400)
 
+    
     filename = str(uuid.uuid4()) + extension
-    photo_path = UPLOAD_DIR / filename
 
-    with open(photo_path, "wb") as image_file:
-        image_file.write(await photo.read())
+    contenu_photo = await photo.read()
+
+    supabase.storage.from_("product-photos").upload(
+        filename,
+        contenu_photo,
+        file_options={"content-type": photo.content_type}
+    )
+
+    photo_url = supabase.storage.from_(
+        "product-photos"
+    ).get_public_url(filename)
 
     resultat = supabase.table("products").insert({
         "user_id": user_id,
@@ -1027,8 +1036,9 @@ async def enregistrer_annonce(
         "city": city,
         "size": size,
         "shop": shop,
-        "photo": filename
+        "photo": photo_url
     }).execute()
+
 
     return HTMLResponse("""
         <h1>Annonce enregistrée avec succès !</h1>
