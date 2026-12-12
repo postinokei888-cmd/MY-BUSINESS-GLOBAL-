@@ -162,9 +162,10 @@ def modifier_profil(
 
         return RedirectResponse("/mon-compte", status_code=303)
 
-    except Exception:
+        except Exception as e:
+        print("ERREUR PROFIL :", repr(e))
         return HTMLResponse(
-            "Erreur lors de l'enregistrement du profil.",
+            f"Erreur profil : {html_lib.escape(str(e))}",
             status_code=400
         )
 
