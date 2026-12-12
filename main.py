@@ -123,20 +123,134 @@ def mon_compte(request: Request):
     pays = html_lib.escape(str(profil.get("country") or ""))
     telephone = html_lib.escape(str(profil.get("phone") or ""))
 
+    
     return HTMLResponse(
-        f"<h1>Bienvenue dans ton compte MY BUSINESS GLOBAL</h1>"
-        f"<h2>Nom : {html_lib.escape(str(nom or 'Non renseigné'))}</h2>"
-        f"<p>Email : {html_lib.escape(str(email or ''))}</p>"
-        "<h2>Modifier mon profil</h2>"
-        '<form action="/profil/modifier" method="post">'
-        f'<input type="text" name="pays" placeholder="Pays" value="{pays}" required>'
-        f'<input type="tel" name="telephone" placeholder="Téléphone" value="{telephone}" required>'
-        '<button type="submit">Enregistrer mon profil</button>'
-        '</form>'
-        '<form action="/deconnexion" method="post">'
-        '<button type="submit">Se déconnecter</button>'
-        '</form>'
+        f"""
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Mon compte - MY BUSINESS GLOBAL</title>
+            <style>
+                body {{
+                    margin: 0;
+                    padding: 20px;
+                    font-family: Arial, sans-serif;
+                    background: #f2f5f9;
+                    color: #172033;
+                }}
+                .container {{
+                    max-width: 600px;
+                    margin: 30px auto;
+                }}
+                .header {{
+                    background: #102b50;
+                    color: white;
+                    padding: 25px;
+                    border-radius: 16px;
+                    text-align: center;
+                }}
+                .card {{
+                    background: white;
+                    padding: 22px;
+                    margin-top: 18px;
+                    border-radius: 16px;
+                    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+                }}
+                .avatar {{
+                    width: 75px;
+                    height: 75px;
+                    margin: 0 auto 12px;
+                    border-radius: 50%;
+                    background: #e5edfa;
+                    color: #102b50;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 32px;
+                }}
+                input {{
+                    width: 100%;
+                    box-sizing: border-box;
+                    padding: 14px;
+                    margin: 8px 0 15px;
+                    border: 1px solid #d5dce5;
+                    border-radius: 9px;
+                    font-size: 16px;
+                }}
+                button {{
+                    width: 100%;
+                    padding: 14px;
+                    border: none;
+                    border-radius: 9px;
+                    background: #1456a0;
+                    color: white;
+                    font-size: 16px;
+                    font-weight: bold;
+                    cursor: pointer;
+                }}
+                .logout {{
+                    background: #b42318;
+                }}
+                .info {{
+                    color: #657184;
+                    margin-bottom: 18px;
+                    overflow-wrap: anywhere;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <div class="avatar">👤</div>
+                    <h1>Mon compte</h1>
+                    <p>MY BUSINESS GLOBAL</p>
+                </div>
+
+                <div class="card">
+                    <h2>Mes informations</h2>
+                    <p><strong>Nom :</strong></p>
+                    <p class="info">{html_lib.escape(str(nom or 'Non renseigné'))}</p>
+
+                    <p><strong>Email :</strong></p>
+                    <p class="info">{html_lib.escape(str(email or ''))}</p>
+
+                    <p><strong>Pays :</strong></p>
+                    <p class="info">{pays or 'Non renseigné'}</p>
+
+                    <p><strong>Téléphone :</strong></p>
+                    <p class="info">{telephone or 'Non renseigné'}</p>
+                </div>
+
+                <div class="card">
+                    <h2>Modifier mon profil</h2>
+                    <form action="/profil/modifier" method="post">
+                        <label>Pays</label>
+                        <input type="text" name="pays"
+                               value="{pays}" required>
+
+                        <label>Numéro de téléphone</label>
+                        <input type="tel" name="telephone"
+                               value="{telephone}" required>
+
+                        <button type="submit">Enregistrer les modifications</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <form action="/deconnexion" method="post">
+                        <button class="logout" type="submit">
+                            Se déconnecter
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </body>
+        </html>
+        """
     )
+
 
 @app.post("/deconnexion")
 def deconnexion(request: Request):
