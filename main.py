@@ -109,9 +109,19 @@ def mon_compte(request: Request):
             status_code=401
         )
 
-    return HTMLResponse(
+        return HTMLResponse(
         f"<h1>Bienvenue dans ton compte MY BUSINESS GLOBAL</h1>"
         f"<p>Email : {html_lib.escape(str(email or ''))}</p>"
+        '<form action="/deconnexion" method="post">'
+        '<button type="submit">Se déconnecter</button>'
+        '</form>'
+    )
+@app.post("/deconnexion")
+def deconnexion(request: Request):
+    request.session.clear()
+    return RedirectResponse(
+        url="/connexion",
+        status_code=303
     )
 
 def init_db():
