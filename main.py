@@ -9,7 +9,7 @@ from supabase import create_client
 import uuid
 import html as html_lib
 from pathlib import Path
-from fastapi import Form, UploadFile, File
+from fastapi import Form, UploadFile, File, Request
 from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 app = FastAPI(
@@ -77,6 +77,7 @@ def page_connexion():
     """
 @app.post("/connexion", response_class=HTMLResponse)
 def connecter_utilisateur(
+    request: Request,
     email: str = Form(...),
     mot_de_passe: str = Form(...)
 ):
@@ -85,6 +86,8 @@ def connecter_utilisateur(
             "email": email,
             "password": mot_de_passe
         })
+        request.session["user_id"] = str(resultat.user.id)
+        request.session["user_email"] = email
 
         return HTMLResponse(
             "<h2>Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL.</h2>"
