@@ -27,6 +27,9 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY")
 
 supabase = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
+
+client_profil = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
+
 DATABASE = "my_business.db"
 @app.get("/inscription", response_class=HTMLResponse)
 def inscription():
@@ -154,7 +157,7 @@ def modifier_profil(
         return RedirectResponse("/connexion", status_code=303)
 
     try:
-        supabase.table("profiles").upsert({
+        client_profil.table("profiles").upsert({
             "id": user_id,
             "country": pays,
             "phone": telephone
