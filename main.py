@@ -370,6 +370,47 @@ async def ajouter_photo_profil(
             f"Erreur photo : {html_lib.escape(str(e))}",
             status_code=400
         )
+        
+@app.get("/mes-annonces", response_class=HTMLResponse)
+def mes_annonces(request: Request):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    resultat = supabase.table("products").select("*").eq(
+        "user_id", user_id
+    ).order("id", desc=True).execute()
+
+    annonces_html = ""
+
+    for produit in resultat.data:
+        nom = html_lib.escape(str(produit.get("name") or ""))
+        prix = produit.get("price", 0)
+        devise = html_lib.escape(str(produit.get("currency") or ""))
+        ville = html_lib.escape(str(produit.get("city") or ""))
+        identifiant = produit.get("id")
+
+        annonces_html += f"""
+        <div style="background:white;padding:15px;margin:12px 0;border-radius:12px;">
+            <h3>{nom}</h3>
+            <p>{prix} {devise}</p>
+            <p>{ville}</p>
+            <a href="/produit/{identifiant}">Voir mon annonce</a>
+        </div>
+        """
+
+    if not annonces_html:
+        annonces_html = "<p>Tu n'as pas encore publié d'annonce.</p>"
+
+    return HTMLResponse(f"""
+        <h1>Mes annonces</h1>
+        {annonces_html}
+        <a href="/publier">Publier une annonce</a>
+        <br><br>
+        <a href="/market">Retour au marché</a>
+    """)
+
 
 
 def init_db():
@@ -943,7 +984,12 @@ def publier():
 
 @app.post("/publier", response_class=HTMLResponse)
 async def enregistrer_annonce(
+    request: Request,
     name: str = Form(...),
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
     category: str = Form(...),
     state: str = Form(...),
     price: float = Form(...),
@@ -969,7 +1015,9 @@ async def enregistrer_annonce(
         image_file.write(await photo.read())
 
         resultat = supabase.table("products").insert({
+        "user_id": user_id,
         "name": name,
+        "category": category,
         "category": category,
         "state": state,
         "price": price,
