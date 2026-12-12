@@ -285,6 +285,69 @@ def modifier_profil(
             f"Erreur profil : {html_lib.escape(str(e))}",
             status_code=400
         )
+        
+@app.post("/profil/photo")
+async def ajouter_photo_profil(
+    request: Request,
+    photo: UploadFile = File(...)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        types_autorises = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ]
+
+        if photo.content_type not in types_autorises:
+            return HTMLResponse(
+                "Format accepté : JPG, PNG ou WEBP.",
+                status_code=400
+            )
+
+        contenu_photo = await photo.read()
+
+        if len(contenu_photo) > 5 * 1024 * 1024:
+            return HTMLResponse(
+                "La photo ne doit pas dépasser 5 Mo.",
+                status_code=400
+            )
+
+        extensions = {
+            "image/jpeg": ".jpg",
+            "image/png": ".png",
+            "image/webp": ".webp"
+        }
+
+        filename = str(uuid.uuid4()) + extensions[photo.content_type]
+
+        client_profil.storage.from_("profile-photos").upload(
+            filename,
+            contenu_photo,
+            file_options={"content-type": photo.content_type}
+        )
+
+        photo_url = client_profil.storage.from_(
+            "profile-photos"
+        ).get_public_url(filename)
+
+        client_profil.table("profiles").update({
+            "avatar_url": photo_url
+        }).eq("id", user_id).execute()
+
+        return RedirectResponse("/mon-compte", status_code=303)
+
+    except Exception as e:
+        print("ERREUR PHOTO PROFIL :", repr(e))
+        return HTMLResponse(
+            "Erreur lors de l'enregistrement de la photo.",
+            status_code=400
+        )
+
 
 def init_db():
     conn = sqlite3.connect(DATABASE)
