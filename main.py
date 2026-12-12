@@ -236,17 +236,23 @@ def mon_compte(request: Request):
 
                 <div class="card">
                     <h2>Modifier mon profil</h2>
-                    <form action="/profil/modifier" method="post">
-                        <label>Pays</label>
-                        <input type="text" name="pays"
-                               value="{pays}" required>
+                    
+<form action="/profil/modifier" method="post">
+    <label>Nom complet</label>
+    <input type="text" name="nom_complet"
+           value="{html_lib.escape(str(nom or ''))}" required>
 
-                        <label>Numéro de téléphone</label>
-                        <input type="tel" name="telephone"
-                               value="{telephone}" required>
+    <label>Pays</label>
+    <input type="text" name="pays"
+           value="{pays}" required>
 
-                        <button type="submit">Enregistrer les modifications</button>
-                    </form>
+    <label>Numéro de téléphone</label>
+    <input type="tel" name="telephone"
+           value="{telephone}" required>
+
+    <button type="submit">Enregistrer les modifications</button>
+</form>
+
                 </div>
 
                 <div class="card">
@@ -270,9 +276,11 @@ def deconnexion(request: Request):
         url="/connexion",
         status_code=303
     )
+
 @app.post("/profil/modifier", response_class=HTMLResponse)
 def modifier_profil(
     request: Request,
+    nom_complet: str = Form(...),
     pays: str = Form(...),
     telephone: str = Form(...)
 ):
@@ -284,9 +292,12 @@ def modifier_profil(
     try:
         client_profil.table("profiles").upsert({
             "id": user_id,
+            "full_name": nom_complet,
             "country": pays,
             "phone": telephone
         }).execute()
+
+        request.session["user_nom"] = nom_complet
 
         return RedirectResponse("/mon-compte", status_code=303)
 
@@ -296,6 +307,7 @@ def modifier_profil(
             f"Erreur profil : {html_lib.escape(str(e))}",
             status_code=400
         )
+
         
 @app.post("/profil/photo")
 async def ajouter_photo_profil(
