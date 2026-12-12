@@ -110,10 +110,26 @@ def mon_compte(request: Request):
             '<h2>Tu dois te connecter.</h2><a href="/connexion">Se connecter</a>',
             status_code=401
         )
+
+    resultat = supabase.table("profiles").select("*").eq(
+        "id", user_id
+    ).execute()
+
+    profil = resultat.data[0] if resultat.data else {}
+
+    pays = html_lib.escape(str(profil.get("country") or ""))
+    telephone = html_lib.escape(str(profil.get("phone") or ""))
+
     return HTMLResponse(
         f"<h1>Bienvenue dans ton compte MY BUSINESS GLOBAL</h1>"
         f"<h2>Nom : {html_lib.escape(str(nom or 'Non renseigné'))}</h2>"
         f"<p>Email : {html_lib.escape(str(email or ''))}</p>"
+        "<h2>Modifier mon profil</h2>"
+        '<form action="/profil/modifier" method="post">'
+        f'<input type="text" name="pays" placeholder="Pays" value="{pays}" required>'
+        f'<input type="tel" name="telephone" placeholder="Téléphone" value="{telephone}" required>'
+        '<button type="submit">Enregistrer mon profil</button>'
+        '</form>'
         '<form action="/deconnexion" method="post">'
         '<button type="submit">Se déconnecter</button>'
         '</form>'
@@ -126,6 +142,31 @@ def deconnexion(request: Request):
         url="/connexion",
         status_code=303
     )
+@app.post("/profil/modifier", response_class=HTMLResponse)
+def modifier_profil(
+    request: Request,
+    pays: str = Form(...),
+    telephone: str = Form(...)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        supabase.table("profiles").upsert({
+            "id": user_id,
+            "country": pays,
+            "phone": telephone
+        }).execute()
+
+        return RedirectResponse("/mon-compte", status_code=303)
+
+    except Exception:
+        return HTMLResponse(
+            "Erreur lors de l'enregistrement du profil.",
+            status_code=400
+        )
 
 def init_db():
     conn = sqlite3.connect(DATABASE)
