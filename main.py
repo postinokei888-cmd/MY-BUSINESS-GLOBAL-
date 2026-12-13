@@ -749,13 +749,141 @@ products = [
 ]
 
 
-@app.get("/")
+
+@app.get("/", response_class=HTMLResponse)
 def accueil():
-    return {
-        "message": "Bienvenue sur MY BUSINESS GLOBAL !",
-        "status": "En développement",
-        "version": "1.1.0"
-    }
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MY BUSINESS GLOBAL</title>
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background: #f4f7fb;
+                color: #172033;
+            }
+            header {
+                background: #102b50;
+                color: white;
+                padding: 25px 15px;
+                text-align: center;
+            }
+            header h1 {
+                margin: 0;
+                font-size: 26px;
+            }
+            .container {
+                max-width: 900px;
+                margin: 30px auto;
+                padding: 15px;
+                text-align: center;
+            }
+            .hero {
+                background: white;
+                padding: 35px 20px;
+                border-radius: 16px;
+                box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            }
+            .hero h2 {
+                color: #102b50;
+                font-size: 28px;
+            }
+            .hero p {
+                line-height: 1.7;
+                color: #526174;
+            }
+            .search {
+                width: 100%;
+                max-width: 500px;
+                padding: 15px;
+                box-sizing: border-box;
+                border: 1px solid #d5dce5;
+                border-radius: 10px;
+                font-size: 16px;
+                margin: 15px 0;
+            }
+            .button {
+                display: inline-block;
+                padding: 13px 20px;
+                margin: 7px;
+                background: #1456a0;
+                color: white;
+                text-decoration: none;
+                border-radius: 9px;
+                font-weight: bold;
+            }
+            .secondary {
+                background: #102b50;
+            }
+            .categories {
+                margin-top: 25px;
+                background: white;
+                padding: 20px;
+                border-radius: 16px;
+            }
+            .category {
+                display: inline-block;
+                background: #eaf1fa;
+                padding: 12px 18px;
+                margin: 6px;
+                border-radius: 9px;
+            }
+            footer {
+                text-align: center;
+                padding: 25px;
+                color: #657184;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>MY BUSINESS GLOBAL</h1>
+            <p>Le commerce sans frontières</p>
+        </header>
+
+        <div class="container">
+            <div class="hero">
+                <h2>Bienvenue sur MY BUSINESS GLOBAL</h2>
+                <p>
+                    Achetez, vendez et développez votre activité.
+                    Découvrez des produits et des vendeurs dans plusieurs pays.
+                </p>
+
+                <form action="/market" method="get">
+                    <input class="search" type="search"
+                           name="q" placeholder="Rechercher un produit...">
+                    <br>
+                    <button class="button" type="submit">Rechercher</button>
+                </form>
+
+                <a class="button" href="/market">Découvrir MY MARKET</a>
+                <a class="button secondary" href="/inscription">Créer un compte</a>
+                <a class="button secondary" href="/connexion">Connexion</a>
+            </div>
+
+            <div class="categories">
+                <h2>Nos catégories</h2>
+                <span class="category">Mode</span>
+                <span class="category">Électronique</span>
+                <span class="category">Accessoires</span>
+                <span class="category">Maison</span>
+                <span class="category">Beauté</span>
+                <span class="category">Autres produits</span>
+            </div>
+        </div>
+
+        <footer>
+            MY BUSINESS GLOBAL © 2026
+            <p>Le commerce sans frontières.</p>
+        </footer>
+    </body>
+    </html>
+    """)
+
 
 
 @app.get("/api/v1/health")
