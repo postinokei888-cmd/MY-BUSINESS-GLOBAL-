@@ -399,6 +399,13 @@ def mes_annonces(request: Request):
             <a href="/produit/{identifiant}">Voir mon annonce</a>
             <br><br>
             <a href="/annonce/modifier/{identifiant}">Modifier mon annonce</a>
+<br><br>
+<form action="/annonce/supprimer/{identifiant}" method="post"
+      onsubmit="return confirm('Veux-tu vraiment supprimer cette annonce ?');">
+    <button type="submit" style="background:#dc2626;color:white;padding:10px;border:0;border-radius:8px;">
+        Supprimer mon annonce
+    </button>
+</form>
         </div>
         """
 
@@ -568,6 +575,37 @@ def enregistrer_modification_annonce(
             f"Erreur lors de la modification : {html_lib.escape(str(e))}",
             status_code=400
         )
+        
+@app.post("/annonce/supprimer/{identifiant}")
+def supprimer_annonce(identifiant: int, request: Request):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        verification = supabase.table("products").select("id").eq(
+            "id", identifiant
+        ).eq("user_id", user_id).execute()
+
+        if not verification.data:
+            return HTMLResponse(
+                "Annonce introuvable ou accès refusé.",
+                status_code=404
+            )
+
+        supabase.table("products").delete().eq(
+            "id", identifiant
+        ).eq("user_id", user_id).execute()
+
+        return RedirectResponse("/mes-annonces", status_code=303)
+
+    except Exception as e:
+        return HTMLResponse(
+            f"Erreur lors de la suppression : {html_lib.escape(str(e))}",
+            status_code=400
+        )
+
 
 
 
