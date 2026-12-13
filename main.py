@@ -385,15 +385,24 @@ def mes_annonces(request: Request):
     annonces_html = ""
 
     for produit in resultat.data:
-        nom = html_lib.escape(str(produit.get("name") or ""))
-        prix = produit.get("price", 0)
-        devise = html_lib.escape(str(produit.get("currency") or ""))
-        ville = html_lib.escape(str(produit.get("city") or ""))
-        identifiant = produit.get("id")
+        
+nom = html_lib.escape(str(produit.get("name") or ""))
+prix = produit.get("price", 0)
+devise = html_lib.escape(str(produit.get("currency") or ""))
+ville = html_lib.escape(str(produit.get("city") or ""))
+identifiant = produit.get("id")
+photo = html_lib.escape(str(produit.get("photo") or ""), quote=True)
+
+image_html = (
+    f'<img src="{photo}" alt="{nom}" style="width:120px;height:120px;object-fit:cover;border-radius:10px;">'
+    if photo else "<p>📦 Aucune photo</p>"
+)
+
 
         annonces_html += f"""
         <div style="background:white;padding:15px;margin:12px 0;border-radius:12px;">
-            <h3>{nom}</h3>
+    {image_html}
+    <h3>{nom}</h3>
             <p>{prix} {devise}</p>
             <p>{ville}</p>
             <a href="/produit/{identifiant}">Voir mon annonce</a>
