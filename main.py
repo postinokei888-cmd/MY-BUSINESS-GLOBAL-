@@ -442,39 +442,41 @@ def page_modifier_annonce(identifiant: int, request: Request):
     return HTMLResponse(f"""
         <h1>Modifier mon annonce</h1>
 
+
 <style>
-    form {
+    form {{
         max-width: 600px;
         margin: 20px auto;
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
-    }
+    }}
 
-    form label {
+    form label {{
         align-self: center;
-    }
+    }}
 
     form input,
-    form select {
+    form select {{
         width: 100%;
         box-sizing: border-box;
         padding: 12px;
         border: 1px solid #ccc;
         border-radius: 8px;
-    }
+    }}
 
-    form button {
+    form button {{
         grid-column: 1 / -1;
         padding: 14px;
-    }
+    }}
 
-    @media (max-width: 500px) {
-        form {
+    @media (max-width: 500px) {{
+        form {{
             grid-template-columns: 1fr;
-        }
-    }
+        }}
+    }}
 </style>
+
 
         <form action="/annonce/modifier/{identifiant}" method="post">
             <label>Nom du produit</label>
