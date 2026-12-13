@@ -615,6 +615,46 @@ def supprimer_annonce(identifiant: int, request: Request):
             f"Erreur lors de la suppression : {html_lib.escape(str(e))}",
             status_code=400
         )
+        
+@app.get("/tableau-de-bord", response_class=HTMLResponse)
+def tableau_de_bord(request: Request):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    resultat = supabase.table("products").select("id").eq(
+        "user_id", user_id
+    ).execute()
+
+    nombre_annonces = len(resultat.data or [])
+
+    return HTMLResponse(f"""
+        <h1>Tableau de bord vendeur</h1>
+
+        <h2>MY BUSINESS GLOBAL</h2>
+
+        <div style="background:#f1f5f9;padding:20px;border-radius:12px;">
+            <h3>Mes annonces publiées</h3>
+            <h1>{nombre_annonces}</h1>
+        </div>
+
+        <div style="background:#f1f5f9;padding:20px;border-radius:12px;margin-top:15px;">
+            <h3>Mes ventes</h3>
+            <p>Disponible prochainement</p>
+        </div>
+
+        <div style="background:#f1f5f9;padding:20px;border-radius:12px;margin-top:15px;">
+            <h3>Mes revenus</h3>
+            <p>Disponible prochainement</p>
+        </div>
+
+        <br>
+        <a href="/mes-annonces">Voir mes annonces</a>
+        <br><br>
+        <a href="/market">Retour au marché</a>
+    """)
+
 
 
 
