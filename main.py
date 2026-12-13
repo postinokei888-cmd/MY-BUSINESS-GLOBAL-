@@ -990,7 +990,7 @@ def rechercher_produits(
 from fastapi.responses import HTMLResponse
 
 @app.get("/market", response_class=HTMLResponse)
-def market():
+def market(q: str = ""):
     resultat = supabase.table("products").select("*").order("id", desc=True).execute()
     annonces = resultat.data
     produits_html = ""
@@ -1129,13 +1129,14 @@ def market():
             }
         </style>
     </head>
-    <body>
+    <body onload="filterProducts()">
         <header>
             <h1>MY MARKET</h1>
             <p>Le commerce sans frontières</p>
             <input class="search" id="search"
-                placeholder="Rechercher un produit..."
-                oninput="filterProducts()">
+    placeholder="Rechercher un produit..."
+    value="__RECHERCHE__"
+    oninput="filterProducts()">
         </header>
 
         <main>
@@ -1302,7 +1303,11 @@ def market():
     """
 
     page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
-    return HTMLResponse(page)
+
+recherche_securisee = html_lib.escape(q, quote=True)
+page = page.replace("__RECHERCHE__", recherche_securisee)
+
+return HTMLResponse(page)
 @app.get("/publier", response_class=HTMLResponse)
 def publier():
     return """
