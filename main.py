@@ -456,7 +456,12 @@ def page_modifier_annonce(identifiant: int, request: Request):
             <input type="number" name="price" value="{prix}" required>
 
             <label>Devise</label>
-            <input type="text" name="currency" value="{devise}" required>
+<select name="currency" required>
+    <option value="GNF" {"selected" if devise == "GNF" else ""}>GNF - Franc guinéen</option>
+    <option value="SLE" {"selected" if devise == "SLE" else ""}>SLE - Leone</option>
+    <option value="USD" {"selected" if devise == "USD" else ""}>USD - Dollar américain</option>
+    <option value="EUR" {"selected" if devise == "EUR" else ""}>EUR - Euro</option>
+</select>
 
             <label>Pays</label>
             <input type="text" name="country" value="{pays}" required>
