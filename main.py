@@ -1304,10 +1304,10 @@ def market(q: str = ""):
 
     page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
 
-recherche_securisee = html_lib.escape(q, quote=True)
-page = page.replace("__RECHERCHE__", recherche_securisee)
+    recherche_securisee = html_lib.escape(q, quote=True)
+    page = page.replace("__RECHERCHE__", recherche_securisee)
 
-return HTMLResponse(page)
+    return HTMLResponse(page)
 @app.get("/publier", response_class=HTMLResponse)
 def publier():
     return """
