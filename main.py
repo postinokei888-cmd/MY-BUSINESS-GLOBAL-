@@ -397,6 +397,8 @@ def mes_annonces(request: Request):
             <p>{prix} {devise}</p>
             <p>{ville}</p>
             <a href="/produit/{identifiant}">Voir mon annonce</a>
+            <br><br>
+            <a href="/annonce/modifier/{identifiant}">Modifier mon annonce</a>
         </div>
         """
 
@@ -410,6 +412,123 @@ def mes_annonces(request: Request):
         <br><br>
         <a href="/market">Retour au marché</a>
     """)
+    
+@app.get("/annonce/modifier/{identifiant}", response_class=HTMLResponse)
+def page_modifier_annonce(identifiant: int, request: Request):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    resultat = supabase.table("products").select("*").eq(
+        "id", identifiant
+    ).eq("user_id", user_id).execute()
+
+    if not resultat.data:
+        return HTMLResponse("Annonce introuvable ou accès refusé.", status_code=404)
+
+    produit = resultat.data[0]
+
+    nom = html_lib.escape(str(produit.get("name") or ""), quote=True)
+    categorie = html_lib.escape(str(produit.get("category") or ""), quote=True)
+    etat = html_lib.escape(str(produit.get("state") or ""), quote=True)
+    prix = produit.get("price") or 0
+    devise = html_lib.escape(str(produit.get("currency") or ""), quote=True)
+    pays = html_lib.escape(str(produit.get("country") or ""), quote=True)
+    ville = html_lib.escape(str(produit.get("city") or ""), quote=True)
+    taille = html_lib.escape(str(produit.get("size") or ""), quote=True)
+    boutique = html_lib.escape(str(produit.get("shop") or ""), quote=True)
+
+    return HTMLResponse(f"""
+        <h1>Modifier mon annonce</h1>
+
+        <form action="/annonce/modifier/{identifiant}" method="post">
+            <label>Nom du produit</label>
+            <input type="text" name="name" value="{nom}" required>
+
+            <label>Catégorie</label>
+            <input type="text" name="category" value="{categorie}">
+
+            <label>État</label>
+            <input type="text" name="state" value="{etat}">
+
+            <label>Prix</label>
+            <input type="number" name="price" value="{prix}" required>
+
+            <label>Devise</label>
+            <input type="text" name="currency" value="{devise}" required>
+
+            <label>Pays</label>
+            <input type="text" name="country" value="{pays}" required>
+
+            <label>Ville</label>
+            <input type="text" name="city" value="{ville}" required>
+
+            <label>Taille / Pointure</label>
+            <input type="text" name="size" value="{taille}">
+
+            <label>Boutique</label>
+            <input type="text" name="shop" value="{boutique}" required>
+
+            <button type="submit">Enregistrer les modifications</button>
+        </form>
+
+        <a href="/mes-annonces">Retour à mes annonces</a>
+    """)
+    
+@app.post("/annonce/modifier/{identifiant}", response_class=HTMLResponse)
+def enregistrer_modification_annonce(
+    identifiant: int,
+    request: Request,
+    name: str = Form(...),
+    category: str = Form(""),
+    state: str = Form(""),
+    price: float = Form(...),
+    currency: str = Form(...),
+    country: str = Form(...),
+    city: str = Form(...),
+    size: str = Form(""),
+    shop: str = Form(...)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        verification = supabase.table("products").select("id").eq(
+            "id", identifiant
+        ).eq("user_id", user_id).execute()
+
+        if not verification.data:
+            return HTMLResponse(
+                "Annonce introuvable ou accès refusé.",
+                status_code=404
+            )
+
+        supabase.table("products").update({
+            "name": name,
+            "category": category,
+            "state": state,
+            "price": price,
+            "currency": currency,
+            "country": country,
+            "city": city,
+            "size": size,
+            "shop": shop
+        }).eq("id", identifiant).eq(
+            "user_id", user_id
+        ).execute()
+
+        return RedirectResponse("/mes-annonces", status_code=303)
+
+    except Exception as e:
+        return HTMLResponse(
+            f"Erreur lors de la modification : {html_lib.escape(str(e))}",
+            status_code=400
+        )
+
+
 
 
 
