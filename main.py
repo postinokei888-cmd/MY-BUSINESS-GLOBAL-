@@ -630,7 +630,19 @@ def tableau_de_bord(request: Request):
     nombre_annonces = len(resultat.data or [])
 
     return HTMLResponse(f"""
+        
         <h1>Tableau de bord vendeur</h1>
+
+        <nav style="display:flex;flex-wrap:wrap;gap:10px;margin:20px 0;">
+            <a href="/mon-compte">Mon compte</a>
+            <a href="/mes-annonces">Mes annonces</a>
+            <a href="/publier">Publier un produit</a>
+            <a href="/market">MY MARKET</a>
+            <form action="/deconnexion" method="post">
+                <button type="submit">Déconnexion</button>
+            </form>
+        </nav>
+
 
         <h2>MY BUSINESS GLOBAL</h2>
 
