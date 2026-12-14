@@ -19,8 +19,9 @@ app = FastAPI(
     description="Marketplace mondiale de commerce et de services",
     version="1.1.0"
 )
- app.mount("/static", StaticFiles(directory="static"), name="static") 
-)
+
+app.mount("/static", StaticFiles(directory="static"), name="static") 
+
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.environ.get("SESSION_SECRET_KEY", "cle-temporaire-a-remplacer"),
