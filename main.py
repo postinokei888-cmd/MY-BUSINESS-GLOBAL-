@@ -1024,11 +1024,12 @@ def market(q: str = "", categorie: str = ""):
             image = f'<img src="{photo}" alt="{nom}">'
         else:
             image = "📦"
+            couleur_badge = "#087b48" if etat.lower() == "neuf" else "#ea580c"
         produits_html += f"""
         <div class="product">
             <div class="photo" style="position:relative;">
     {image}
-    <span style="position:absolute;top:10px;left:10px;background:#087b48;color:white;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold;">
+    <span style="position:absolute;top:10px;left:10px;background:{couleur_badge};color:white;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold;">
         {etat.upper()}
     </span>
 </div>
