@@ -846,6 +846,84 @@ def envoyer_message(
             "Impossible d'envoyer le message pour le moment.",
             status_code=500
         )
+        
+@app.get("/messagerie", response_class=HTMLResponse)
+def ma_messagerie(request: Request):
+    utilisateur_id = request.session.get("user_id")
+
+    if not utilisateur_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        conversations_acheteur = supabase.table("conversations").select(
+            "*"
+        ).eq("buyer_id", utilisateur_id).execute()
+
+        conversations_vendeur = supabase.table("conversations").select(
+            "*"
+        ).eq("seller_id", utilisateur_id).execute()
+
+        toutes = (conversations_acheteur.data or []) + (
+            conversations_vendeur.data or []
+        )
+
+        annonces_html = ""
+
+        for conversation in toutes:
+            conversation_id = conversation.get("id")
+            produit_id = conversation.get("product_id")
+
+            resultat_produit = supabase.table("products").select(
+                "name"
+            ).eq("id", produit_id).execute()
+
+            nom_produit = (
+                resultat_produit.data[0].get("name")
+                if resultat_produit.data else "Produit supprimé"
+            )
+
+            nom_produit = html_lib.escape(str(nom_produit))
+
+            role = (
+                "Acheteur"
+                if str(conversation.get("buyer_id")) == str(utilisateur_id)
+                else "Vendeur"
+            )
+
+            annonces_html += f"""
+                <div style="background:white;padding:15px;margin:12px 0;border-radius:12px;">
+                    <h3>{nom_produit}</h3>
+                    <p>Vous êtes : {role}</p>
+                    <a href="/conversation/{conversation_id}">
+                        Ouvrir la conversation
+                    </a>
+                </div>
+            """
+
+        if not annonces_html:
+            annonces_html = "<p>Aucune conversation pour le moment.</p>"
+
+        return HTMLResponse(f"""
+            <html lang="fr">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Ma messagerie</title>
+            </head>
+            <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
+                <h1>Ma messagerie</h1>
+                {annonces_html}
+                <a href="/mon-compte">Retour à mon profil</a>
+            </body>
+            </html>
+        """)
+
+    except Exception:
+        return HTMLResponse(
+            "Impossible de charger la messagerie.",
+            status_code=500
+        )
+
 
     
 
