@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import sqlite3
 from datetime import datetime, timezone
+from fastapi.staticfiles import StaticFiles
 import os
 from supabase import create_client
 import uuid
@@ -14,6 +15,7 @@ from fastapi import Form, UploadFile, File, Request
 from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 app = FastAPI(
+    app.mount("/static", StaticFiles(directory="static"), name="static") 
     title="MY BUSINESS GLOBAL",
     description="Marketplace mondiale de commerce et de services",
     version="1.1.0"
