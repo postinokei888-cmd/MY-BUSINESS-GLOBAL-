@@ -4,6 +4,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import sqlite3
+from datetime import datetime, timezone
 import os
 from supabase import create_client
 import uuid
@@ -747,6 +748,15 @@ def afficher_conversation(conversation_id: int, request: Request):
             str(conversation.get("seller_id"))
         ]:
             return HTMLResponse("Accès refusé.", status_code=403)
+        supabase.table("messages").update({
+            "read_at": datetime.now(timezone.utc).isoformat()
+        }).eq(
+            "conversation_id", conversation_id
+        ).neq(
+            "sender_id", utilisateur_id
+        ).is_(
+            "read_at", "null"
+        ).execute()
 
         messages = supabase.table("messages").select("*").eq(
             "conversation_id", conversation_id
@@ -847,6 +857,7 @@ def envoyer_message(
             status_code=500
         )
         
+
 @app.get("/messagerie", response_class=HTMLResponse)
 def ma_messagerie(request: Request):
     utilisateur_id = request.session.get("user_id")
@@ -890,10 +901,29 @@ def ma_messagerie(request: Request):
                 else "Vendeur"
             )
 
+            messages_non_lus = supabase.table("messages").select(
+                "id"
+            ).eq(
+                "conversation_id", conversation_id
+            ).neq(
+                "sender_id", utilisateur_id
+            ).is_(
+                "read_at", "null"
+            ).execute()
+
+            nombre_non_lus = len(messages_non_lus.data or [])
+
+            badge_html = (
+                f'<p style="color:#087b48;font-weight:bold;">'
+                f'{nombre_non_lus} message(s) non lu(s)</p>'
+                if nombre_non_lus > 0 else ""
+            )
+
             annonces_html += f"""
                 <div style="background:white;padding:15px;margin:12px 0;border-radius:12px;">
                     <h3>{nom_produit}</h3>
                     <p>Vous êtes : {role}</p>
+                    {badge_html}
                     <a href="/conversation/{conversation_id}">
                         Ouvrir la conversation
                     </a>
@@ -923,6 +953,7 @@ def ma_messagerie(request: Request):
             "Impossible de charger la messagerie.",
             status_code=500
         )
+
 
 
     
