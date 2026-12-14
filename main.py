@@ -990,7 +990,7 @@ def rechercher_produits(
 from fastapi.responses import HTMLResponse
 
 @app.get("/market", response_class=HTMLResponse)
-def market(q: str = ""):
+def market(q: str = "", categorie: str = ""):
     resultat = supabase.table("products").select("*").order("id", desc=True).execute()
     annonces = resultat.data
     produits_html = ""
@@ -1159,7 +1159,7 @@ def market(q: str = ""):
             }
         </style>
     </head>
-    <body onload="filterProducts()">
+    <body onload="filterProducts(); applyCategoryFromUrl()">
         <header>
             <h1>MY MARKET</h1>
             <p>Le commerce sans frontières</p>
@@ -1173,7 +1173,7 @@ def market(q: str = ""):
             <h2>Catégories</h2>
             <div class="categories">
                 <div class="category">Tous</div>
-                <div class="category">Mode</div>
+                <a class="category" href="/market?categorie=Mode">Mode</a>
                 <div class="category">Téléphones</div>
                 <div class="category">Informatique</div>
                 <div class="category">Maison</div>
@@ -1326,6 +1326,15 @@ def market(q: str = ""):
 
                     card.style.display = ok ? "" : "none";
                 });
+            }
+                        function applyCategoryFromUrl() {
+                const params = new URLSearchParams(window.location.search);
+                const categorie = params.get("categorie");
+
+                if (categorie) {
+                    document.getElementById("type").value = categorie;
+                    applyFilters();
+                }
             }
         </script>
     </body>
