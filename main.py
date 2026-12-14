@@ -1174,7 +1174,7 @@ def market(q: str = "", categorie: str = ""):
             <div class="categories">
                 <div class="category">Tous</div>
                 <a class="category" href="/market?categorie=Mode">Mode</a>
-                <div class="category">Téléphones</div>
+                <a class="category" href="/market?categorie=Électronique">Électronique</a>
                 <div class="category">Informatique</div>
                 <div class="category">Maison</div>
                 <div class="category">Véhicules</div>
@@ -1186,6 +1186,7 @@ def market(q: str = "", categorie: str = ""):
                     <option value="">Tous les types</option>
                     <option value="Mode">Mode</option>
                     <option value="Accessoires">Accessoires</option>
+                    <option value="Électronique">Électronique</option>
                 </select>
 
                 <select id="etat">
