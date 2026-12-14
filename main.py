@@ -15,11 +15,29 @@ from fastapi import Form, UploadFile, File, Request
 from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 app = FastAPI(
-    app.mount("/static", StaticFiles(directory="static"), name="static") 
     title="MY BUSINESS GLOBAL",
     description="Marketplace mondiale de commerce et de services",
     version="1.1.0"
 )
+ app.mount("/static", StaticFiles(directory="static"), name="static") 
+)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.environ.get("SESSION_SECRET_KEY", "cle-temporaire-a-remplacer"),
+    same_site="lax",
+    https_only=True
+)
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY")
+
+supabase = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
+
+client_profil = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
+
+DATABASE = "my_business.db"
+@app.get("/inscription", response_class=HTMLResponse)
+def inscription():
+    return """
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.environ.get("SESSION_SECRET_KEY", "cle-temporaire-a-remplacer"),
@@ -1046,6 +1064,8 @@ def accueil():
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>MY BUSINESS GLOBAL</title>
+        <link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#102b50">
         <style>
             body {
                 margin: 0;
@@ -1167,6 +1187,33 @@ def accueil():
             MY BUSINESS GLOBAL © 2026
             <p>Le commerce sans frontières.</p>
         </footer>
+        <div style="text-align:center;margin:25px;">
+    <button id="activerNotifications"
+        style="background:#1456a0;color:white;padding:14px 20px;border:0;border-radius:10px;font-weight:bold;">
+        Activer les notifications
+    </button>
+</div>
+
+<script>
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/static/sw.js");
+}
+
+document.getElementById("activerNotifications").addEventListener("click", async function() {
+    if (!("Notification" in window)) {
+        alert("Les notifications ne sont pas disponibles.");
+        return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+        alert("Autorisation des notifications accordée !");
+    } else {
+        alert("Autorisation des notifications refusée.");
+    }
+});
+</script>
     </body>
     </html>
     """)
