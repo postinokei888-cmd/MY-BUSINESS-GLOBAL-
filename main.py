@@ -1179,9 +1179,14 @@ def market(q: str = "", categorie: str = ""):
                 <div class="category">Maison</div>
                 <div class="category">Véhicules</div>
             </div>
+            <h2>Produits disponibles</h2>
 
-            <h2>Filtres</h2>
-            <div class="filters">
+            <details style="margin-bottom:20px;">
+    <summary style="font-weight:bold;padding:12px;background:white;border-radius:8px;cursor:pointer;">
+        Filtres avancés
+    </summary>
+    <h2>Filtres</h2>
+    <div class="filters">
                 <select id="type">
                     <option value="">Tous les types</option>
                     <option value="Mode">Mode</option>
@@ -1244,8 +1249,8 @@ def market(q: str = "", categorie: str = ""):
                 <input id="max" type="number" placeholder="Prix maximum">
                 <button onclick="applyFilters()">Filtrer</button>
             </div>
+            </details>
 
-            <h2>Produits disponibles</h2>
             <div class="products" id="products">
                 <!-- PRODUITS_DYNAMIQUES -->
 
