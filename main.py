@@ -671,7 +671,183 @@ def tableau_de_bord(request: Request):
 
 
 
+@app.post("/conversation/creer/{identifiant}")
+def creer_conversation(identifiant: int, request: Request):
+    acheteur_id = request.session.get("user_id")
 
+    if not acheteur_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        resultat = supabase.table("products").select(
+            "id, user_id"
+        ).eq("id", identifiant).execute()
+
+        if not resultat.data:
+            return HTMLResponse("Produit introuvable.", status_code=404)
+
+        produit = resultat.data[0]
+        vendeur_id = produit.get("user_id")
+
+        if not vendeur_id:
+            return HTMLResponse("Vendeur introuvable.", status_code=404)
+
+        if str(acheteur_id) == str(vendeur_id):
+            return HTMLResponse(
+                "Tu ne peux pas contacter ton propre compte.",
+                status_code=403
+            )
+
+        existante = supabase.table("conversations").select(
+            "id"
+        ).eq("product_id", identifiant).eq(
+            "buyer_id", acheteur_id
+        ).eq("seller_id", vendeur_id).execute()
+
+        if existante.data:
+            conversation_id = existante.data[0]["id"]
+        else:
+            nouvelle = supabase.table("conversations").insert({
+                "product_id": identifiant,
+                "buyer_id": acheteur_id,
+                "seller_id": vendeur_id
+            }).execute()
+
+            conversation_id = nouvelle.data[0]["id"]
+
+        return RedirectResponse(
+            f"/conversation/{conversation_id}",
+            status_code=303
+        )
+
+    except Exception:
+        return HTMLResponse(
+            "Impossible de créer la conversation pour le moment.",
+            status_code=500
+        )
+@app.get("/conversation/{conversation_id}", response_class=HTMLResponse)
+def afficher_conversation(conversation_id: int, request: Request):
+    utilisateur_id = request.session.get("user_id")
+
+    if not utilisateur_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        resultat = supabase.table("conversations").select("*").eq(
+            "id", conversation_id
+        ).execute()
+
+        if not resultat.data:
+            return HTMLResponse("Conversation introuvable.", status_code=404)
+
+        conversation = resultat.data[0]
+
+        if str(utilisateur_id) not in [
+            str(conversation.get("buyer_id")),
+            str(conversation.get("seller_id"))
+        ]:
+            return HTMLResponse("Accès refusé.", status_code=403)
+
+        messages = supabase.table("messages").select("*").eq(
+            "conversation_id", conversation_id
+        ).order("id").execute()
+
+        messages_html = ""
+
+        for message in messages.data:
+            contenu = html_lib.escape(str(message.get("content") or ""))
+            expediteur = (
+                "Moi"
+                if str(message.get("sender_id")) == str(utilisateur_id)
+                else "Autre participant"
+            )
+
+            messages_html += f"""
+                <div style="background:white;padding:12px;margin:10px 0;border-radius:10px;">
+                    <strong>{expediteur}</strong>
+                    <p>{contenu}</p>
+                </div>
+            """
+
+        return HTMLResponse(f"""
+            <!DOCTYPE html>
+            <html lang="fr">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Messagerie MY BUSINESS</title>
+            </head>
+            <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
+                <h1>Messagerie privée</h1>
+                {messages_html}
+                <form action="/conversation/{conversation_id}/message" method="post">
+                    <textarea name="contenu" required maxlength="5000"
+                        placeholder="Écrire un message..."
+                        style="width:100%;height:100px;padding:10px;box-sizing:border-box;"></textarea>
+                    <button type="submit">Envoyer</button>
+                </form>
+                <br>
+                <a href="/market">Retour au marché</a>
+            </body>
+            </html>
+        """)
+    except Exception:
+        return HTMLResponse(
+            "Erreur lors de l'ouverture de la conversation.",
+            status_code=500
+        )
+@app.post("/conversation/{conversation_id}/message")
+def envoyer_message(
+    conversation_id: int,
+    request: Request,
+    contenu: str = Form(...)
+):
+    utilisateur_id = request.session.get("user_id")
+
+    if not utilisateur_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    contenu = contenu.strip()
+
+    if not contenu or len(contenu) > 5000:
+        return HTMLResponse("Message invalide.", status_code=400)
+
+    try:
+        resultat = supabase.table("conversations").select("*").eq(
+            "id", conversation_id
+        ).execute()
+
+        if not resultat.data:
+            return HTMLResponse("Conversation introuvable.", status_code=404)
+
+        conversation = resultat.data[0]
+
+        participants = [
+            str(conversation.get("buyer_id")),
+            str(conversation.get("seller_id"))
+        ]
+
+        if str(utilisateur_id) not in participants:
+            return HTMLResponse("Accès refusé.", status_code=403)
+
+        supabase.table("messages").insert({
+            "conversation_id": conversation_id,
+            "sender_id": utilisateur_id,
+            "content": contenu
+        }).execute()
+
+        return RedirectResponse(
+            f"/conversation/{conversation_id}",
+            status_code=303
+        )
+
+    except Exception:
+        return HTMLResponse(
+            "Impossible d'envoyer le message pour le moment.",
+            status_code=500
+        )
+
+    
 
 def init_db():
     conn = sqlite3.connect(DATABASE)
@@ -1505,13 +1681,15 @@ async def enregistrer_annonce(
     """)
 
 @app.get("/produit/{identifiant}", response_class=HTMLResponse)
-def details_produit(identifiant: int):
+def details_produit(identifiant: int, request: Request):
     resultat = supabase.table("products").select("*").eq("id", identifiant).execute()
 
     if not resultat.data:
         return HTMLResponse("Produit introuvable.", status_code=404)
 
     produit = resultat.data[0]
+    vendeur_id = produit.get("user_id")
+    utilisateur_id = request.session.get("user_id")
     nom = produit.get("name")
     categorie = produit.get("category")
     etat = produit.get("state")
@@ -1538,6 +1716,31 @@ def details_produit(identifiant: int):
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
         if photo else "<p>📦 Aucune photo disponible</p>"
     )
+        if not utilisateur_id:
+        contact_html = '<a href="/connexion">Connectez-vous pour contacter le vendeur</a>'
+
+    elif not vendeur_id:
+        contact_html = "<p>Contact vendeur indisponible.</p>"
+
+    elif str(utilisateur_id) == str(vendeur_id):
+        contact_html = "<p>Vous êtes le vendeur de cette annonce.</p>"
+
+    else:
+        contact_html = f"""
+            <form action="/conversation/creer/{identifiant}" method="post">
+                <button type="submit">Contacter le vendeur</button>
+            </form>
+        """
+
+elif str(utilisateur_id) == str(vendeur_id):
+    contact_html = "<p>Vous êtes le vendeur de cette annonce.</p>"
+
+else:
+    contact_html = f"""
+    <form action="/conversation/creer/{identifiant}" method="post">
+        <button type="submit">Contacter le vendeur</button>
+    </form>
+    """
     return HTMLResponse(f"""
         <!DOCTYPE html>
         <html lang="fr">
@@ -1555,6 +1758,7 @@ def details_produit(identifiant: int):
             <p><strong>État :</strong> {etat}</p>
             <p><strong>Pointure / Taille :</strong> {taille}</p>
             <p><strong>Vendeur :</strong> {boutique}</p>
+            {contact_html}
             <p><strong>Ville :</strong> {ville}</p>
             <p><strong>Pays :</strong> {pays}</p>
             <a href="/market">Retour à MY MARKET</a>
