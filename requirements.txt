@@ -4,3 +4,4 @@ python-multipart
 pillow
 supabase
 itsdangerous
+pywebpush
