@@ -35,24 +35,10 @@ supabase = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 
 client_profil = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 
-DATABASE = "my_business.db"
-@app.get("/inscription", response_class=HTMLResponse)
-def inscription():
-    return """
-app.add_middleware(
-    SessionMiddleware,
-    secret_key=os.environ.get("SESSION_SECRET_KEY", "cle-temporaire-a-remplacer"),
-    same_site="lax",
-    https_only=True
-)
-SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY")
 
-supabase = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
-
-client_profil = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 
 DATABASE = "my_business.db"
+
 @app.get("/inscription", response_class=HTMLResponse)
 def inscription():
     return """
@@ -64,6 +50,8 @@ def inscription():
         <button type="submit">Créer mon compte</button>
     </form>
     """
+
+
 @app.post("/inscription", response_class=HTMLResponse)
 def creer_compte(
     nom: str = Form(...),
