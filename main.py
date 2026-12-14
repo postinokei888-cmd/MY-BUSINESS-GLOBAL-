@@ -1026,7 +1026,12 @@ def market(q: str = "", categorie: str = ""):
             image = "📦"
         produits_html += f"""
         <div class="product">
-            <div class="photo">{image}</div>
+            <div class="photo" style="position:relative;">
+    {image}
+    <span style="position:absolute;top:10px;left:10px;background:#087b48;color:white;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold;">
+        {etat.upper()}
+    </span>
+</div>
             <h3>{nom}</h3>
             <p>{categorie}</p>
             <p>{etat}</p>
