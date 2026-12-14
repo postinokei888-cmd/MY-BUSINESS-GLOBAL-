@@ -1021,7 +1021,7 @@ def market(q: str = ""):
         prix_affiche = f"{prix:,.0f}".replace(",", " ")
 
         if photo:
-            image = f'<img src="{photo}" style="width:100%;height:125px;object-fit:cover;">'
+            image = f'<img src="{photo}" alt="{nom}">'
         else:
             image = "📦"
         produits_html += f"""
@@ -1081,30 +1081,50 @@ def market(q: str = ""):
                 white-space: nowrap;
             }
             .products {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 14px;
-            }
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+}
             .product {
-                background: white;
-                border-radius: 12px;
-                overflow: hidden;
-                padding-bottom: 12px;
-                box-shadow: 0 2px 8px #00000012;
-            }
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    padding-bottom: 14px;
+    box-shadow: 0 3px 12px #00000012;
+    transition: transform 0.2s ease;
+}
             .photo {
-                height: 125px;
-                background: #e3e9f1;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 42px;
+    height: 160px;
+    background: #e3e9f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    overflow: hidden;
+}
+
+.photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
             }
-            .product h3, .product p { margin: 10px; }
-            .price {
-                color: #087b48;
-                font-weight: bold;
-            }
+            .product h3 {
+    margin: 12px 10px 8px;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.product p {
+    margin: 8px 10px;
+    font-size: 14px;
+}
+
+.price {
+    color: #087b48;
+    font-weight: bold;
+    font-size: 17px !important;
+}
             .seller {
                 color: #666;
                 font-size: 13px;
