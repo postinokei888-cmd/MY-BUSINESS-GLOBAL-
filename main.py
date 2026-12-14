@@ -1097,15 +1097,20 @@ def market(q: str = "", categorie: str = ""):
 }
             .product {
     background: white;
-    border-radius: 14px;
+    border-radius: 16px;
     overflow: hidden;
-    padding-bottom: 14px;
-    box-shadow: 0 3px 12px #00000012;
-    transition: transform 0.2s ease;
+    padding-bottom: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.12);
 }
             .photo {
-    height: 160px;
-    background: #e3e9f1;
+    height: 190px;
+    background: #f1f4f8;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1118,7 +1123,7 @@ def market(q: str = "", categorie: str = ""):
     height: 100%;
     object-fit: cover;
 }
-            }
+            
             .product h3 {
     margin: 12px 10px 8px;
     font-size: 16px;
@@ -1132,21 +1137,30 @@ def market(q: str = "", categorie: str = ""):
 
 .price {
     color: #087b48;
-    font-weight: bold;
-    font-size: 17px !important;
+    font-weight: 800;
+    font-size: 19px !important;
+    margin-top: 12px;
 }
             .seller {
                 color: #666;
                 font-size: 13px;
             }
             button {
-                margin: 0 10px;
-                padding: 10px;
-                border: none;
-                border-radius: 7px;
-                background: #123b70;
-                color: white;
-            }
+    margin: 0 10px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 9px;
+    background: #1456a0;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: #0d3d75;
+}
             .filters {
                 display: flex;
                 flex-wrap: wrap;
