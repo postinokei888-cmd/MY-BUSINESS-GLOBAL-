@@ -1716,7 +1716,7 @@ def details_produit(identifiant: int, request: Request):
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
         if photo else "<p>📦 Aucune photo disponible</p>"
     )
-        if not utilisateur_id:
+    if not utilisateur_id:
         contact_html = '<a href="/connexion">Connectez-vous pour contacter le vendeur</a>'
 
     elif not vendeur_id:
@@ -1732,15 +1732,6 @@ def details_produit(identifiant: int, request: Request):
             </form>
         """
 
-elif str(utilisateur_id) == str(vendeur_id):
-    contact_html = "<p>Vous êtes le vendeur de cette annonce.</p>"
-
-else:
-    contact_html = f"""
-    <form action="/conversation/creer/{identifiant}" method="post">
-        <button type="submit">Contacter le vendeur</button>
-    </form>
-    """
     return HTMLResponse(f"""
         <!DOCTYPE html>
         <html lang="fr">
