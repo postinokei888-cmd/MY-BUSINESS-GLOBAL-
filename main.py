@@ -1082,8 +1082,18 @@ def market(q: str = ""):
             }
             .products {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+@media (max-width: 600px) {
+    .products {
+        grid-template-columns: 1fr;
+    }
+
+    .photo {
+        height: 240px;
+    }
 }
             .product {
     background: white;
