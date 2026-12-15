@@ -1337,7 +1337,7 @@ document.getElementById("activerNotifications")
             throw new Error("Impossible d'enregistrer l'abonnement.");
         }
 
-        alert("Notifications activées avec succès !");
+      alert("Notifications activées avec succès !");
     } catch (erreur) {
         console.error(erreur);
         alert("Erreur lors de l'activation : " + erreur.message);
