@@ -4,6 +4,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import sqlite3
+import json
 from datetime import datetime, timezone
 from fastapi.staticfiles import StaticFiles
 import os
@@ -22,7 +23,41 @@ app = FastAPI(
     version="1.1.0"
 )
 
-app.mount("/static", StaticFiles(directory="static"), name="static") 
+app.mount("/static", StaticFiles(directory="static"), name="static")
+def envoyer_notification_push(utilisateur_id: str, titre: str, message: str):
+    try:
+        resultat = supabase.table("push_subscriptions").select(
+            "subscription"
+        ).eq("user_id", utilisateur_id).execute()
+
+        if not resultat.data:
+            return
+
+        for ligne in resultat.data:
+            abonnement = ligne.get("subscription")
+
+            if not abonnement:
+                continue
+
+            try:
+                webpush(
+                    subscription_info=abonnement,
+                    data=json.dumps({
+                        "title": titre,
+                        "body": message,
+                        "url": "/messagerie"
+                    }),
+                    vapid_private_key=os.environ["VAPID_PRIVATE_KEY"],
+                    vapid_claims={
+                        "sub": os.environ["VAPID_SUBJECT"]
+                    }
+                )
+
+            except WebPushException as erreur:
+                print("Erreur notification push :", erreur)
+
+    except Exception as erreur:
+        print("Erreur lecture abonnement :", erreur)
 
 app.add_middleware(
     SessionMiddleware,
