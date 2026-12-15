@@ -14,6 +14,7 @@ from pathlib import Path
 from fastapi import Form, UploadFile, File, Request
 from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
+from pywebpush import webpush, WebPushException
 app = FastAPI(
     title="MY BUSINESS GLOBAL",
     description="Marketplace mondiale de commerce et de services",
