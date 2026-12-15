@@ -12,6 +12,7 @@ import uuid
 import html as html_lib
 from pathlib import Path
 from fastapi import Form, UploadFile, File, Request
+from fastapi import Body
 from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 from pywebpush import webpush, WebPushException
@@ -867,6 +868,35 @@ def envoyer_message(
             status_code=500
         )
         
+
+@app.post("/notifications/abonnement")
+def enregistrer_abonnement(
+    request: Request,
+    abonnement: dict = Body(...)
+):
+    utilisateur_id = request.session.get("user_id")
+
+    if not utilisateur_id:
+        return HTMLResponse(
+            "Connecte-toi pour activer les notifications.",
+            status_code=401
+        )
+
+    try:
+        supabase.table("push_subscriptions").upsert({
+            "user_id": utilisateur_id,
+            "subscription": abonnement,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }, on_conflict="user_id").execute()
+
+        return {"message": "Abonnement enregistré."}
+
+    except Exception as erreur:
+        print("Erreur abonnement push :", erreur)
+        return HTMLResponse(
+            "Erreur lors de l'enregistrement.",
+            status_code=500
+        )
 
 @app.get("/messagerie", response_class=HTMLResponse)
 def ma_messagerie(request: Request):
