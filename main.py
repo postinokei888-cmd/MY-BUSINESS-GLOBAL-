@@ -1184,26 +1184,76 @@ def accueil():
     </button>
 </div>
 
+
 <script>
-if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/static/sw.js");
+const CLE_PUBLIQUE_VAPID = "BI5QqNE5ZZJP14SXCbcCaht7yLJy4hjL8NER00s0Zdkk7HZVoWz4AJ2l9kqPAwDEuq2lcqO6r03_K3nPacZmat4";
+
+function convertirCle(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const raw = window.atob(base64);
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
 
-document.getElementById("activerNotifications").addEventListener("click", async function() {
-    if (!("Notification" in window)) {
-        alert("Les notifications ne sont pas disponibles.");
-        return;
-    }
+let inscriptionPush = null;
 
-    const permission = await Notification.requestPermission();
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/static/sw.js")
+        .then(registration => {
+            inscriptionPush = registration;
+        })
+        .catch(error => {
+            console.error("Erreur Service Worker :", error);
+        });
+}
 
-    if (permission === "granted") {
-        alert("Autorisation des notifications accordée !");
-    } else {
-        alert("Autorisation des notifications refusée.");
+document.getElementById("activerNotifications")
+.addEventListener("click", async function() {
+    try {
+        if (!("Notification" in window) ||
+            !("PushManager" in window)) {
+            alert("Les notifications push ne sont pas disponibles.");
+            return;
+        }
+
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            alert("Autorisation des notifications refusée.");
+            return;
+        }
+
+        const registration = inscriptionPush ||
+            await navigator.serviceWorker.ready;
+
+        const abonnement = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: convertirCle(CLE_PUBLIQUE_VAPID)
+        });
+
+        const reponse = await fetch("/notifications/abonnement", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(abonnement)
+        });
+
+        if (!reponse.ok) {
+            throw new Error("Impossible d'enregistrer l'abonnement.");
+        }
+
+        alert("Notifications activées avec succès !");
+    } catch (erreur) {
+        console.error(erreur);
+        alert("Erreur lors de l'activation : " + erreur.message);
     }
 });
 </script>
+
     </body>
     </html>
     """)
