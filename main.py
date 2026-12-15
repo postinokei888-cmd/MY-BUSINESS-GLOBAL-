@@ -1282,6 +1282,14 @@ console.log("Notification disponible :", "Notification" in window);
 console.log("PushManager disponible :", "PushManager" in window);
 console.log("Service Worker disponible :", "serviceWorker" in navigator);
 console.log("Mode application :", window.matchMedia("(display-mode: standalone)").matches);
+alert(
+    "Diagnostic MY BUSINESS GLOBAL\n" +
+    "Notification : " + ("Notification" in window) + "\n" +
+    "PushManager : " + ("PushManager" in window) + "\n" +
+    "Service Worker : " + ("serviceWorker" in navigator) + "\n" +
+    "Mode application : " +
+    window.matchMedia("(display-mode: standalone)").matches
+);
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/static/sw.js")
