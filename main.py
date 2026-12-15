@@ -1278,6 +1278,10 @@ function convertirCle(base64String) {
 }
 
 let inscriptionPush = null;
+console.log("Notification disponible :", "Notification" in window);
+console.log("PushManager disponible :", "PushManager" in window);
+console.log("Service Worker disponible :", "serviceWorker" in navigator);
+console.log("Mode application :", window.matchMedia("(display-mode: standalone)").matches);
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/static/sw.js")
