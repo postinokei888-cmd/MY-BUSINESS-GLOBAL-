@@ -891,6 +891,20 @@ def envoyer_message(
             "sender_id": utilisateur_id,
             "content": contenu
         }).execute()
+                acheteur_id = str(conversation.get("buyer_id"))
+        vendeur_id = str(conversation.get("seller_id"))
+
+        destinataire_id = (
+            vendeur_id
+            if str(utilisateur_id) == acheteur_id
+            else acheteur_id
+        )
+
+        envoyer_notification_push(
+            destinataire_id,
+            "Nouveau message - MY BUSINESS GLOBAL",
+            contenu[:150]
+        )
 
         return RedirectResponse(
             f"/conversation/{conversation_id}",
