@@ -891,7 +891,7 @@ def envoyer_message(
             "sender_id": utilisateur_id,
             "content": contenu
         }).execute()
-                acheteur_id = str(conversation.get("buyer_id"))
+        acheteur_id = str(conversation.get("buyer_id"))
         vendeur_id = str(conversation.get("seller_id"))
 
         destinataire_id = (
