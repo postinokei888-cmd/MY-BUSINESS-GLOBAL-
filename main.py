@@ -835,7 +835,9 @@ def afficher_conversation(conversation_id: int, request: Request):
             </head>
             <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
                 <h1>Messagerie privée</h1>
-                {messages_html}
+                <div id="messages">
+    {messages_html}
+</div>
                 <form action="/conversation/{conversation_id}/message" method="post">
                     <textarea name="contenu" required maxlength="5000"
                         placeholder="Écrire un message..."
@@ -844,6 +846,35 @@ def afficher_conversation(conversation_id: int, request: Request):
                 </form>
                 <br>
                 <a href="/market">Retour au marché</a>
+                <script>
+setInterval(async function() {{
+    try {{
+        const reponse = await fetch(window.location.href, {{
+            cache: "no-store"
+        }});
+
+        if (!reponse.ok) return;
+
+        const page = await reponse.text();
+        const documentTemporaire = new DOMParser().parseFromString(
+            page, "text/html"
+        );
+
+        const nouveauxMessages =
+            documentTemporaire.getElementById("messages");
+
+        const zoneMessages = document.getElementById("messages");
+
+        if (nouveauxMessages && zoneMessages) {{
+            zoneMessages.innerHTML = nouveauxMessages.innerHTML;
+        }}
+    }} catch (erreur) {{
+        console.log("Actualisation des messages :", erreur);
+    }}
+}}, 3000);
+
+</script>
+
             </body>
             </html>
         """)
