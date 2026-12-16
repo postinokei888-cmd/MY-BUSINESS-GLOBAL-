@@ -2002,6 +2002,23 @@ async def enregistrer_annonce(
         "shop": shop,
         "photo": photo_url
     }).execute()
+        try:
+        abonnements = supabase.table("push_subscriptions").select(
+            "user_id"
+        ).execute()
+
+        for ligne in abonnements.data or []:
+            destinataire_id = str(ligne.get("user_id"))
+
+            if destinataire_id != str(user_id):
+                envoyer_notification_push(
+                    destinataire_id,
+                    "Nouvelle annonce - MY BUSINESS GLOBAL",
+                    f"{name} est disponible sur MY BUSINESS GLOBAL !"
+                )
+
+    except Exception as erreur:
+        print("Erreur notification nouvelle annonce :", repr(erreur))
 
 
     return HTMLResponse("""
