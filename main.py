@@ -1301,6 +1301,8 @@ if ("serviceWorker" in navigator) {
         });
 }
 
+alert("Le script des notifications est chargé.");
+
 document.getElementById("activerNotifications")
 .addEventListener("click", async function() {
     try {
