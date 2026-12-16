@@ -942,11 +942,12 @@ def envoyer_message(
             status_code=303
         )
 
-    except Exception:
-        return HTMLResponse(
-            "Impossible d'envoyer le message pour le moment.",
-            status_code=500
-        )
+    except Exception as erreur:
+    print("ERREUR ENVOI MESSAGE :", repr(erreur))
+    return HTMLResponse(
+        "Impossible d'envoyer le message pour le moment.",
+        status_code=500
+    )
         
 
 @app.post("/notifications/abonnement")
