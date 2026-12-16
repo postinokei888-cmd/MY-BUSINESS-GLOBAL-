@@ -1350,7 +1350,6 @@ document.getElementById("activerNotifications")
     </body>
     </html>
     """)
-        """)
 @app.get("/test-render")
 def test_render():
     return {
