@@ -2002,7 +2002,7 @@ async def enregistrer_annonce(
         "shop": shop,
         "photo": photo_url
     }).execute()
-        try:
+    try:
         abonnements = supabase.table("push_subscriptions").select(
             "user_id"
         ).execute()
@@ -2019,7 +2019,6 @@ async def enregistrer_annonce(
 
     except Exception as erreur:
         print("Erreur notification nouvelle annonce :", repr(erreur))
-
 
     return HTMLResponse("""
         <h1>Annonce enregistrée avec succès !</h1>
