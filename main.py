@@ -835,10 +835,12 @@ def afficher_conversation(conversation_id: int, request: Request):
 
         offres_html = ""
 
+        
         for offre in offres.data or []:
+            expediteur_id = str(offre.get("sender_id"))
             expediteur = (
                 "Moi"
-                if str(offre.get("sender_id")) == str(utilisateur_id)
+                if expediteur_id == str(utilisateur_id)
                 else "Autre participant"
             )
 
@@ -846,13 +848,35 @@ def afficher_conversation(conversation_id: int, request: Request):
             devise = html_lib.escape(str(offre.get("currency") or ""))
             statut = html_lib.escape(str(offre.get("status") or ""))
 
+            actions_html = ""
+
+            if (
+                expediteur_id != str(utilisateur_id)
+                and offre.get("status") == "pending"
+            ):
+                offre_id = int(offre.get("id"))
+
+                actions_html = f"""
+                    <form method="post"
+                        action="/conversation/{conversation_id}/offre/{offre_id}/decision">
+                        <button type="submit" name="decision" value="accepted">
+                            Accepter
+                        </button>
+                        <button type="submit" name="decision" value="rejected">
+                            Refuser
+                        </button>
+                    </form>
+                """
+
             offres_html += f"""
                 <div style="background:#fff;padding:12px;margin:10px 0;border-radius:10px;">
                     <strong>{expediteur}</strong>
                     <p>Offre : {montant} {devise}</p>
                     <p>Statut : {statut}</p>
+                    {actions_html}
                 </div>
             """
+
 
         return HTMLResponse(f"""
             <!DOCTYPE html>
@@ -1010,6 +1034,91 @@ def envoyer_offre(
             "Impossible d'envoyer l'offre pour le moment.",
             status_code=500
         )
+        
+@app.post("/conversation/{conversation_id}/offre/{offre_id}/decision")
+def traiter_decision_offre(
+    conversation_id: int,
+    offre_id: int,
+    request: Request,
+    decision: str = Form(...)
+):
+    utilisateur_id = request.session.get("user_id")
+
+    if not utilisateur_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    if decision not in ["accepted", "rejected"]:
+        return HTMLResponse("Décision invalide.", status_code=400)
+
+    try:
+        resultat = supabase.table("conversations").select("*").eq(
+            "id", conversation_id
+        ).execute()
+
+        if not resultat.data:
+            return HTMLResponse("Conversation introuvable.", status_code=404)
+
+        conversation = resultat.data[0]
+
+        acheteur_id = str(conversation.get("buyer_id"))
+        vendeur_id = str(conversation.get("seller_id"))
+
+        if str(utilisateur_id) not in [acheteur_id, vendeur_id]:
+            return HTMLResponse("Accès refusé.", status_code=403)
+
+        resultat_offre = supabase.table("price_offers").select("*").eq(
+            "id", offre_id
+        ).eq(
+            "conversation_id", conversation_id
+        ).execute()
+
+        if not resultat_offre.data:
+            return HTMLResponse("Offre introuvable.", status_code=404)
+
+        offre = resultat_offre.data[0]
+
+        if str(offre.get("sender_id")) == str(utilisateur_id):
+            return HTMLResponse(
+                "Tu ne peux pas décider de ta propre offre.",
+                status_code=403
+            )
+
+        if offre.get("status") != "pending":
+            return HTMLResponse(
+                "Cette offre a déjà été traitée.",
+                status_code=400
+            )
+
+        supabase.table("price_offers").update({
+            "status": decision
+        }).eq(
+            "id", offre_id
+        ).eq(
+            "conversation_id", conversation_id
+        ).eq(
+            "status", "pending"
+        ).execute()
+
+        envoyer_notification_push(
+            str(offre.get("sender_id")),
+            "Réponse à votre offre - MY BUSINESS GLOBAL",
+            "Votre offre a été acceptée."
+            if decision == "accepted"
+            else "Votre offre a été refusée."
+        )
+
+        return RedirectResponse(
+            f"/conversation/{conversation_id}",
+            status_code=303
+        )
+
+    except Exception as erreur:
+        print("ERREUR DECISION OFFRE :", repr(erreur))
+        return HTMLResponse(
+            "Impossible de traiter cette offre.",
+            status_code=500
+        )
+
 
 
 @app.post("/conversation/{conversation_id}/message")
