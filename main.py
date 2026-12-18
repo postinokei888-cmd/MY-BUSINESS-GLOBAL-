@@ -772,6 +772,7 @@ def creer_conversation(identifiant: int, request: Request):
             "Impossible de créer la conversation pour le moment.",
             status_code=500
         )
+
 @app.get("/conversation/{conversation_id}", response_class=HTMLResponse)
 def afficher_conversation(conversation_id: int, request: Request):
     utilisateur_id = request.session.get("user_id")
@@ -794,6 +795,7 @@ def afficher_conversation(conversation_id: int, request: Request):
             str(conversation.get("seller_id"))
         ]:
             return HTMLResponse("Accès refusé.", status_code=403)
+
         supabase.table("messages").update({
             "read_at": datetime.now(timezone.utc).isoformat()
         }).eq(
@@ -825,6 +827,31 @@ def afficher_conversation(conversation_id: int, request: Request):
                 </div>
             """
 
+        offres = supabase.table("price_offers").select("*").eq(
+            "conversation_id", conversation_id
+        ).order("id").execute()
+
+        offres_html = ""
+
+        for offre in offres.data or []:
+            expediteur = (
+                "Moi"
+                if str(offre.get("sender_id")) == str(utilisateur_id)
+                else "Autre participant"
+            )
+
+            montant = html_lib.escape(str(offre.get("amount") or ""))
+            devise = html_lib.escape(str(offre.get("currency") or ""))
+            statut = html_lib.escape(str(offre.get("status") or ""))
+
+            offres_html += f"""
+                <div style="background:#fff;padding:12px;margin:10px 0;border-radius:10px;">
+                    <strong>{expediteur}</strong>
+                    <p>Offre : {montant} {devise}</p>
+                    <p>Statut : {statut}</p>
+                </div>
+            """
+
         return HTMLResponse(f"""
             <!DOCTYPE html>
             <html lang="fr">
@@ -834,55 +861,155 @@ def afficher_conversation(conversation_id: int, request: Request):
                 <title>Messagerie MY BUSINESS</title>
             </head>
             <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
+
                 <h1>Messagerie privée</h1>
+
+                <h2>Messages</h2>
                 <div id="messages">
-    {messages_html}
-</div>
+                    {messages_html}
+                </div>
+
                 <form action="/conversation/{conversation_id}/message" method="post">
                     <textarea name="contenu" required maxlength="5000"
                         placeholder="Écrire un message..."
                         style="width:100%;height:100px;padding:10px;box-sizing:border-box;"></textarea>
                     <button type="submit">Envoyer</button>
                 </form>
+
+                <hr>
+
+                <h2>Offres de prix</h2>
+                <div id="offres">
+                    {offres_html}
+                </div>
+
+                <form action="/conversation/{conversation_id}/offre" method="post">
+                    <input type="number" name="amount" min="1" step="0.01"
+                        placeholder="Montant proposé" required
+                        style="width:100%;padding:12px;box-sizing:border-box;">
+
+                    <select name="currency" required
+                        style="width:100%;padding:12px;margin-top:10px;">
+                        <option value="GNF">GNF</option>
+                        <option value="SLE">SLE</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                    </select>
+
+                    <button type="submit" style="margin-top:10px;">
+                        Envoyer une offre
+                    </button>
+                </form>
+
                 <br>
                 <a href="/market">Retour au marché</a>
+
                 <script>
-setInterval(async function() {{
-    try {{
-        const reponse = await fetch(window.location.href, {{
-            cache: "no-store"
-        }});
+                setInterval(async function() {{
+                    try {{
+                        const reponse = await fetch(window.location.href, {{
+                            cache: "no-store"
+                        }});
 
-        if (!reponse.ok) return;
+                        if (!reponse.ok) return;
 
-        const page = await reponse.text();
-        const documentTemporaire = new DOMParser().parseFromString(
-            page, "text/html"
-        );
+                        const page = await reponse.text();
+                        const doc = new DOMParser().parseFromString(
+                            page, "text/html"
+                        );
 
-        const nouveauxMessages =
-            documentTemporaire.getElementById("messages");
+                        for (const id of ["messages", "offres"]) {{
+                            const nouveau = doc.getElementById(id);
+                            const actuel = document.getElementById(id);
 
-        const zoneMessages = document.getElementById("messages");
-
-        if (nouveauxMessages && zoneMessages) {{
-            zoneMessages.innerHTML = nouveauxMessages.innerHTML;
-        }}
-    }} catch (erreur) {{
-        console.log("Actualisation des messages :", erreur);
-    }}
-}}, 3000);
-
-</script>
+                            if (nouveau && actuel) {{
+                                actuel.innerHTML = nouveau.innerHTML;
+                            }}
+                        }}
+                    }} catch (erreur) {{
+                        console.log("Actualisation :", erreur);
+                    }}
+                }}, 3000);
+                </script>
 
             </body>
             </html>
         """)
-    except Exception:
+
+    except Exception as erreur:
+        print("ERREUR CONVERSATION :", repr(erreur))
         return HTMLResponse(
             "Erreur lors de l'ouverture de la conversation.",
             status_code=500
         )
+        
+@app.post("/conversation/{conversation_id}/offre")
+def envoyer_offre(
+    conversation_id: int,
+    request: Request,
+    amount: float = Form(...),
+    currency: str = Form(...)
+):
+    utilisateur_id = request.session.get("user_id")
+
+    if not utilisateur_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    if amount <= 0 or amount > 999999999999999:
+        return HTMLResponse("Montant invalide.", status_code=400)
+
+    if currency not in ["GNF", "SLE", "USD", "EUR"]:
+        return HTMLResponse("Devise invalide.", status_code=400)
+
+    try:
+        resultat = supabase.table("conversations").select("*").eq(
+            "id", conversation_id
+        ).execute()
+
+        if not resultat.data:
+            return HTMLResponse("Conversation introuvable.", status_code=404)
+
+        conversation = resultat.data[0]
+
+        acheteur_id = str(conversation.get("buyer_id"))
+        vendeur_id = str(conversation.get("seller_id"))
+
+        if str(utilisateur_id) not in [acheteur_id, vendeur_id]:
+            return HTMLResponse("Accès refusé.", status_code=403)
+
+        supabase.table("price_offers").insert({
+            "conversation_id": conversation_id,
+            "sender_id": utilisateur_id,
+            "amount": amount,
+            "currency": currency,
+            "status": "pending"
+        }).execute()
+
+        destinataire_id = (
+            vendeur_id
+            if str(utilisateur_id) == acheteur_id
+            else acheteur_id
+        )
+
+        envoyer_notification_push(
+            destinataire_id,
+            "Nouvelle offre de prix - MY BUSINESS GLOBAL",
+            f"Vous avez reçu une offre de {amount:g} {currency}."
+        )
+
+        return RedirectResponse(
+            f"/conversation/{conversation_id}",
+            status_code=303
+        )
+
+    except Exception as erreur:
+        print("ERREUR ENVOI OFFRE :", repr(erreur))
+        return HTMLResponse(
+            "Impossible d'envoyer l'offre pour le moment.",
+            status_code=500
+        )
+
+
 @app.post("/conversation/{conversation_id}/message")
 def envoyer_message(
     conversation_id: int,
