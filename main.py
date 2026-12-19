@@ -540,9 +540,28 @@ def mes_commandes(request: Request):
                     str(commande.get("currency") or "")
                 )
 
-                statut = html_lib.escape(
-                    str(commande.get("status") or "")
-                )
+                dates_html = ""
+
+                etapes = [
+                    ("pending", "Commande créée", commande.get("created_at")),
+                    ("preparing", "Préparation", commande.get("preparing_at")),
+                    ("shipped", "Expédition", commande.get("shipped_at")),
+                    ("delivered", "Réception", commande.get("delivered_at"))
+                ]
+
+                for code, nom_etape, date_etape in etapes:
+                    if date_etape:
+                        date_affichee = html_lib.escape(
+                            str(date_etape)
+                        )
+
+                        dates_html += f"""
+                        <p>✅ {nom_etape} : {date_affichee}</p>
+                        """
+                    else:
+                        dates_html += f"""
+                        <p>⏳ {nom_etape} : En attente</p>
+                        """
 
                 image_html = (
                     f'<img src="{photo}" style="width:100px;height:100px;object-fit:cover;border-radius:10px;">'
@@ -597,6 +616,8 @@ def mes_commandes(request: Request):
                     <h2>{montant} {devise}</h2>
                     <p>Commande n° {commande.get("id")}</p>
                     <p>Statut : {statut}</p>
+                    <h4>Historique de la commande</h4>
+                    {dates_html}
 
                     {actions_html}
                 </div>
@@ -691,9 +712,28 @@ def modifier_statut_commande(
                 status_code=403
             )
 
-        supabase.table("orders").update({
+        mise_a_jour = {
             "status": nouveau_statut
-        }).eq(
+        }
+
+        if nouveau_statut == "preparing":
+            mise_a_jour["preparing_at"] = datetime.now(
+                timezone.utc
+            ).isoformat()
+
+        elif nouveau_statut == "shipped":
+            mise_a_jour["shipped_at"] = datetime.now(
+                timezone.utc
+            ).isoformat()
+
+        elif nouveau_statut == "delivered":
+            mise_a_jour["delivered_at"] = datetime.now(
+                timezone.utc
+            ).isoformat()
+
+        supabase.table("orders").update(
+            mise_a_jour
+        ).eq(
             "id", order_id
         ).eq(
             "status", statut_actuel
