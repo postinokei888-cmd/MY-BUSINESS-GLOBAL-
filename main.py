@@ -483,6 +483,113 @@ def mes_annonces(request: Request):
         <br><br>
         <a href="/market">Retour au marché</a>
     """)
+@app.get("/mes-commandes", response_class=HTMLResponse)
+def mes_commandes(request: Request):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        achats = supabase.table("orders").select(
+            "*"
+        ).eq(
+            "buyer_id", user_id
+        ).order(
+            "id", desc=True
+        ).execute()
+
+        ventes = supabase.table("orders").select(
+            "*"
+        ).eq(
+            "seller_id", user_id
+        ).order(
+            "id", desc=True
+        ).execute()
+
+        def afficher_commandes(liste):
+            contenu = ""
+
+            for commande in liste:
+                produit_resultat = supabase.table("products").select(
+                    "name, photo"
+                ).eq(
+                    "id", commande.get("product_id")
+                ).execute()
+
+                produit = (
+                    produit_resultat.data[0]
+                    if produit_resultat.data
+                    else {}
+                )
+
+                nom = html_lib.escape(
+                    str(produit.get("name") or "Produit")
+                )
+
+                photo = html_lib.escape(
+                    str(produit.get("photo") or ""),
+                    quote=True
+                )
+
+                montant = html_lib.escape(
+                    str(commande.get("amount") or "")
+                )
+
+                devise = html_lib.escape(
+                    str(commande.get("currency") or "")
+                )
+
+                statut = html_lib.escape(
+                    str(commande.get("status") or "")
+                )
+
+                image_html = (
+                    f'<img src="{photo}" style="width:100px;height:100px;object-fit:cover;border-radius:10px;">'
+                    if photo else ""
+                )
+
+                contenu += f"""
+                <div style="background:white;padding:15px;margin:12px 0;border-radius:12px;border:1px solid #ddd;">
+                    {image_html}
+                    <h3>{nom}</h3>
+                    <h2>{montant} {devise}</h2>
+                    <p>Commande n° {commande.get("id")}</p>
+                    <p>Statut : {statut}</p>
+                </div>
+                """
+
+            return contenu or "<p>Aucune commande pour le moment.</p>"
+
+        return HTMLResponse(f"""
+        <html>
+        <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Mes commandes - MY BUSINESS GLOBAL</title>
+        </head>
+        <body style="font-family:Arial;background:#f4f7fb;padding:15px;">
+            <h1>Mes commandes</h1>
+
+            <h2>Mes achats</h2>
+            {afficher_commandes(achats.data or [])}
+
+            <h2>Mes ventes</h2>
+            {afficher_commandes(ventes.data or [])}
+
+            <br>
+            <a href="/mon-compte">Mon compte</a>
+            <br><br>
+            <a href="/market">Retour au marché</a>
+        </body>
+        </html>
+        """)
+
+    except Exception as erreur:
+        print("ERREUR MES COMMANDES :", repr(erreur))
+        return HTMLResponse(
+            "Impossible de charger les commandes.",
+            status_code=500
+        )
     
 @app.get("/annonce/modifier/{identifiant}", response_class=HTMLResponse)
 def page_modifier_annonce(identifiant: int, request: Request):
