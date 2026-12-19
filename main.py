@@ -2607,6 +2607,7 @@ button:hover {
     page = page.replace("__RECHERCHE__", recherche_securisee)
 
     return HTMLResponse(page)
+
 @app.get("/publier", response_class=HTMLResponse)
 def publier():
     return """
@@ -2614,64 +2615,203 @@ def publier():
     <html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>Publier une annonce - MY BUSINESS</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Publier une annonce - MY BUSINESS GLOBAL</title>
+        <style>
+            body {font-family:Arial;background:#f4f7fb;padding:15px;}
+            form {max-width:600px;margin:auto;background:white;padding:20px;border-radius:12px;}
+            input,select,textarea {
+                width:100%;padding:12px;margin:7px 0 15px;
+                box-sizing:border-box;border:1px solid #ccc;border-radius:7px;
+            }
+            label {font-weight:bold;}
+            h1 {text-align:center;}
+            button {width:100%;padding:14px;background:#087f5b;color:white;
+                border:0;border-radius:8px;font-size:17px;}
+            .champ {display:none;}
+        </style>
     </head>
     <body>
         <h1>Publier une annonce</h1>
 
         <form action="/publier" method="post" enctype="multipart/form-data">
 
-            <label>Photo du produit</label>
+            <label>Photo</label>
             <input type="file" name="photo" accept="image/*" required>
 
-            <label>Nom du produit</label>
+            <label>Type d'annonce</label>
+            <select name="category" id="category" required>
+                <option value="">Choisir une catégorie</option>
+                <option value="Parcelle">Parcelle / Terrain</option>
+                <option value="Vêtement">Vêtement</option>
+                <option value="Maison">Maison</option>
+                <option value="Cosmétique">Produit cosmétique</option>
+                <option value="Alimentation">Nourriture / Aliment</option>
+                <option value="Électronique">Électronique</option>
+                <option value="Accessoires">Accessoires</option>
+            </select>
+
+            <label>Nom de l'annonce</label>
             <input type="text" name="name" required>
 
-            <label>Catégorie</label>
-            <select name="category">
-                <option>Mode</option>
-                <option>Accessoires</option>
-                <option>Électronique</option>
-                <option>Maison</option>
-            </select>
+            <div id="parcelle" class="champ">
+                <h3>Caractéristiques du terrain</h3>
+                <label>Superficie (m²)</label>
+                <input type="number" name="superficie" min="0">
+                <label>Type de terrain</label>
+                <select name="type_terrain">
+                    <option value="">Choisir</option>
+                    <option>Habitation</option>
+                    <option>Agricole</option>
+                    <option>Commercial</option>
+                </select>
+                <label>Document foncier</label>
+                <select name="document_foncier">
+                    <option value="">Choisir</option>
+                    <option>Titre foncier</option>
+                    <option>Attestation</option>
+                    <option>Autre document</option>
+                    <option>Aucun document</option>
+                </select>
+            </div>
 
-            <label>État</label>
-            <select name="state">
-                <option>Neuf</option>
-                <option>Occasion</option>
-            </select>
+            <div id="vetement" class="champ">
+                <h3>Caractéristiques du vêtement</h3>
+                <label>Pour qui ?</label>
+                <select name="genre_vetement">
+                    <option value="">Choisir</option>
+                    <option>Homme</option>
+                    <option>Femme</option>
+                    <option>Enfant</option>
+                </select>
+                <label>Taille</label>
+                <input type="text" name="taille_vetement" placeholder="S, M, L, XL...">
+                <label>Couleur</label>
+                <input type="text" name="couleur">
+                <label>Matière</label>
+                <input type="text" name="matiere">
+            </div>
 
-            <label>Prix</label>
-            <input type="number" name="price" min="0" step="0.01" required>
+            <div id="maison" class="champ">
+                <h3>Caractéristiques de la maison</h3>
+                <label>Type de transaction</label>
+                <select name="transaction_maison">
+                    <option value="">Choisir</option>
+                    <option>Vente</option>
+                    <option>Location</option>
+                </select>
+                <label>Nombre de chambres</label>
+                <input type="number" name="chambres" min="0">
+                <label>Nombre de salles de bain</label>
+                <input type="number" name="salles_bain" min="0">
+                <label>Nombre de salons</label>
+                <input type="number" name="salons" min="0">
+            </div>
 
-            <label>Devise</label>
-            <select name="currency">
-                <option value="GNF">GNF</option>
-                <option value="SLE">SLE</option>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-            </select>
+            <div id="cosmetique" class="champ">
+                <h3>Caractéristiques du cosmétique</h3>
+                <label>Marque</label>
+                <input type="text" name="marque">
+                <label>Type de produit</label>
+                <input type="text" name="type_cosmetique">
+                <label>Contenance</label>
+                <input type="text" name="contenance">
+                <label>Type de peau</label>
+                <select name="type_peau">
+                    <option value="">Choisir</option>
+                    <option>Tous types</option>
+                    <option>Peau sèche</option>
+                    <option>Peau grasse</option>
+                    <option>Peau mixte</option>
+                </select>
+                <label>Date d'expiration</label>
+                <input type="date" name="expiration">
+            </div>
 
-            <label>Pays</label>
-            <select name="country">
-                <option>Guinée</option>
-                <option>Sierra Leone</option>
-            </select>
+            <div id="alimentation" class="champ">
+                <h3>Caractéristiques alimentaires</h3>
+                <label>Type d'aliment</label>
+                <input type="text" name="type_aliment">
+                <label>Quantité / Poids</label>
+                <input type="text" name="quantite">
+                <label>État</label>
+                <select name="etat_aliment">
+                    <option value="">Choisir</option>
+                    <option>Frais</option>
+                    <option>Préparé</option>
+                    <option>Emballé</option>
+                </select>
+                <label>Date de péremption</label>
+                <input type="date" name="peremption">
+                <label>Conservation</label>
+                <input type="text" name="conservation">
+            </div>
 
-            <label>Ville</label>
-            <input type="text" name="city" required>
+            <div id="commun">
+                <label>État général</label>
+                <select name="state" required>
+                    <option value="Neuf">Neuf</option>
+                    <option value="Occasion">Occasion</option>
+                </select>
 
-            <label>Taille ou pointure</label>
-            <input type="text" name="size">
+                <label>Prix</label>
+                <input type="number" name="price" min="0" step="0.01" required>
 
-            <label>Nom de la boutique</label>
-            <input type="text" name="shop" required>
+                <label>Devise</label>
+                <select name="currency">
+                    <option value="GNF">GNF</option>
+                    <option value="SLE">SLE</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                </select>
+
+                <label>Pays</label>
+                <select name="country">
+                    <option>Guinée</option>
+                    <option>Sierra Leone</option>
+                </select>
+
+                <label>Ville</label>
+                <input type="text" name="city" required>
+
+                <label>Taille ou pointure (si applicable)</label>
+                <input type="text" name="size">
+
+                <label>Nom de la boutique</label>
+                <input type="text" name="shop" required>
+
+                <label>Description supplémentaire</label>
+                <textarea name="description" rows="4"></textarea>
+            </div>
 
             <button type="submit">Publier l'annonce</button>
         </form>
+
+        <script>
+            const categorie = document.getElementById("category");
+            const sections = {
+                "Parcelle": "parcelle",
+                "Vêtement": "vetement",
+                "Maison": "maison",
+                "Cosmétique": "cosmetique",
+                "Alimentation": "alimentation"
+            };
+
+            categorie.addEventListener("change", function() {
+                document.querySelectorAll(".champ").forEach(function(section) {
+                    section.style.display = "none";
+                });
+
+                const id = sections[this.value];
+                if (id) {
+                    document.getElementById(id).style.display = "block";
+                }
+            });
+        </script>
     </body>
     </html>
     """
+
 
 
 
@@ -2687,8 +2827,35 @@ async def enregistrer_annonce(
     city: str = Form(...),
     size: str = Form(""),
     shop: str = Form(...),
+    description: str = Form(""),
+
+    superficie: str = Form(""),
+    type_terrain: str = Form(""),
+    document_foncier: str = Form(""),
+
+    genre_vetement: str = Form(""),
+    taille_vetement: str = Form(""),
+    couleur: str = Form(""),
+    matiere: str = Form(""),
+
+    transaction_maison: str = Form(""),
+    chambres: str = Form(""),
+    salles_bain: str = Form(""),
+    salons: str = Form(""),
+
+    marque: str = Form(""),
+    type_cosmetique: str = Form(""),
+    contenance: str = Form(""),
+    type_peau: str = Form(""),
+    expiration: str = Form(""),
+
+    type_aliment: str = Form(""),
+    quantite: str = Form(""),
+    etat_aliment: str = Form(""),
+    peremption: str = Form(""),
+    conservation: str = Form(""),
+
     photo: UploadFile = File(...)
-):
     user_id = request.session.get("user_id")
 
     if not user_id:
@@ -2716,6 +2883,57 @@ async def enregistrer_annonce(
     photo_url = supabase.storage.from_(
         "product-photos"
     ).get_public_url(filename)
+    details = {
+        "description": description
+    }
+
+    champs_par_categorie = {
+        "Parcelle": [
+            "superficie", "type_terrain", "document_foncier"
+        ],
+        "Vêtement": [
+            "genre_vetement", "taille_vetement", "couleur", "matiere"
+        ],
+        "Maison": [
+            "transaction_maison", "chambres", "salles_bain", "salons"
+        ],
+        "Cosmétique": [
+            "marque", "type_cosmetique", "contenance",
+            "type_peau", "expiration"
+        ],
+        "Alimentation": [
+            "type_aliment", "quantite", "etat_aliment",
+            "peremption", "conservation"
+        ]
+    }
+
+    valeurs_formulaire = {
+        "superficie": superficie,
+        "type_terrain": type_terrain,
+        "document_foncier": document_foncier,
+        "genre_vetement": genre_vetement,
+        "taille_vetement": taille_vetement,
+        "couleur": couleur,
+        "matiere": matiere,
+        "transaction_maison": transaction_maison,
+        "chambres": chambres,
+        "salles_bain": salles_bain,
+        "salons": salons,
+        "marque": marque,
+        "type_cosmetique": type_cosmetique,
+        "contenance": contenance,
+        "type_peau": type_peau,
+        "expiration": expiration,
+        "type_aliment": type_aliment,
+        "quantite": quantite,
+        "etat_aliment": etat_aliment,
+        "peremption": peremption,
+        "conservation": conservation
+    }
+
+    for champ in champs_par_categorie.get(category, []):
+        if valeurs_formulaire.get(champ):
+            details[champ] = valeurs_formulaire[champ]
 
     resultat = supabase.table("products").insert({
         "user_id": user_id,
@@ -2728,7 +2946,8 @@ async def enregistrer_annonce(
         "city": city,
         "size": size,
         "shop": shop,
-        "photo": photo_url
+        "photo": photo_url,
+        "details": details
     }).execute()
     try:
         abonnements = supabase.table("push_subscriptions").select(
