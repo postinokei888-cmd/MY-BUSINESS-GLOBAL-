@@ -539,6 +539,9 @@ def mes_commandes(request: Request):
                 devise = html_lib.escape(
                     str(commande.get("currency") or "")
                 )
+                statut = html_lib.escape(
+                    str(commande.get("status") or "")
+                )
 
                 dates_html = ""
 
