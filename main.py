@@ -151,7 +151,7 @@ def connecter_utilisateur(
             "<h2>Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL.</h2>"
         )
 
-    except Exception:
+     except Exception:
         return HTMLResponse(
             "Email ou mot de passe incorrect.",
             status_code=401
