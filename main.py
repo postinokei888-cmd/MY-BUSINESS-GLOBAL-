@@ -576,14 +576,6 @@ def mes_commandes(request: Request):
                         <p>⏳ {nom_etape} : En attente</p>
                         """
 
-                        dates_html += f"""
-                        <p>✅ {nom_etape} : {date_affichee}</p>
-                        """
-                    else:
-                        dates_html += f"""
-                        <p>⏳ {nom_etape} : En attente</p>
-                        """
-
                 image_html = (
                     f'<img src="{photo}" style="width:100px;height:100px;object-fit:cover;border-radius:10px;">'
                     if photo else ""
