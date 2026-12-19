@@ -1183,6 +1183,34 @@ def traiter_decision_offre(
             "status", "pending"
         ).execute()
 
+        if decision == "accepted":
+            product_id = conversation.get("product_id")
+
+            if not product_id:
+                raise Exception("Produit introuvable dans la conversation.")
+
+            supabase.table("orders").upsert({
+                "conversation_id": conversation_id,
+                "product_id": product_id,
+                "buyer_id": acheteur_id,
+                "seller_id": vendeur_id,
+                "amount": offre.get("amount"),
+                "currency": offre.get("currency"),
+                "status": "pending"
+            }, on_conflict="conversation_id").execute()
+
+            envoyer_notification_push(
+                acheteur_id,
+                "Commande créée - MY BUSINESS GLOBAL",
+                "Votre commande a été créée automatiquement."
+            )
+
+            envoyer_notification_push(
+                vendeur_id,
+                "Nouvelle commande - MY BUSINESS GLOBAL",
+                "Une offre a été acceptée. Votre commande est créée."
+            )
+
         envoyer_notification_push(
             str(offre.get("sender_id")),
             "Réponse à votre offre - MY BUSINESS GLOBAL",
