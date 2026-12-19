@@ -854,9 +854,9 @@ def afficher_conversation(conversation_id: int, request: Request):
             )
 
             type_offre = (
-                "Offre initiale"
-                if index == 0
-                else "Contre-offre"
+                "Contre-offre"
+                if offre.get("offer_type") == "counter"
+                else "Offre initiale"
             )
 
             montant = html_lib.escape(
@@ -1252,7 +1252,8 @@ def envoyer_contre_offre(
             "sender_id": utilisateur_id,
             "amount": amount,
             "currency": currency,
-            "status": "pending"
+            "status": "pending",
+            "offer_type": "counter"
         }).execute()
 
         supabase.table("price_offers").update({
