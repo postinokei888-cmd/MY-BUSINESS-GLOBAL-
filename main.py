@@ -2788,25 +2788,31 @@ def publier():
         </form>
 
         <script>
-            const categorie = document.getElementById("category");
-            const sections = {
-                "Parcelle": "parcelle",
-                "Vêtement": "vetement",
-                "Maison": "maison",
-                "Cosmétique": "cosmetique",
-                "Alimentation": "alimentation"
-            };
+const categorie = document.getElementById("category");
 
-            categorie.addEventListener("change", function() {
-                document.querySelectorAll(".champ").forEach(function(section) {
-                    section.style.display = "none";
-                });
+const sections = {
+    "Parcelle": "parcelle",
+    "Vêtement": "vetement",
+    "Maison": "maison",
+    "Cosmétique": "cosmetique",
+    "Alimentation": "alimentation"
+};
 
-                const id = sections[this.value];
-                if (id) {
-                    document.getElementById(id).style.display = "block";
-                }
-            });
+function afficherChamps() {
+    document.querySelectorAll(".champ").forEach(function(section) {
+        section.style.display = "none";
+    });
+
+    const id = sections[categorie.value];
+
+    if (id) {
+        document.getElementById(id).style.display = "block";
+    }
+}
+
+categorie.addEventListener("change", afficherChamps);
+
+afficherChamps();
         </script>
     </body>
     </html>
