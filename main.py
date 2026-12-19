@@ -2810,9 +2810,10 @@ function afficherChamps() {
     }
 }
 
-categorie.addEventListener("change", afficherChamps);
+categorie.onchange = afficherChamps;
 
 afficherChamps();
+
         </script>
     </body>
     </html>
