@@ -554,9 +554,27 @@ def mes_commandes(request: Request):
 
                 for code, nom_etape, date_etape in etapes:
                     if date_etape:
-                        date_affichee = html_lib.escape(
-                            str(date_etape)
-                        )
+                        date_brute = str(date_etape)
+
+                        try:
+                            date_obj = datetime.fromisoformat(
+                                date_brute.replace("Z", "+00:00")
+                            )
+                            date_affichee = date_obj.strftime(
+                                "%d/%m/%Y à %H:%M"
+                            )
+                        except Exception:
+                            date_affichee = date_brute
+
+                        date_affichee = html_lib.escape(date_affichee)
+
+                        dates_html += f"""
+                        <p>✅ {nom_etape} : {date_affichee}</p>
+                        """
+                    else:
+                        dates_html += f"""
+                        <p>⏳ {nom_etape} : En attente</p>
+                        """
 
                         dates_html += f"""
                         <p>✅ {nom_etape} : {date_affichee}</p>
