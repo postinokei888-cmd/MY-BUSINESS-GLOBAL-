@@ -871,16 +871,25 @@ def afficher_conversation(conversation_id: int, request: Request):
                             Refuser
                         </button>
                     </form>
-                """
 
-            offres_html += f"""
-                <div style="background:#fff;padding:12px;margin:10px 0;border-radius:10px;">
-                    <strong>{expediteur}</strong>
-                    <p>Offre : {montant} {devise}</p>
-                    <p>Statut : {statut}</p>
-                    {actions_html}
-                </div>
-            """
+                    <form method="post"
+                        action="/conversation/{conversation_id}/offre/{offre_id}/contre-offre">
+                        <input type="number" name="amount"
+                            min="1" step="0.01"
+                            placeholder="Nouveau prix" required>
+
+                        <select name="currency" required>
+                            <option value="GNF">GNF</option>
+                            <option value="SLE">SLE</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+
+                        <button type="submit">
+                            Faire une contre-offre
+                        </button>
+                    </form>
+                """
 
 
         return HTMLResponse(f"""
@@ -1121,6 +1130,97 @@ def traiter_decision_offre(
         print("ERREUR DECISION OFFRE :", repr(erreur))
         return HTMLResponse(
             "Impossible de traiter cette offre.",
+            status_code=500
+        )
+@app.post("/conversation/{conversation_id}/offre/{offre_id}/contre-offre")
+def envoyer_contre_offre(
+    conversation_id: int,
+    offre_id: int,
+    request: Request,
+    amount: float = Form(...),
+    currency: str = Form(...)
+):
+    utilisateur_id = request.session.get("user_id")
+
+    if not utilisateur_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    if amount <= 0 or amount > 999999999999999:
+        return HTMLResponse("Montant invalide.", status_code=400)
+
+    if currency not in ["GNF", "SLE", "USD", "EUR"]:
+        return HTMLResponse("Devise invalide.", status_code=400)
+
+    try:
+        resultat = supabase.table("conversations").select("*").eq(
+            "id", conversation_id
+        ).execute()
+
+        if not resultat.data:
+            return HTMLResponse("Conversation introuvable.", status_code=404)
+
+        conversation = resultat.data[0]
+
+        if str(utilisateur_id) not in [
+            str(conversation.get("buyer_id")),
+            str(conversation.get("seller_id"))
+        ]:
+            return HTMLResponse("Accès refusé.", status_code=403)
+
+        resultat_offre = supabase.table("price_offers").select("*").eq(
+            "id", offre_id
+        ).eq(
+            "conversation_id", conversation_id
+        ).execute()
+
+        if not resultat_offre.data:
+            return HTMLResponse("Offre introuvable.", status_code=404)
+
+        offre = resultat_offre.data[0]
+
+        if str(offre.get("sender_id")) == str(utilisateur_id):
+            return HTMLResponse(
+                "Tu ne peux pas contre-proposer ta propre offre.",
+                status_code=403
+            )
+
+        if offre.get("status") != "pending":
+            return HTMLResponse(
+                "Cette offre n'est plus en attente.",
+                status_code=400
+            )
+
+        supabase.table("price_offers").insert({
+            "conversation_id": conversation_id,
+            "sender_id": utilisateur_id,
+            "amount": amount,
+            "currency": currency,
+            "status": "pending"
+        }).execute()
+
+        supabase.table("price_offers").update({
+            "status": "countered"
+        }).eq(
+            "id", offre_id
+        ).eq(
+            "status", "pending"
+        ).execute()
+
+        envoyer_notification_push(
+            str(offre.get("sender_id")),
+            "Nouvelle contre-offre - MY BUSINESS GLOBAL",
+            f"Nouvelle proposition : {amount:g} {currency}."
+        )
+
+        return RedirectResponse(
+            f"/conversation/{conversation_id}",
+            status_code=303
+        )
+
+    except Exception as erreur:
+        print("ERREUR CONTRE-OFFRE :", repr(erreur))
+        return HTMLResponse(
+            "Impossible d'envoyer la contre-offre.",
             status_code=500
         )
 
