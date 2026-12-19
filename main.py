@@ -780,6 +780,7 @@ def creer_conversation(identifiant: int, request: Request):
             status_code=500
         )
 
+
 @app.get("/conversation/{conversation_id}", response_class=HTMLResponse)
 def afficher_conversation(conversation_id: int, request: Request):
     utilisateur_id = request.session.get("user_id")
@@ -819,8 +820,11 @@ def afficher_conversation(conversation_id: int, request: Request):
 
         messages_html = ""
 
-        for message in messages.data:
-            contenu = html_lib.escape(str(message.get("content") or ""))
+        for message in messages.data or []:
+            contenu = html_lib.escape(
+                str(message.get("content") or "")
+            )
+
             expediteur = (
                 "Moi"
                 if str(message.get("sender_id")) == str(utilisateur_id)
@@ -840,33 +844,56 @@ def afficher_conversation(conversation_id: int, request: Request):
 
         offres_html = ""
 
-        
-        for offre in offres.data or []:
+        for index, offre in enumerate(offres.data or []):
             expediteur_id = str(offre.get("sender_id"))
+
             expediteur = (
                 "Moi"
                 if expediteur_id == str(utilisateur_id)
                 else "Autre participant"
             )
 
-            montant = html_lib.escape(str(offre.get("amount") or ""))
-            devise = html_lib.escape(str(offre.get("currency") or ""))
-            statut = html_lib.escape(str(offre.get("status") or ""))
+            type_offre = (
+                "Offre initiale"
+                if index == 0
+                else "Contre-offre"
+            )
+
+            montant = html_lib.escape(
+                str(offre.get("amount") or "")
+            )
+
+            devise = html_lib.escape(
+                str(offre.get("currency") or "")
+            )
+
+            statut_brut = offre.get("status") or ""
+
+            statuts = {
+                "pending": "En attente",
+                "accepted": "Acceptée",
+                "rejected": "Refusée",
+                "countered": "Remplacée par une contre-offre"
+            }
+
+            statut = statuts.get(statut_brut, statut_brut)
 
             actions_html = ""
 
             if (
                 expediteur_id != str(utilisateur_id)
-                and offre.get("status") == "pending"
+                and statut_brut == "pending"
             ):
                 offre_id = int(offre.get("id"))
 
                 actions_html = f"""
                     <form method="post"
                         action="/conversation/{conversation_id}/offre/{offre_id}/decision">
+
                         <button type="submit" name="decision" value="accepted">
                             Accepter
                         </button>
+
                         <button type="submit" name="decision" value="rejected">
                             Refuser
                         </button>
@@ -874,6 +901,7 @@ def afficher_conversation(conversation_id: int, request: Request):
 
                     <form method="post"
                         action="/conversation/{conversation_id}/offre/{offre_id}/contre-offre">
+
                         <input type="number" name="amount"
                             min="1" step="0.01"
                             placeholder="Nouveau prix" required>
@@ -891,6 +919,21 @@ def afficher_conversation(conversation_id: int, request: Request):
                     </form>
                 """
 
+            offres_html += f"""
+                <div style="background:white;padding:15px;margin:12px 0;border-radius:12px;border:1px solid #ddd;">
+
+                    <strong>{type_offre}</strong>
+
+                    <p>Expéditeur : {expediteur}</p>
+
+                    <h3>{montant} {devise}</h3>
+
+                    <p>Statut : {statut}</p>
+
+                    {actions_html}
+
+                </div>
+            """
 
         return HTMLResponse(f"""
             <!DOCTYPE html>
@@ -900,40 +943,50 @@ def afficher_conversation(conversation_id: int, request: Request):
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>Messagerie MY BUSINESS</title>
             </head>
+
             <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
 
                 <h1>Messagerie privée</h1>
 
                 <h2>Messages</h2>
+
                 <div id="messages">
                     {messages_html}
                 </div>
 
                 <form action="/conversation/{conversation_id}/message" method="post">
+
                     <textarea name="contenu" required maxlength="5000"
                         placeholder="Écrire un message..."
                         style="width:100%;height:100px;padding:10px;box-sizing:border-box;"></textarea>
+
                     <button type="submit">Envoyer</button>
                 </form>
 
                 <hr>
 
-                <h2>Offres de prix</h2>
+                <h2>Offres et négociations</h2>
+
                 <div id="offres">
                     {offres_html}
                 </div>
 
+                <h3>Proposer un prix</h3>
+
                 <form action="/conversation/{conversation_id}/offre" method="post">
+
                     <input type="number" name="amount" min="1" step="0.01"
                         placeholder="Montant proposé" required
                         style="width:100%;padding:12px;box-sizing:border-box;">
 
                     <select name="currency" required
                         style="width:100%;padding:12px;margin-top:10px;">
+
                         <option value="GNF">GNF</option>
                         <option value="SLE">SLE</option>
                         <option value="USD">USD</option>
                         <option value="EUR">EUR</option>
+
                     </select>
 
                     <button type="submit" style="margin-top:10px;">
@@ -942,6 +995,7 @@ def afficher_conversation(conversation_id: int, request: Request):
                 </form>
 
                 <br>
+
                 <a href="/market">Retour au marché</a>
 
                 <script>
@@ -954,6 +1008,7 @@ def afficher_conversation(conversation_id: int, request: Request):
                         if (!reponse.ok) return;
 
                         const page = await reponse.text();
+
                         const doc = new DOMParser().parseFromString(
                             page, "text/html"
                         );
@@ -978,10 +1033,12 @@ def afficher_conversation(conversation_id: int, request: Request):
 
     except Exception as erreur:
         print("ERREUR CONVERSATION :", repr(erreur))
+
         return HTMLResponse(
             "Erreur lors de l'ouverture de la conversation.",
             status_code=500
         )
+
         
 @app.post("/conversation/{conversation_id}/offre")
 def envoyer_offre(
