@@ -2856,6 +2856,7 @@ async def enregistrer_annonce(
     conservation: str = Form(""),
 
     photo: UploadFile = File(...)
+):
     user_id = request.session.get("user_id")
 
     if not user_id:
