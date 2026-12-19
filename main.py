@@ -134,10 +134,12 @@ def connecter_utilisateur(
     mot_de_passe: str = Form(...)
 ):
     try:
-        resultat = supabase.auth.sign_in_with_password({
-            "email": email,
-            "password": mot_de_passe
-        })
+        client_auth = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
+
+resultat = client_auth.auth.sign_in_with_password({
+    "email": email,
+    "password": mot_de_passe
+})
         request.session["user_id"] = str(resultat.user.id)
         request.session["user_email"] = email
         request.session["user_nom"] = (resultat.user.user_metadata or {}).get("nom", "")
