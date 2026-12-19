@@ -1001,6 +1001,18 @@ def afficher_conversation(conversation_id: int, request: Request):
                 <script>
                 setInterval(async function() {{
                     try {{
+
+                        const champActif = document.activeElement;
+
+                        if (
+                            champActif &&
+                            ["INPUT", "TEXTAREA", "SELECT"].includes(
+                                champActif.tagName
+                            )
+                        ) {{
+                            return;
+                        }}
+
                         const reponse = await fetch(window.location.href, {{
                             cache: "no-store"
                         }});
@@ -1021,6 +1033,7 @@ def afficher_conversation(conversation_id: int, request: Request):
                                 actuel.innerHTML = nouveau.innerHTML;
                             }}
                         }}
+
                     }} catch (erreur) {{
                         console.log("Actualisation :", erreur);
                     }}
