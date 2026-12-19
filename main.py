@@ -2786,8 +2786,9 @@ def publier():
 
             <button type="submit">Publier l'annonce</button>
         </form>
-
+        
         <script>
+        alert("JavaScript MY BUSINESS fonctionne !");
 const categorie = document.getElementById("category");
 
 const sections = {
