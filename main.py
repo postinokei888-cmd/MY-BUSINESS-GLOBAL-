@@ -2587,7 +2587,7 @@ button:hover {
                     card.style.display = ok ? "" : "none";
                 });
             }
-                        function applyCategoryFromUrl() {
+            function applyCategoryFromUrl() {
                 const params = new URLSearchParams(window.location.search);
                 const categorie = params.get("categorie");
 
