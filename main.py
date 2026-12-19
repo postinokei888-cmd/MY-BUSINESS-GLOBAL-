@@ -548,6 +548,47 @@ def mes_commandes(request: Request):
                     f'<img src="{photo}" style="width:100px;height:100px;object-fit:cover;border-radius:10px;">'
                     if photo else ""
                 )
+                actions_html = ""
+                statut_brut = commande.get("status")
+
+                if str(user_id) == str(commande.get("seller_id")):
+
+                    if statut_brut == "pending":
+                        actions_html = f"""
+                        <form method="post"
+                            action="/commande/{commande.get('id')}/statut">
+                            <input type="hidden" name="nouveau_statut"
+                                value="preparing">
+                            <button type="submit">
+                                Confirmer la préparation
+                            </button>
+                        </form>
+                        """
+
+                    elif statut_brut == "preparing":
+                        actions_html = f"""
+                        <form method="post"
+                            action="/commande/{commande.get('id')}/statut">
+                            <input type="hidden" name="nouveau_statut"
+                                value="shipped">
+                            <button type="submit">
+                                Marquer comme expédiée
+                            </button>
+                        </form>
+                        """
+
+                elif str(user_id) == str(commande.get("buyer_id")):
+                    if statut_brut == "shipped":
+                        actions_html = f"""
+                        <form method="post"
+                            action="/commande/{commande.get('id')}/statut">
+                            <input type="hidden" name="nouveau_statut"
+                                value="delivered">
+                            <button type="submit">
+                                Confirmer la réception
+                            </button>
+                        </form>
+                        """
 
                 contenu += f"""
                 <div style="background:white;padding:15px;margin:12px 0;border-radius:12px;border:1px solid #ddd;">
@@ -556,6 +597,8 @@ def mes_commandes(request: Request):
                     <h2>{montant} {devise}</h2>
                     <p>Commande n° {commande.get("id")}</p>
                     <p>Statut : {statut}</p>
+
+                    {actions_html}
                 </div>
                 """
 
@@ -588,6 +631,89 @@ def mes_commandes(request: Request):
         print("ERREUR MES COMMANDES :", repr(erreur))
         return HTMLResponse(
             "Impossible de charger les commandes.",
+            status_code=500
+        )
+@app.post("/commande/{order_id}/statut")
+def modifier_statut_commande(
+    order_id: int,
+    request: Request,
+    nouveau_statut: str = Form(...)
+):
+    utilisateur_id = request.session.get("user_id")
+
+    if not utilisateur_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    try:
+        resultat = supabase.table("orders").select("*").eq(
+            "id", order_id
+        ).execute()
+
+        if not resultat.data:
+            return HTMLResponse(
+                "Commande introuvable.",
+                status_code=404
+            )
+
+        commande = resultat.data[0]
+
+        acheteur_id = str(commande.get("buyer_id"))
+        vendeur_id = str(commande.get("seller_id"))
+
+        statut_actuel = commande.get("status")
+
+        if str(utilisateur_id) == vendeur_id:
+            transitions = {
+                "pending": "preparing",
+                "preparing": "shipped"
+            }
+
+            if transitions.get(statut_actuel) != nouveau_statut:
+                return HTMLResponse(
+                    "Action vendeur non autorisée.",
+                    status_code=403
+                )
+
+            destinataire_id = acheteur_id
+
+        elif str(utilisateur_id) == acheteur_id:
+            if statut_actuel != "shipped" or nouveau_statut != "delivered":
+                return HTMLResponse(
+                    "Action acheteur non autorisée.",
+                    status_code=403
+                )
+
+            destinataire_id = vendeur_id
+
+        else:
+            return HTMLResponse(
+                "Accès refusé.",
+                status_code=403
+            )
+
+        supabase.table("orders").update({
+            "status": nouveau_statut
+        }).eq(
+            "id", order_id
+        ).eq(
+            "status", statut_actuel
+        ).execute()
+
+        envoyer_notification_push(
+            destinataire_id,
+            "Mise à jour de votre commande",
+            f"Le statut de la commande n° {order_id} a changé."
+        )
+
+        return RedirectResponse(
+            "/mes-commandes",
+            status_code=303
+        )
+
+    except Exception as erreur:
+        print("ERREUR STATUT COMMANDE :", repr(erreur))
+        return HTMLResponse(
+            "Impossible de modifier le statut.",
             status_code=500
         )
     
