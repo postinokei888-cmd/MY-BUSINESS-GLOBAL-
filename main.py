@@ -133,7 +133,7 @@ def connecter_utilisateur(
     email: str = Form(...),
     mot_de_passe: str = Form(...)
 ):
-      try:
+    try:
         client_auth = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 
         resultat = client_auth.auth.sign_in_with_password({
@@ -151,11 +151,11 @@ def connecter_utilisateur(
             "<h2>Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL.</h2>"
         )
 
-     except Exception:
+    except Exception:
         return HTMLResponse(
             "Email ou mot de passe incorrect.",
             status_code=401
-        )    
+        )      
 @app.get("/mon-compte", response_class=HTMLResponse)
 def mon_compte(request: Request):
     user_id = request.session.get("user_id")
