@@ -2513,13 +2513,19 @@ button:hover {
         </main>
 
         <script>
-            function filterProducts() {
-                const query = document.getElementById("search").value.toLowerCase();
-                document.querySelectorAll(".product").forEach(product => {
-                    product.style.display =
-                        product.innerText.toLowerCase().includes(query) ? "" : "none";
-                });
-            }
+            
+function filterProducts() {
+    const query = document.getElementById("search").value
+        .trim().toLowerCase();
+
+    document.querySelectorAll("#products .product").forEach(product => {
+        const nom = product.querySelector("h3")?.innerText.toLowerCase() || "";
+
+        product.style.display =
+            query === "" || nom.includes(query) ? "" : "none";
+    });
+}
+
 
             function applyFilters() {
                 const type = document.getElementById("type").value.toLowerCase();
@@ -2611,6 +2617,7 @@ def publier():
                 <option value="Électronique">Électronique</option>
                 <option value="Accessoires">Accessoires</option>
             </select>
+                <option value="Véhicules">Véhicules</option>
 
             <label>Nom de l'annonce</label>
             <input type="text" name="name" required>
@@ -2726,6 +2733,52 @@ def publier():
                 <label>Conservation</label>
                 <input type="text" name="conservation">
             </div>
+            
+<div id="vehicules" class="champ">
+    <h3>Caractéristiques du véhicule</h3>
+
+    <label>Type de véhicule</label>
+    <select name="type_vehicule">
+        <option value="">Choisir</option>
+        <option>Voiture</option>
+        <option>Moto</option>
+        <option>Camion</option>
+        <option>Bus</option>
+        <option>Véhicule utilitaire</option>
+    </select>
+
+    <label>Marque</label>
+    <input type="text" name="marque_vehicule">
+
+    <label>Modèle</label>
+    <input type="text" name="modele_vehicule">
+
+    <label>Année</label>
+    <input type="number" name="annee_vehicule" min="1900">
+
+    <label>Kilométrage (km)</label>
+    <input type="number" name="kilometrage" min="0">
+
+    <label>Carburant</label>
+    <select name="carburant">
+        <option value="">Choisir</option>
+        <option>Essence</option>
+        <option>Diesel</option>
+        <option>Électrique</option>
+        <option>Hybride</option>
+    </select>
+
+    <label>Boîte de vitesse</label>
+    <select name="boite_vitesse">
+        <option value="">Choisir</option>
+        <option>Manuelle</option>
+        <option>Automatique</option>
+    </select>
+
+    <label>Nombre de portes</label>
+    <input type="number" name="portes" min="0">
+</div>
+
 
             
 <div id="commun">
@@ -2783,6 +2836,7 @@ const sections = {
     "Maison": "maison",
     "Cosmétique": "cosmetique",
     "Alimentation": "alimentation"
+    "Véhicules": "vehicules"
 };
 
 
