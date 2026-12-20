@@ -3182,12 +3182,14 @@ def details_produit(identifiant: int, request: Request):
 
     for url_photo in photos_supplementaires[:8]:
         url_securisee = html_lib.escape(str(url_photo), quote=True)
-
         galerie_images += f"""
-            <img src="{url_securisee}"
-                 style="width:150px;height:120px;object-fit:cover;
-                        border-radius:10px;margin:5px;">
+            <a href="{url_securisee}" target="_blank">
+                <img src="{url_securisee}"
+                     style="width:150px;height:120px;object-fit:cover;
+                            border-radius:10px;margin:5px;cursor:pointer;">
+            </a>
         """
+
     if not utilisateur_id:
         contact_html = '<a href="/connexion">Connectez-vous pour contacter le vendeur</a>'
 
