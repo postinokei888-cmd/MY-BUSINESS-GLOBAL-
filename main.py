@@ -3174,16 +3174,16 @@ def details_produit(identifiant: int, request: Request):
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
         if photo else "<p>📦 Aucune photo disponible</p>"
     )
-galerie_images = ""
+    galerie_images = ""
 
-for url_photo in photos_supplementaires[:8]:
-    url_securisee = html_lib.escape(str(url_photo), quote=True)
+    for url_photo in photos_supplementaires[:8]:
+        url_securisee = html_lib.escape(str(url_photo), quote=True)
 
-    galerie_images += f"""
-        <img src="{url_securisee}"
-             style="width:150px;height:120px;object-fit:cover;
-                    border-radius:10px;margin:5px;">
-    """
+        galerie_images += f"""
+            <img src="{url_securisee}"
+                 style="width:150px;height:120px;object-fit:cover;
+                        border-radius:10px;margin:5px;">
+        """
     if not utilisateur_id:
         contact_html = '<a href="/connexion">Connectez-vous pour contacter le vendeur</a>'
 
