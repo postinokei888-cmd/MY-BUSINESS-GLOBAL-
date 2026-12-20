@@ -2859,7 +2859,7 @@ function afficherChamps() {
     // Masquer la boutique pour les parcelles et les maisons
     const champBoutique = document.getElementById("champ_boutique");
     champBoutique.style.display =
-        ["Parcelle", "Maison"].includes(categorie.value)
+        ["Parcelle", "Maison", "Véhicules"].includes(categorie.value)
         ? "none" : "block";
 }
 
