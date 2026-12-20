@@ -2919,6 +2919,14 @@ garage: str = Form(""),
     etat_aliment: str = Form(""),
     peremption: str = Form(""),
     conservation: str = Form(""),
+    type_vehicule: str = Form(""),
+    marque_vehicule: str = Form(""),
+    modele_vehicule: str = Form(""),
+    annee_vehicule: str = Form(""),
+    kilometrage: str = Form(""),
+    carburant: str = Form(""),
+    boite_vitesse: str = Form(""),
+    portes: str = Form(""),
 
     photo: UploadFile = File(...)
 ):
@@ -2999,6 +3007,40 @@ garage: str = Form(""),
         "portes"
     ]
 }
+    valeurs_formulaire = {
+        "superficie": superficie,
+        "type_terrain": type_terrain,
+        "document_foncier": document_foncier,
+        "genre_vetement": genre_vetement,
+        "taille_vetement": taille_vetement,
+        "couleur": couleur,
+        "matiere": matiere,
+        "transaction_maison": transaction_maison,
+        "chambres": chambres,
+        "salles_bain": salles_bain,
+        "salons": salons,
+        "maison_superficie": maison_superficie,
+        "etages": etages,
+        "garage": garage,
+        "marque": marque,
+        "type_cosmetique": type_cosmetique,
+        "contenance": contenance,
+        "type_peau": type_peau,
+        "expiration": expiration,
+        "type_aliment": type_aliment,
+        "quantite": quantite,
+        "etat_aliment": etat_aliment,
+        "peremption": peremption,
+        "conservation": conservation,
+        "type_vehicule": type_vehicule,
+        "marque_vehicule": marque_vehicule,
+        "modele_vehicule": modele_vehicule,
+        "annee_vehicule": annee_vehicule,
+        "kilometrage": kilometrage,
+        "carburant": carburant,
+        "boite_vitesse": boite_vitesse,
+        "portes": portes
+    }
 
     for champ in champs_par_categorie.get(category, []):
         if valeurs_formulaire.get(champ):
