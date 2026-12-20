@@ -2962,7 +2962,7 @@ photos: list[UploadFile] = File(default=[]),
         file_options={"content-type": photo.content_type}
     )
 
-    photo_url = supabase.storage.from_(
+photo_url = supabase.storage.from_(
     "product-photos"
 ).get_public_url(filename)
 
@@ -3002,9 +3002,9 @@ if category == "Véhicules":
         ).get_public_url(nom_photo)
 
         photo_urls.append(url_photo)
-    details = {
+details = {
         "description": description
-    }
+}
 
     champs_par_categorie = {
     "Parcelle": [
