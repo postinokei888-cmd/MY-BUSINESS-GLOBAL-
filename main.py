@@ -2912,8 +2912,8 @@ async def enregistrer_annonce(
     salles_bain: str = Form(""),
     salons: str = Form(""),
     maison_superficie: str = Form(""),
-etages: str = Form(""),
-garage: str = Form(""),
+    etages: str = Form(""),
+    garage: str = Form(""),
 
     marque: str = Form(""),
     type_cosmetique: str = Form(""),
@@ -2936,7 +2936,7 @@ garage: str = Form(""),
     portes: str = Form(""),
 
     photo: UploadFile = File(...),
-photos: list[UploadFile] = File(default=[]),
+    photos: list[UploadFile] = File(default=[]),
 ):
     user_id = request.session.get("user_id")
 
@@ -2962,96 +2962,101 @@ photos: list[UploadFile] = File(default=[]),
         file_options={"content-type": photo.content_type}
     )
 
-photo_url = supabase.storage.from_(
-    "product-photos"
-).get_public_url(filename)
 
-photo_urls = []
+    photo_url = supabase.storage.from_(
+        "product-photos"
+    ).get_public_url(filename)
 
-if category == "Véhicules":
-    for photo_extra in photos[:8]:
-        if not photo_extra.filename:
-            continue
+    photo_urls = []
 
-        extension = os.path.splitext(
-            photo_extra.filename
-        )[1].lower()
+    if category == "Véhicules":
+        for photo_extra in photos[:8]:
+            if not photo_extra.filename:
+                continue
 
-        if extension not in [".jpg", ".jpeg", ".png", ".webp"]:
-            continue
+            extension_extra = Path(
+                photo_extra.filename
+            ).suffix.lower()
 
-        if photo_extra.content_type not in [
-            "image/jpeg", "image/png", "image/webp"
-        ]:
-            continue
+            if extension_extra not in [
+                ".jpg", ".jpeg", ".png", ".webp"
+            ]:
+                continue
 
-        nom_photo = f"{uuid.uuid4()}{extension}"
+            if photo_extra.content_type not in [
+                "image/jpeg", "image/png", "image/webp"
+            ]:
+                continue
 
-        contenu_photo = await photo_extra.read()
+            nom_photo = str(uuid.uuid4()) + extension_extra
+            contenu_extra = await photo_extra.read()
 
-        supabase.storage.from_(
-            "product-photos"
-        ).upload(
-            nom_photo,
-            contenu_photo,
-            {"content-type": photo_extra.content_type}
-        )
+            supabase.storage.from_(
+                "product-photos"
+            ).upload(
+                nom_photo,
+                contenu_extra,
+                file_options={
+                    "content-type": photo_extra.content_type
+                }
+            )
 
-        url_photo = supabase.storage.from_(
-            "product-photos"
-        ).get_public_url(nom_photo)
+            url_photo = supabase.storage.from_(
+                "product-photos"
+            ).get_public_url(nom_photo)
 
-        photo_urls.append(url_photo)
-details = {
+            photo_urls.append(url_photo)
+
+    details = {
         "description": description
-}
+    }
 
     champs_par_categorie = {
-    "Parcelle": [
-        "superficie",
-        "type_terrain",
-        "document_foncier"
-    ],
-    "Vêtement": [
-        "genre_vetement",
-        "taille_vetement",
-        "couleur",
-        "matiere"
-    ],
-    "Maison": [
-        "transaction_maison",
-        "chambres",
-        "salles_bain",
-        "salons",
-        "maison_superficie",
-        "etages",
-        "garage"
-    ],
-    "Cosmétique": [
-        "marque",
-        "type_cosmetique",
-        "contenance",
-        "type_peau",
-        "expiration"
-    ],
-    "Alimentation": [
-        "type_aliment",
-        "quantite",
-        "etat_aliment",
-        "peremption",
-        "conservation"
-    ],
-    "Véhicules": [
-        "type_vehicule",
-        "marque_vehicule",
-        "modele_vehicule",
-        "annee_vehicule",
-        "kilometrage",
-        "carburant",
-        "boite_vitesse",
-        "portes"
-    ]
-}
+        "Parcelle": [
+            "superficie",
+            "type_terrain",
+            "document_foncier"
+        ],
+        "Vêtement": [
+            "genre_vetement",
+            "taille_vetement",
+            "couleur",
+            "matiere"
+        ],
+        "Maison": [
+            "transaction_maison",
+            "chambres",
+            "salles_bain",
+            "salons",
+            "maison_superficie",
+            "etages",
+            "garage"
+        ],
+        "Cosmétique": [
+            "marque",
+            "type_cosmetique",
+            "contenance",
+            "type_peau",
+            "expiration"
+        ],
+        "Alimentation": [
+            "type_aliment",
+            "quantite",
+            "etat_aliment",
+            "peremption",
+            "conservation"
+        ],
+        "Véhicules": [
+            "type_vehicule",
+            "marque_vehicule",
+            "modele_vehicule",
+            "annee_vehicule",
+            "kilometrage",
+            "carburant",
+            "boite_vitesse",
+            "portes"
+        ]
+    }
     valeurs_formulaire = {
         "superficie": superficie,
         "type_terrain": type_terrain,
@@ -3086,6 +3091,7 @@ details = {
         "boite_vitesse": boite_vitesse,
         "portes": portes
     }
+
 
     for champ in champs_par_categorie.get(category, []):
         if valeurs_formulaire.get(champ):
