@@ -2747,42 +2747,48 @@ def publier():
                 <input type="text" name="conservation">
             </div>
 
-            <div id="commun">
-                <label>État général</label>
-                <select name="state" required>
-                    <option value="Neuf">Neuf</option>
-                    <option value="Occasion">Occasion</option>
-                </select>
+            
+<div id="commun">
+    <label>État général</label>
+    <select name="state" required>
+        <option value="Neuf">Neuf</option>
+        <option value="Occasion">Occasion</option>
+    </select>
 
-                <label>Prix</label>
-                <input type="number" name="price" min="0" step="0.01" required>
+    <label>Prix</label>
+    <input type="number" name="price" min="0" step="0.01" required>
 
-                <label>Devise</label>
-                <select name="currency">
-                    <option value="GNF">GNF</option>
-                    <option value="SLE">SLE</option>
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                </select>
+    <label>Devise</label>
+    <select name="currency">
+        <option value="GNF">GNF</option>
+        <option value="SLE">SLE</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+    </select>
 
-                <label>Pays</label>
-                <select name="country">
-                    <option>Guinée</option>
-                    <option>Sierra Leone</option>
-                </select>
+    <label>Pays</label>
+    <select name="country">
+        <option>Guinée</option>
+        <option>Sierra Leone</option>
+    </select>
 
-                <label>Ville</label>
-                <input type="text" name="city" required>
+    <label>Ville</label>
+    <input type="text" name="city" required>
 
-                <label>Taille ou pointure (si applicable)</label>
-                <input type="text" name="size">
+    <div id="champ_taille">
+        <label>Taille ou pointure (si applicable)</label>
+        <input type="text" name="size">
+    </div>
 
-                <label>Nom de la boutique</label>
-                <input type="text" name="shop" required>
+    <div id="champ_boutique">
+        <label>Nom de la boutique</label>
+        <input type="text" name="shop">
+    </div>
 
-                <label>Description supplémentaire</label>
-                <textarea name="description" rows="4"></textarea>
-            </div>
+    <label>Description supplémentaire</label>
+    <textarea name="description" rows="4"></textarea>
+</div>
+
 
             <button type="submit">Publier l'annonce</button>
         </form>
@@ -2799,6 +2805,7 @@ const sections = {
     "Alimentation": "alimentation"
 };
 
+
 function afficherChamps() {
     document.querySelectorAll(".champ").forEach(function(section) {
         section.style.display = "none";
@@ -2809,11 +2816,24 @@ function afficherChamps() {
     if (id) {
         document.getElementById(id).style.display = "block";
     }
+
+    // Masquer la taille sauf pour les vêtements et accessoires
+    const champTaille = document.getElementById("champ_taille");
+    champTaille.style.display =
+        ["Vêtement", "Accessoires"].includes(categorie.value)
+        ? "block" : "none";
+
+    // Masquer la boutique pour les parcelles et les maisons
+    const champBoutique = document.getElementById("champ_boutique");
+    champBoutique.style.display =
+        ["Parcelle", "Maison"].includes(categorie.value)
+        ? "none" : "block";
 }
 
 categorie.onchange = afficherChamps;
 
 afficherChamps();
+
 
         </script>
     </body>
