@@ -2735,6 +2735,14 @@ def publier():
             
 <div id="vehicules" class="champ">
     <h3>Caractéristiques du véhicule</h3>
+        <label>Photos supplémentaires du véhicule (8 maximum)</label>
+    <input
+        type="file"
+        name="photos"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+    >
+    <p>Ajoutez des photos de l'avant, de l'arrière, de l'intérieur, du moteur et du coffre.</p>
 
     <label>Type de véhicule</label>
     <select name="type_vehicule">
@@ -2927,7 +2935,8 @@ garage: str = Form(""),
     boite_vitesse: str = Form(""),
     portes: str = Form(""),
 
-    photo: UploadFile = File(...)
+    photo: UploadFile = File(...),
+photos: list[UploadFile] = File(default=[]),
 ):
     user_id = request.session.get("user_id")
 
@@ -2954,8 +2963,45 @@ garage: str = Form(""),
     )
 
     photo_url = supabase.storage.from_(
-        "product-photos"
-    ).get_public_url(filename)
+    "product-photos"
+).get_public_url(filename)
+
+photo_urls = []
+
+if category == "Véhicules":
+    for photo_extra in photos[:8]:
+        if not photo_extra.filename:
+            continue
+
+        extension = os.path.splitext(
+            photo_extra.filename
+        )[1].lower()
+
+        if extension not in [".jpg", ".jpeg", ".png", ".webp"]:
+            continue
+
+        if photo_extra.content_type not in [
+            "image/jpeg", "image/png", "image/webp"
+        ]:
+            continue
+
+        nom_photo = f"{uuid.uuid4()}{extension}"
+
+        contenu_photo = await photo_extra.read()
+
+        supabase.storage.from_(
+            "product-photos"
+        ).upload(
+            nom_photo,
+            contenu_photo,
+            {"content-type": photo_extra.content_type}
+        )
+
+        url_photo = supabase.storage.from_(
+            "product-photos"
+        ).get_public_url(nom_photo)
+
+        photo_urls.append(url_photo)
     details = {
         "description": description
     }
@@ -3046,6 +3092,7 @@ garage: str = Form(""),
             details[champ] = valeurs_formulaire[champ]
 
     resultat = supabase.table("products").insert({
+    
         "user_id": user_id,
         "name": name,
         "category": category,
@@ -3057,6 +3104,7 @@ garage: str = Form(""),
         "size": size,
         "shop": shop,
         "photo": photo_url,
+        "photo_urls": photo_urls,
         "details": details
     }).execute()
     try:
@@ -3103,6 +3151,7 @@ def details_produit(identifiant: int, request: Request):
     taille = produit.get("size")
     boutique = produit.get("shop")
     photo = produit.get("photo")
+    photos_supplementaires = produit.get("photo_urls") or []
     nom = html_lib.escape(str(nom))
     categorie = html_lib.escape(str(categorie or ""))
     etat = html_lib.escape(str(etat or ""))
@@ -3119,6 +3168,16 @@ def details_produit(identifiant: int, request: Request):
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
         if photo else "<p>📦 Aucune photo disponible</p>"
     )
+galerie_images = ""
+
+for url_photo in photos_supplementaires[:8]:
+    url_securisee = html_lib.escape(str(url_photo), quote=True)
+
+    galerie_images += f"""
+        <img src="{url_securisee}"
+             style="width:150px;height:120px;object-fit:cover;
+                    border-radius:10px;margin:5px;">
+    """
     if not utilisateur_id:
         contact_html = '<a href="/connexion">Connectez-vous pour contacter le vendeur</a>'
 
@@ -3145,8 +3204,11 @@ def details_produit(identifiant: int, request: Request):
         </head>
         <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
             <h1>MY MARKET - Détails du produit</h1>
-            {image}
-            <h2>{nom}</h2>
+{image}
+
+{f'<h3>Autres photos du véhicule</h3>{galerie_images}' if galerie_images else ''}
+
+<h2>{nom}</h2>
             <p><strong>Prix :</strong> {prix_affiche} {devise}</p>
             <p><strong>Catégorie :</strong> {categorie}</p>
             <p><strong>État :</strong> {etat}</p>
