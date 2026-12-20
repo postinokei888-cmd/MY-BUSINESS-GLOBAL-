@@ -2616,9 +2616,8 @@ def publier():
                 <option value="Alimentation">Nourriture / Aliment</option>
                 <option value="Électronique">Électronique</option>
                 <option value="Accessoires">Accessoires</option>
-            </select>
                 <option value="Véhicules">Véhicules</option>
-
+                </select>
             <label>Nom de l'annonce</label>
             <input type="text" name="name" required>
 
@@ -2835,7 +2834,7 @@ const sections = {
     "Vêtement": "vetement",
     "Maison": "maison",
     "Cosmétique": "cosmetique",
-    "Alimentation": "alimentation"
+    "Alimentation": "alimentation",
     "Véhicules": "vehicules"
 };
 
