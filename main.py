@@ -2954,55 +2954,51 @@ garage: str = Form(""),
     }
 
     champs_par_categorie = {
-        "Parcelle": [
-            "superficie", "type_terrain", "document_foncier"
-        ],
-        "Vêtement": [
-            "genre_vetement", "taille_vetement", "couleur", "matiere"
-        ],
-        "Maison": [
-    "transaction_maison",
-    "chambres",
-    "salles_bain",
-    "salons",
-    "maison_superficie",
-    "etages",
-    "garage"
-],
-        ],
-        "Cosmétique": [
-            "marque", "type_cosmetique", "contenance",
-            "type_peau", "expiration"
-        ],
-        "Alimentation": [
-            "type_aliment", "quantite", "etat_aliment",
-            "peremption", "conservation"
-        ]
-    }
-
-    valeurs_formulaire = {
-        "superficie": superficie,
-        "type_terrain": type_terrain,
-        "document_foncier": document_foncier,
-        "genre_vetement": genre_vetement,
-        "taille_vetement": taille_vetement,
-        "couleur": couleur,
-        "matiere": matiere,
-        "transaction_maison": transaction_maison,
-        "chambres": chambres,
-        "salles_bain": salles_bain,
-        "salons": salons,
-        "marque": marque,
-        "type_cosmetique": type_cosmetique,
-        "contenance": contenance,
-        "type_peau": type_peau,
-        "expiration": expiration,
-        "type_aliment": type_aliment,
-        "quantite": quantite,
-        "etat_aliment": etat_aliment,
-        "peremption": peremption,
-        "conservation": conservation
-    }
+    "Parcelle": [
+        "superficie",
+        "type_terrain",
+        "document_foncier"
+    ],
+    "Vêtement": [
+        "genre_vetement",
+        "taille_vetement",
+        "couleur",
+        "matiere"
+    ],
+    "Maison": [
+        "transaction_maison",
+        "chambres",
+        "salles_bain",
+        "salons",
+        "maison_superficie",
+        "etages",
+        "garage"
+    ],
+    "Cosmétique": [
+        "marque",
+        "type_cosmetique",
+        "contenance",
+        "type_peau",
+        "expiration"
+    ],
+    "Alimentation": [
+        "type_aliment",
+        "quantite",
+        "etat_aliment",
+        "peremption",
+        "conservation"
+    ],
+    "Véhicules": [
+        "type_vehicule",
+        "marque_vehicule",
+        "modele_vehicule",
+        "annee_vehicule",
+        "kilometrage",
+        "carburant",
+        "boite_vitesse",
+        "portes"
+    ]
+}
 
     for champ in champs_par_categorie.get(category, []):
         if valeurs_formulaire.get(champ):
