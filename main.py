@@ -2887,7 +2887,7 @@ async def enregistrer_annonce(
     country: str = Form(...),
     city: str = Form(...),
     size: str = Form(""),
-    shop: str = Form(...),
+    shop: str = Form(""),
     description: str = Form(""),
 
     superficie: str = Form(""),
