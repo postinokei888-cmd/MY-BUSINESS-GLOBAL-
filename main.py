@@ -2508,46 +2508,7 @@ button:hover {
             <div class="products" id="products">
                 <!-- PRODUITS_DYNAMIQUES -->
 
-                <div class="product">
-                    <div class="photo">👞</div>
-                    <h3>Chaussures classiques</h3>
-                    <p class="category">Mode</p>
-                    <p class="etat">Neuf</p>
-                    <p class="pointure">42</p>
-                    <p class="price">350 000 GNF</p>
-                    <p class="currency">GNF</p>
-                    <p class="seller">Boutique Alpha · Conakry · Guinée</p>
-                    <button>Voir l'annonce</button>
-                </div>
-
-                <div class="product">
-                    <div class="photo">👟</div>
-                    <h3>Chaussures sport</h3>
-                    <p class="price">250 000 GNF</p>
-                    <p class="currency">GNF</p>
-                    <p class="seller">Boutique Beta · Nzérékoré · Guinée</p>
-                    <button>Voir l'annonce</button>
-                </div>
-
-                <div class="product">
-                    <div class="photo">🎒</div>
-                    <h3>Sac à dos</h3>
-                    <p class="price">180 000 GNF</p>
-                    <p class="currency">GNF</p>
-                    <p class="seller">Boutique Gamma · Conakry · Guinée</p>
-                    <button>Voir l'annonce</button>
-                </div>
-
-                <div class="product">
-                    <div class="photo">⌚</div>
-                    <h3>Montre classique</h3>
-                    <p class="category">Accessoires</p>
-                    <p class="etat">Neuf</p>
-                    <p class="price">500 SLE</p>
-                    <p class="currency">SLE</p>
-                    <p class="seller">Boutique Delta · Freetown · Sierra Leone</p>
-                    <button>Voir l'annonce</button>
-                </div>
+                
             </div>
         </main>
 
@@ -2692,21 +2653,40 @@ def publier():
                 <input type="text" name="matiere">
             </div>
 
-            <div id="maison" class="champ">
-                <h3>Caractéristiques de la maison</h3>
-                <label>Type de transaction</label>
-                <select name="transaction_maison">
-                    <option value="">Choisir</option>
-                    <option>Vente</option>
-                    <option>Location</option>
-                </select>
-                <label>Nombre de chambres</label>
-                <input type="number" name="chambres" min="0">
-                <label>Nombre de salles de bain</label>
-                <input type="number" name="salles_bain" min="0">
-                <label>Nombre de salons</label>
-                <input type="number" name="salons" min="0">
-            </div>
+            
+<div id="maison" class="champ">
+    <h3>Caractéristiques de la maison</h3>
+
+    <label>Type de transaction</label>
+    <select name="transaction_maison">
+        <option value="">Choisir</option>
+        <option>Vente</option>
+        <option>Location</option>
+    </select>
+
+    <label>Nombre de chambres</label>
+    <input type="number" name="chambres" min="0">
+
+    <label>Nombre de salles de bain</label>
+    <input type="number" name="salles_bain" min="0">
+
+    <label>Nombre de salons</label>
+    <input type="number" name="salons" min="0">
+
+    <label>Superficie de la maison (m²)</label>
+    <input type="number" name="maison_superficie" min="0">
+
+    <label>Nombre d'étages</label>
+    <input type="number" name="etages" min="0">
+
+    <label>Garage</label>
+    <select name="garage">
+        <option value="">Choisir</option>
+        <option>Oui</option>
+        <option>Non</option>
+    </select>
+</div>
+
 
             <div id="cosmetique" class="champ">
                 <h3>Caractéristiques du cosmétique</h3>
@@ -2870,6 +2850,9 @@ async def enregistrer_annonce(
     chambres: str = Form(""),
     salles_bain: str = Form(""),
     salons: str = Form(""),
+    maison_superficie: str = Form(""),
+etages: str = Form(""),
+garage: str = Form(""),
 
     marque: str = Form(""),
     type_cosmetique: str = Form(""),
@@ -2924,7 +2907,14 @@ async def enregistrer_annonce(
             "genre_vetement", "taille_vetement", "couleur", "matiere"
         ],
         "Maison": [
-            "transaction_maison", "chambres", "salles_bain", "salons"
+    "transaction_maison",
+    "chambres",
+    "salles_bain",
+    "salons",
+    "maison_superficie",
+    "etages",
+    "garage"
+],
         ],
         "Cosmétique": [
             "marque", "type_cosmetique", "contenance",
