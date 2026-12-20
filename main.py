@@ -2843,6 +2843,8 @@ const sections = {
     "Maison": "maison",
     "Cosmétique": "cosmetique",
     "Alimentation": "alimentation",
+    "Électronique": null,
+    "Accessoires": null,
     "Véhicules": "vehicules"
 };
 
@@ -2857,6 +2859,8 @@ function afficherChamps() {
     if (id) {
         document.getElementById(id).style.display = "block";
     }
+    document.getElementById("vehicules").style.display =
+        categorie.value === "Véhicules" ? "block" : "none";
 
     // Masquer la taille sauf pour les vêtements et accessoires
     const champTaille = document.getElementById("champ_taille");
