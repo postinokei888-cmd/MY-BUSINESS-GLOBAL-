@@ -3149,6 +3149,7 @@ def details_produit(identifiant: int, request: Request):
         return HTMLResponse("Produit introuvable.", status_code=404)
 
     produit = resultat.data[0]
+    details = produit.get("details") or {}
     vendeur_id = produit.get("user_id")
     utilisateur_id = request.session.get("user_id")
     nom = produit.get("name")
@@ -3182,6 +3183,51 @@ def details_produit(identifiant: int, request: Request):
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
         if photo else "<p>📦 Aucune photo disponible</p>"
     )
+    noms_champs = {
+        "superficie": "Superficie",
+        "type_terrain": "Type de terrain",
+        "document_foncier": "Document foncier",
+        "genre_vetement": "Genre",
+        "taille_vetement": "Taille du vêtement",
+        "couleur": "Couleur",
+        "matiere": "Matière",
+        "transaction_maison": "Type de transaction",
+        "chambres": "Chambres",
+        "salles_bain": "Salles de bain",
+        "salons": "Salons",
+        "maison_superficie": "Superficie de la maison",
+        "etages": "Étages",
+        "garage": "Garage",
+        "marque": "Marque",
+        "type_cosmetique": "Type de cosmétique",
+        "contenance": "Contenance",
+        "type_peau": "Type de peau",
+        "expiration": "Date d'expiration",
+        "type_aliment": "Type d'aliment",
+        "quantite": "Quantité",
+        "etat_aliment": "État de l'aliment",
+        "peremption": "Date de péremption",
+        "conservation": "Conservation",
+        "type_vehicule": "Type de véhicule",
+        "marque_vehicule": "Marque",
+        "modele_vehicule": "Modèle",
+        "annee_vehicule": "Année",
+        "kilometrage": "Kilométrage",
+        "carburant": "Carburant",
+        "boite_vitesse": "Boîte de vitesse",
+        "portes": "Nombre de portes"
+    }
+
+    caracteristiques_html = ""
+
+    for cle, libelle in noms_champs.items():
+        valeur = details.get(cle)
+
+        if valeur:
+            valeur_securisee = html_lib.escape(str(valeur))
+            caracteristiques_html += (
+                f"<p><strong>{libelle} :</strong> {valeur_securisee}</p>"
+            )
     urls_galerie = []
 
     if photo:
@@ -3241,6 +3287,7 @@ def details_produit(identifiant: int, request: Request):
 {galerie_html}
 
 <h2>{nom}</h2>
+{caracteristiques_html}
             <p><strong>Prix :</strong> {prix_affiche} {devise}</p>
             <p><strong>Catégorie :</strong> {categorie}</p>
             <p><strong>État :</strong> {etat}</p>
