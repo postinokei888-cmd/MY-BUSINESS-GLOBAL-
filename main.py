@@ -3152,6 +3152,30 @@ def details_produit(identifiant: int, request: Request):
     details = produit.get("details") or {}
     vendeur_id = produit.get("user_id")
     utilisateur_id = request.session.get("user_id")
+    devise_acheteur = "SLE"
+
+    if utilisateur_id:
+        try:
+            profil = supabase.table("profiles").select(
+                "country"
+            ).eq("id", utilisateur_id).execute()
+
+            if profil.data:
+                pays_acheteur = profil.data[0].get("country", "")
+
+                devises_pays = {
+                    "Guinée": "GNF",
+                    "Sierra Leone": "SLE",
+                    "États-Unis": "USD",
+                    "France": "EUR"
+                }
+
+                devise_acheteur = devises_pays.get(
+                    pays_acheteur, "SLE"
+                )
+
+        except Exception as erreur:
+            print("Erreur devise acheteur :", repr(erreur))
     nom = produit.get("name")
     categorie = produit.get("category")
     etat = produit.get("state")
@@ -3178,6 +3202,9 @@ def details_produit(identifiant: int, request: Request):
     photo = html_lib.escape(str(photo or ""))
 
     prix_affiche = f"{prix:,.0f}".replace(",", " ")
+    prix_js = json.dumps(float(prix or 0))
+    devise_js = json.dumps(str(devise or ""))
+    devise_acheteur_js = json.dumps(devise_acheteur)
 
     image = (
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
@@ -3288,8 +3315,38 @@ def details_produit(identifiant: int, request: Request):
 
 <h2>{nom}</h2>
 {caracteristiques_html}
-            <p><strong>Prix :</strong> {prix_affiche} {devise}</p>
+            <p><strong>Prix original du vendeur :</strong> {prix_affiche} {devise}</p>
+
+<p id="prixConverti" style="color:green;font-weight:bold;">
+    Calcul de la conversion...
+</p>
             <p><strong>Catégorie :</strong> {categorie}</p>
+<div style="border:1px solid #ddd;padding:15px;border-radius:10px;margin:15px 0;">
+    <h3>Convertisseur de devises</h3>
+
+    <input type="number" id="montantConversion"
+           placeholder="Montant à convertir" min="0" step="any">
+
+    <select id="deviseSource">
+        <option value="GNF">GNF</option>
+        <option value="SLE" selected>SLE</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+    </select>
+
+    <select id="deviseCible">
+        <option value="GNF">GNF</option>
+        <option value="SLE">SLE</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+    </select>
+
+    <button type="button" onclick="convertirManuellement()">
+        Convertir
+    </button>
+
+    <p id="resultatConversion"></p>
+</div>
             <p><strong>État :</strong> {etat}</p>
             {taille_html}
             <p><strong>Vendeur :</strong> {boutique}</p>
@@ -3305,9 +3362,17 @@ def details_produit(identifiant: int, request: Request):
     <button onclick="fermerGalerie()" style="position:absolute;top:15px;right:15px;font-size:25px;">✕</button>
 </div>
 
+
 <script>
 const photosGalerie = {urls_galerie_js};
 let indexPhoto = 0;
+
+const prixOriginal = {prix_js};
+const deviseVendeur = {devise_js};
+const deviseAcheteur = {devise_acheteur_js};
+
+let tauxDevises = null;
+
 if (photosGalerie.length === 0) {{
     console.log("Aucune photo dans la galerie");
 }}
@@ -3327,7 +3392,79 @@ function changerPhoto(direction) {{
 function fermerGalerie() {{
     document.getElementById("galerieModal").style.display = "none";
 }}
+
+async function chargerTaux() {{
+    try {{
+        const reponse = await fetch("https://open.er-api.com/v6/latest/USD");
+        const donnees = await reponse.json();
+
+        if (donnees.result !== "success") {{
+            throw new Error("Taux indisponibles");
+        }}
+
+        tauxDevises = donnees.rates;
+        afficherPrixConverti();
+    }} catch (erreur) {{
+        document.getElementById("prixConverti").textContent =
+            "Conversion momentanément indisponible.";
+    }}
+}}
+
+function convertirMontant(montant, source, cible) {{
+    if (!tauxDevises || !tauxDevises[source] || !tauxDevises[cible]) {{
+        return null;
+    }}
+
+    return montant / tauxDevises[source] * tauxDevises[cible];
+}}
+
+function afficherPrixConverti() {{
+    const resultat = convertirMontant(
+        prixOriginal, deviseVendeur, deviseAcheteur
+    );
+
+    const affichage = document.getElementById("prixConverti");
+
+    if (resultat === null) {{
+        affichage.textContent = "Conversion indisponible.";
+        return;
+    }}
+
+    affichage.textContent =
+        "Prix dans votre devise : " +
+        resultat.toLocaleString("fr-FR", {{maximumFractionDigits: 2}}) +
+        " " + deviseAcheteur;
+}}
+
+function convertirManuellement() {{
+    const montant = parseFloat(
+        document.getElementById("montantConversion").value
+    );
+
+    const source = document.getElementById("deviseSource").value;
+    const cible = document.getElementById("deviseCible").value;
+    const affichage = document.getElementById("resultatConversion");
+
+    if (!Number.isFinite(montant) || montant < 0) {{
+        affichage.textContent = "Entrez un montant valide.";
+        return;
+    }}
+
+    const resultat = convertirMontant(montant, source, cible);
+
+    if (resultat === null) {{
+        affichage.textContent = "Taux de change indisponibles.";
+        return;
+    }}
+
+    affichage.textContent =
+        resultat.toLocaleString("fr-FR", {{maximumFractionDigits: 2}}) +
+        " " + cible;
+}}
+
+chargerTaux();
 </script>
+
             <p><strong>Ville :</strong> {ville}</p>
             <p><strong>Pays :</strong> {pays}</p>
             <a href="/market">Retour à MY MARKET</a>
