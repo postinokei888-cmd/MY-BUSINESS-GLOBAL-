@@ -3257,9 +3257,9 @@ def details_produit(identifiant: int, request: Request):
 <script>
 const photosGalerie = {urls_galerie_js};
 let indexPhoto = 0;
-if (photosGalerie.length === 0) {
+if (photosGalerie.length === 0) {{
     console.log("Aucune photo dans la galerie");
-}
+}}
 
 function ouvrirGalerie(index) {{
     indexPhoto = index;
