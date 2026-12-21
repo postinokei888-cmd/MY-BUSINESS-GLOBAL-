@@ -3169,6 +3169,10 @@ def details_produit(identifiant: int, request: Request):
     pays = html_lib.escape(str(pays or ""))
     ville = html_lib.escape(str(ville or ""))
     taille = html_lib.escape(str(taille or ""))
+    taille_html = ""
+
+    if produit.get("category") in ["Vêtement", "Accessoires"] and taille:
+        taille_html = f'<p><strong>Pointure / Taille :</strong> {taille}</p>'
     boutique = html_lib.escape(str(boutique or ""))
     photo = html_lib.escape(str(photo or ""))
 
@@ -3240,7 +3244,7 @@ def details_produit(identifiant: int, request: Request):
             <p><strong>Prix :</strong> {prix_affiche} {devise}</p>
             <p><strong>Catégorie :</strong> {categorie}</p>
             <p><strong>État :</strong> {etat}</p>
-            <p><strong>Pointure / Taille :</strong> {taille}</p>
+            {taille_html}
             <p><strong>Vendeur :</strong> {boutique}</p>
             {contact_html}
             <div id="galerieModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;align-items:center;justify-content:center;">
