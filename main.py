@@ -3178,7 +3178,7 @@ def details_produit(identifiant: int, request: Request):
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
         if photo else "<p>📦 Aucune photo disponible</p>"
     )
-        urls_galerie = []
+    urls_galerie = []
 
     if photo:
         urls_galerie.append(photo)
