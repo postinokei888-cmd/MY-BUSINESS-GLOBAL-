@@ -3178,17 +3178,33 @@ def details_produit(identifiant: int, request: Request):
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
         if photo else "<p>📦 Aucune photo disponible</p>"
     )
-    galerie_images = ""
+        urls_galerie = []
+
+    if photo:
+        urls_galerie.append(photo)
 
     for url_photo in photos_supplementaires[:8]:
         url_securisee = html_lib.escape(str(url_photo), quote=True)
-        galerie_images += f"""
-            <a href="{url_securisee}" target="_blank">
-                <img src="{url_securisee}"
+        urls_galerie.append(url_securisee)
+
+    galerie_html = ""
+
+    if urls_galerie:
+        galerie_html = '<div style="display:flex;flex-wrap:wrap;gap:10px;">'
+
+        for index, url in enumerate(urls_galerie):
+            galerie_html += f"""
+                <img src="{url}"
+                     onclick="ouvrirGalerie({index})"
                      style="width:150px;height:120px;object-fit:cover;
-                            border-radius:10px;margin:5px;cursor:pointer;">
-            </a>
-        """
+                            border-radius:10px;cursor:pointer;">
+            """
+
+        galerie_html += "</div>"
+    else:
+        galerie_html = "<p>📦 Aucune photo disponible</p>"
+
+    urls_galerie_js = json.dumps(urls_galerie)
 
     if not utilisateur_id:
         contact_html = '<a href="/connexion">Connectez-vous pour contacter le vendeur</a>'
@@ -3218,7 +3234,7 @@ def details_produit(identifiant: int, request: Request):
             <h1>MY MARKET - Détails du produit</h1>
 {image}
 
-{f'<h3>Autres photos du véhicule</h3>{galerie_images}' if galerie_images else ''}
+{galerie_html}
 
 <h2>{nom}</h2>
             <p><strong>Prix :</strong> {prix_affiche} {devise}</p>
@@ -3227,6 +3243,40 @@ def details_produit(identifiant: int, request: Request):
             <p><strong>Pointure / Taille :</strong> {taille}</p>
             <p><strong>Vendeur :</strong> {boutique}</p>
             {contact_html}
+            <div id="galerieModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;align-items:center;justify-content:center;">
+
+    <button onclick="changerPhoto(-1)" style="position:absolute;left:15px;top:50%;font-size:35px;">❮</button>
+
+    <img id="photoGrande" style="max-width:85%;max-height:80%;object-fit:contain;">
+
+    <button onclick="changerPhoto(1)" style="position:absolute;right:15px;top:50%;font-size:35px;">❯</button>
+
+    <button onclick="fermerGalerie()" style="position:absolute;top:15px;right:15px;font-size:25px;">✕</button>
+</div>
+
+<script>
+const photosGalerie = {urls_galerie_js};
+let indexPhoto = 0;
+if (photosGalerie.length === 0) {
+    console.log("Aucune photo dans la galerie");
+}
+
+function ouvrirGalerie(index) {{
+    indexPhoto = index;
+    document.getElementById("photoGrande").src = photosGalerie[indexPhoto];
+    document.getElementById("galerieModal").style.display = "flex";
+}}
+
+function changerPhoto(direction) {{
+    if (photosGalerie.length === 0) return;
+    indexPhoto = (indexPhoto + direction + photosGalerie.length) % photosGalerie.length;
+    document.getElementById("photoGrande").src = photosGalerie[indexPhoto];
+}}
+
+function fermerGalerie() {{
+    document.getElementById("galerieModal").style.display = "none";
+}}
+</script>
             <p><strong>Ville :</strong> {ville}</p>
             <p><strong>Pays :</strong> {pays}</p>
             <a href="/market">Retour à MY MARKET</a>
