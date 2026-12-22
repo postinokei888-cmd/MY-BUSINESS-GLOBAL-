@@ -194,6 +194,23 @@ def mon_compte(request: Request):
     email = request.session.get("user_email")
     nom = request.session.get("user_nom")
     activites = request.session.get("user_activites", [])
+    options_activites = [
+    "Acheteur",
+    "Vendeur de produits",
+    "Immobilier",
+    "Agent de voyage",
+    "Prestataire de services",
+    "Autre"
+]
+
+cases_activites_html = ""
+
+for activite in options_activites:
+    coche = "checked" if activite in activites else ""
+    cases_activites_html += (
+        f'<label><input type="checkbox" name="activites" '
+        f'value="{activite}" {coche}> {activite}</label><br>'
+    )
 
     activites_html = ", ".join(
         html_lib.escape(str(a)) for a in activites
@@ -370,12 +387,14 @@ def deconnexion(request: Request):
         status_code=303
     )
 
+
 @app.post("/profil/modifier", response_class=HTMLResponse)
 def modifier_profil(
     request: Request,
     nom_complet: str = Form(...),
     pays: str = Form(...),
-    telephone: str = Form(...)
+    telephone: str = Form(...),
+    activites: list[str] = Form(default=[])
 ):
     user_id = request.session.get("user_id")
 
@@ -390,7 +409,18 @@ def modifier_profil(
             "phone": telephone
         }).execute()
 
+        client_profil.auth.admin.update_user_by_id(
+            user_id,
+            {
+                "user_metadata": {
+                    "nom": nom_complet,
+                    "activites": activites
+                }
+            }
+        )
+
         request.session["user_nom"] = nom_complet
+        request.session["user_activites"] = activites
 
         return RedirectResponse("/mon-compte", status_code=303)
 
@@ -400,6 +430,7 @@ def modifier_profil(
             f"Erreur profil : {html_lib.escape(str(e))}",
             status_code=400
         )
+
 
         
 @app.post("/profil/photo")
