@@ -78,24 +78,51 @@ client_profil = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 
 DATABASE = "my_business.db"
 
+
 @app.get("/inscription", response_class=HTMLResponse)
 def inscription():
     return """
     <h1>Créer un compte MY BUSINESS GLOBAL</h1>
+
     <form action="/inscription" method="post">
+
+        <label>Nom complet</label>
         <input type="text" name="nom" placeholder="Nom complet" required>
+
+        <label>Adresse email</label>
         <input type="email" name="email" placeholder="Adresse email" required>
+
+        <label>Mot de passe</label>
         <input type="password" name="mot_de_passe" placeholder="Mot de passe" required>
+
+        <h3>Comment souhaitez-vous utiliser MY BUSINESS GLOBAL ?</h3>
+        <p>Vous pouvez choisir plusieurs activités.</p>
+
+        <label><input type="checkbox" name="activites" value="Acheteur"> Acheter des produits et services</label><br>
+
+        <label><input type="checkbox" name="activites" value="Vendeur de produits"> Vendre des produits / gérer une boutique</label><br>
+
+        <label><input type="checkbox" name="activites" value="Immobilier"> Vendre ou louer des maisons et parcelles</label><br>
+
+        <label><input type="checkbox" name="activites" value="Agent de voyage"> Agent de voyage</label><br>
+
+        <label><input type="checkbox" name="activites" value="Prestataire de services"> Proposer des services</label><br>
+
+        <label><input type="checkbox" name="activites" value="Autre"> Autre activité</label><br><br>
+
         <button type="submit">Créer mon compte</button>
     </form>
     """
+
+
 
 
 @app.post("/inscription", response_class=HTMLResponse)
 def creer_compte(
     nom: str = Form(...),
     email: str = Form(...),
-    mot_de_passe: str = Form(...)
+    mot_de_passe: str = Form(...),
+    activites: list[str] = Form(default=[])
 ):
     try:
         resultat = supabase.auth.sign_up({
@@ -103,7 +130,8 @@ def creer_compte(
             "password": mot_de_passe,
             "options": {
                 "data": {
-                    "nom": nom
+                    "nom": nom,
+                    "activites": activites
                 }
             }
         })
@@ -117,6 +145,7 @@ def creer_compte(
             f"Erreur lors de l'inscription : {html_lib.escape(str(e))}",
             status_code=400
         )
+
 @app.get("/connexion", response_class=HTMLResponse)
 def page_connexion():
     return """
