@@ -175,6 +175,9 @@ def connecter_utilisateur(
         request.session["user_nom"] = (
             resultat.user.user_metadata or {}
         ).get("nom", "")
+        request.session["user_activites"] = (
+            resultat.user.user_metadata or {}
+        ).get("activites", [])
 
         return HTMLResponse(
             "<h2>Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL.</h2>"
@@ -190,6 +193,11 @@ def mon_compte(request: Request):
     user_id = request.session.get("user_id")
     email = request.session.get("user_email")
     nom = request.session.get("user_nom")
+    activites = request.session.get("user_activites", [])
+
+    activites_html = ", ".join(
+        html_lib.escape(str(a)) for a in activites
+    ) if activites else "Aucune activité renseignée"
 
     if not user_id:
         return HTMLResponse(
@@ -315,6 +323,8 @@ def mon_compte(request: Request):
 
                     <p><strong>Téléphone :</strong></p>
                     <p class="info">{telephone or 'Non renseigné'}</p>
+                    <p><strong>Mes activités sur MY BUSINESS GLOBAL :</strong></p>
+                    <p class="info">{activites_html}</p>
                 </div>
 
                 <div class="card">
