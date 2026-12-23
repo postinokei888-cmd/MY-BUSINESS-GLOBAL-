@@ -583,6 +583,29 @@ def mes_commandes(request: Request):
         ).order(
             "id", desc=True
         ).execute()
+        liste_ventes = ventes.data or []
+
+        total_ventes = len(liste_ventes)
+
+        commandes_attente = sum(
+            1 for c in liste_ventes
+            if c.get("status") == "pending"
+        )
+
+        commandes_preparation = sum(
+            1 for c in liste_ventes
+            if c.get("status") == "preparing"
+        )
+
+        commandes_expediees = sum(
+            1 for c in liste_ventes
+            if c.get("status") == "shipped"
+        )
+
+        commandes_livrees = sum(
+            1 for c in liste_ventes
+            if c.get("status") == "delivered"
+        )
 
         def afficher_commandes(liste):
             contenu = ""
@@ -723,8 +746,41 @@ def mes_commandes(request: Request):
         </head>
         <body style="font-family:Arial;background:#f4f7fb;padding:15px;">
             <h1>Mes commandes</h1>
+            
+<h2>Gestion de mes ventes</h2>
 
-            <h2>Mes achats</h2>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+
+    <div style="background:#e8f0ff;padding:15px;border-radius:10px;">
+        <h3>Total des commandes</h3>
+        <h1>{total_ventes}</h1>
+    </div>
+
+    <div style="background:#fff3cd;padding:15px;border-radius:10px;">
+        <h3>En attente</h3>
+        <h1>{commandes_attente}</h1>
+    </div>
+
+    <div style="background:#e0f2fe;padding:15px;border-radius:10px;">
+        <h3>En préparation</h3>
+        <h1>{commandes_preparation}</h1>
+    </div>
+
+    <div style="background:#ede9fe;padding:15px;border-radius:10px;">
+        <h3>Expédiées</h3>
+        <h1>{commandes_expediees}</h1>
+    </div>
+
+    <div style="background:#dcfce7;padding:15px;border-radius:10px;">
+        <h3>Livrées</h3>
+        <h1>{commandes_livrees}</h1>
+    </div>
+
+</div>
+
+<h2>Historique de mes ventes</h2>
+{afficher_commandes(liste_ventes)}
+
             {afficher_commandes(achats.data or [])}
 
             <h2>Mes ventes</h2>
