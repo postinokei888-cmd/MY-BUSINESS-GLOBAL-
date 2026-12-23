@@ -190,37 +190,40 @@ def connecter_utilisateur(
         )      
 @app.get("/mon-compte", response_class=HTMLResponse)
 def mon_compte(request: Request):
+    
     user_id = request.session.get("user_id")
     email = request.session.get("user_email")
     nom = request.session.get("user_nom")
     activites = request.session.get("user_activites", [])
-    options_activites = [
-    "Acheteur",
-    "Vendeur de produits",
-    "Immobilier",
-    "Agent de voyage",
-    "Prestataire de services",
-    "Autre"
-]
-
-cases_activites_html = ""
-
-for activite in options_activites:
-    coche = "checked" if activite in activites else ""
-    cases_activites_html += (
-        f'<label><input type="checkbox" name="activites" '
-        f'value="{activite}" {coche}> {activite}</label><br>'
-    )
 
     activites_html = ", ".join(
         html_lib.escape(str(a)) for a in activites
     ) if activites else "Aucune activité renseignée"
+
+    options_activites = [
+        "Acheteur",
+        "Vendeur de produits",
+        "Immobilier",
+        "Agent de voyage",
+        "Prestataire de services",
+        "Autre"
+    ]
+
+    cases_activites_html = ""
+
+    for activite in options_activites:
+        coche = "checked" if activite in activites else ""
+        cases_activites_html += (
+            f'<label><input type="checkbox" name="activites" '
+            f'value="{activite}" {coche}> {activite}</label><br>'
+        )
 
     if not user_id:
         return HTMLResponse(
             '<h2>Tu dois te connecter.</h2><a href="/connexion">Se connecter</a>',
             status_code=401
         )
+
 
     resultat = supabase.table("profiles").select("*").eq(
         "id", user_id
