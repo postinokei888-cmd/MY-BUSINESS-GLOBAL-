@@ -249,7 +249,7 @@ def mon_compte(request: Request):
         f'<img src="{avatar_url}" style="width:75px;height:75px;border-radius:50%;object-fit:cover;">'
         if avatar_url else "👤"
     )
-        admin_html = ""
+    admin_html = ""
 
     if verifier_admin(request):
         admin_html = """
