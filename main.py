@@ -22,6 +22,17 @@ app = FastAPI(
     description="Marketplace mondiale de commerce et de services",
     version="1.1.0"
 )
+ADMIN_USER_ID = os.getenv("ADMIN_USER_ID", "")
+
+
+def verifier_admin(request: Request):
+    user_id = request.session.get("user_id")
+
+    return (
+        bool(ADMIN_USER_ID)
+        and bool(user_id)
+        and str(user_id) == str(ADMIN_USER_ID)
+    )
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 def envoyer_notification_push(utilisateur_id: str, titre: str, message: str):
