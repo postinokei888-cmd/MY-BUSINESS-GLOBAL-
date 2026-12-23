@@ -362,6 +362,10 @@ def mon_compte(request: Request):
     <label>Numéro de téléphone</label>
     <input type="tel" name="telephone"
            value="{telephone}" required>
+           <h3>Mes activités sur MY BUSINESS GLOBAL</h3>
+<p>Vous pouvez choisir plusieurs activités.</p>
+{cases_activites_html}
+<br>
 
     <button type="submit">Enregistrer les modifications</button>
 </form>
