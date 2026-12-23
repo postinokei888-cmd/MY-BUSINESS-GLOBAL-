@@ -249,6 +249,17 @@ def mon_compte(request: Request):
         f'<img src="{avatar_url}" style="width:75px;height:75px;border-radius:50%;object-fit:cover;">'
         if avatar_url else "👤"
     )
+        admin_html = ""
+
+    if verifier_admin(request):
+        admin_html = """
+        <div class="card">
+            <h2>Administration MY BUSINESS</h2>
+            <a href="/admin">
+                Accéder au panneau administrateur
+            </a>
+        </div>
+        """
     
     return HTMLResponse(
         f"""
@@ -382,6 +393,7 @@ def mon_compte(request: Request):
 </form>
 
                 </div>
+                {admin_html}
 
                 <div class="card">
                     <form action="/deconnexion" method="post">
