@@ -1033,6 +1033,7 @@ def supprimer_annonce(identifiant: int, request: Request):
             status_code=400
         )
         
+
 @app.get("/tableau-de-bord", response_class=HTMLResponse)
 def tableau_de_bord(request: Request):
     user_id = request.session.get("user_id")
@@ -1040,49 +1041,82 @@ def tableau_de_bord(request: Request):
     if not user_id:
         return RedirectResponse("/connexion", status_code=303)
 
+    activites = request.session.get("user_activites", [])
+
     resultat = supabase.table("products").select("id").eq(
         "user_id", user_id
     ).execute()
 
     nombre_annonces = len(resultat.data or [])
 
-    return HTMLResponse(f"""
-        
-        <h1>Tableau de bord vendeur</h1>
+    espace_activites = ""
 
-        <nav style="display:flex;flex-wrap:wrap;gap:10px;margin:20px 0;">
-            <a href="/mon-compte">Mon compte</a>
-            <a href="/mes-annonces">Mes annonces</a>
-            <a href="/publier">Publier un produit</a>
-            <a href="/market">MY MARKET</a>
+    if any(a in activites for a in [
+        "Vendeur de produits", "Immobilier",
+        "Agent de voyage", "Prestataire de services", "Autre"
+    ]):
+        espace_activites = """
+        <div style="background:#eaf2ff;padding:20px;border-radius:12px;margin-top:15px;">
+            <h2>Mon espace vendeur et prestataire</h2>
+            <a href="/mes-annonces">Gérer mes annonces</a><br><br>
+            <a href="/publier">Publier une nouvelle annonce</a>
+        </div>
+        """
+
+    activites_html = ", ".join(
+        html_lib.escape(str(a)) for a in activites
+    ) if activites else "Aucune activité renseignée"
+
+    return HTMLResponse(f"""
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Mon tableau de bord</title>
+        </head>
+        <body style="font-family:Arial;padding:20px;background:#f2f5f9;">
+
+            <h1>Mon tableau de bord</h1>
+            <h2>MY BUSINESS GLOBAL</h2>
+
+            <div style="background:white;padding:20px;border-radius:12px;">
+                <h3>Mes activités</h3>
+                <p>{activites_html}</p>
+            </div>
+
+            <div style="background:white;padding:20px;border-radius:12px;margin-top:15px;">
+                <h3>Mon espace acheteur</h3>
+                <a href="/market">Découvrir les produits et services</a><br><br>
+                <a href="/mes-commandes">Voir mes achats et commandes</a>
+            </div>
+
+            {espace_activites}
+
+            <div style="background:white;padding:20px;border-radius:12px;margin-top:15px;">
+                <h3>Mes annonces publiées</h3>
+                <h1>{nombre_annonces}</h1>
+            </div>
+
+            <div style="background:white;padding:20px;border-radius:12px;margin-top:15px;">
+                <h3>Mes ventes</h3>
+                <a href="/mes-commandes">Gérer mes ventes et commandes</a>
+            </div>
+
+            <div style="background:white;padding:20px;border-radius:12px;margin-top:15px;">
+                <h3>Mon profil</h3>
+                <a href="/mon-compte">Modifier mon compte et mes activités</a>
+            </div>
+
+            <br>
             <form action="/deconnexion" method="post">
                 <button type="submit">Déconnexion</button>
             </form>
-        </nav>
 
-
-        <h2>MY BUSINESS GLOBAL</h2>
-
-        <div style="background:#f1f5f9;padding:20px;border-radius:12px;">
-            <h3>Mes annonces publiées</h3>
-            <h1>{nombre_annonces}</h1>
-        </div>
-
-        <div style="background:#f1f5f9;padding:20px;border-radius:12px;margin-top:15px;">
-            <h3>Mes ventes</h3>
-            <p>Disponible prochainement</p>
-        </div>
-
-        <div style="background:#f1f5f9;padding:20px;border-radius:12px;margin-top:15px;">
-            <h3>Mes revenus</h3>
-            <p>Disponible prochainement</p>
-        </div>
-
-        <br>
-        <a href="/mes-annonces">Voir mes annonces</a>
-        <br><br>
-        <a href="/market">Retour au marché</a>
+        </body>
+        </html>
     """)
+
 
 
 
