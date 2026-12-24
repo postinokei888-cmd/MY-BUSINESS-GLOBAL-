@@ -4179,8 +4179,8 @@ photo = html_lib.escape(str(photo or ""))
             <p><strong>État :</strong> {etat}</p>
             {taille_html}
             <p><strong>Vendeur :</strong> {boutique}</p>
-            {profil_vendeur_html}
-            {contact_html}
+{profil_vendeur_html}
+{contact_html}
             <div id="galerieModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;align-items:center;justify-content:center;">
 
     <button onclick="changerPhoto(-1)" style="position:absolute;left:15px;top:50%;font-size:35px;">❮</button>
