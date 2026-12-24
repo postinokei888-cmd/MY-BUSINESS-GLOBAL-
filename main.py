@@ -4027,7 +4027,7 @@ profil_vendeur_html = (
     if vendeur_id else ""
 )
 
-    photo = html_lib.escape(str(photo or ""))
+photo = html_lib.escape(str(photo or ""))
 
     prix_affiche = f"{prix:,.0f}".replace(",", " ")
     prix_js = json.dumps(float(prix or 0))
