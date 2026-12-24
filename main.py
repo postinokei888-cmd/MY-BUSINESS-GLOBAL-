@@ -661,6 +661,12 @@ def panneau_admin(request: Request):
                 print("Erreur document privé :", repr(erreur))
                 document_html = "<p>Document momentanément inaccessible.</p>"
 
+        
+        demande_id_html = html_lib.escape(
+            str(demande.get("id") or ""),
+            quote=True
+        )
+
         demandes_html += f"""
         <div style="background:white;padding:18px;
                     margin:15px 0;border-radius:12px;">
@@ -685,8 +691,49 @@ def panneau_admin(request: Request):
             <p><strong>Document justificatif :</strong></p>
             {document_html}
 
+            <hr>
+
+            {(
+                f'''
+                <form action="/admin/verification/{demande_id_html}"
+                      method="post">
+
+                    <input type="hidden" name="decision"
+                           value="approved">
+
+                    <button type="submit"
+                            style="background:green;color:white;
+                                   padding:12px;border:0;border-radius:8px;">
+                        Approuver le vendeur
+                    </button>
+                </form>
+
+                <form action="/admin/verification/{demande_id_html}"
+                      method="post">
+
+                    <input type="hidden" name="decision"
+                           value="rejected">
+
+                    <textarea name="rejection_reason"
+                              placeholder="Motif du refus"
+                              required
+                              style="width:100%;padding:10px;
+                                     margin-top:12px;"></textarea>
+
+                    <button type="submit"
+                            style="background:#b42318;color:white;
+                                   padding:12px;border:0;border-radius:8px;">
+                        Refuser le dossier
+                    </button>
+                </form>
+                '''
+                if demande.get("status") == "pending"
+                else "<p>Cette demande a déjà été traitée.</p>"
+            )}
+
         </div>
         """
+
 
     if not demandes:
         demandes_html = """
