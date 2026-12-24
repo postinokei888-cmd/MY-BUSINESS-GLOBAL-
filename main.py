@@ -4016,20 +4016,20 @@ def details_produit(identifiant: int, request: Request):
     taille = html_lib.escape(str(taille or ""))
     taille_html = ""
 
-if produit.get("category") in ["Vêtement", "Accessoires"] and taille:
+    if produit.get("category") in ["Vêtement", "Accessoires"] and taille:
         taille_html = f'<p><strong>Pointure / Taille :</strong> {taille}</p>'
-boutique = html_lib.escape(str(boutique or ""))
+    boutique = html_lib.escape(str(boutique or ""))
     
-profil_vendeur_html = (
-    f'<p><a href="/vendeur/{vendeur_id}" '
-    'style="color:#1456a0;font-weight:bold;">'
-    'Voir le profil du vendeur</a></p>'
-    if vendeur_id else ""
-)
+    profil_vendeur_html = (
+        f'<p><a href="/vendeur/{vendeur_id}" '
+        'style="color:#1456a0;font-weight:bold;">'
+        'Voir le profil du vendeur</a></p>'
+        if vendeur_id else ""
+    )
 
-photo = html_lib.escape(str(photo or ""))
+    photo = html_lib.escape(str(photo or ""))
 
-prix_affiche = f"{prix:,.0f}".replace(",", " ")
+    prix_affiche = f"{prix:,.0f}".replace(",", " ")
     prix_js = json.dumps(float(prix or 0))
     devise_js = json.dumps(str(devise or ""))
     devise_acheteur_js = json.dumps(devise_acheteur)
