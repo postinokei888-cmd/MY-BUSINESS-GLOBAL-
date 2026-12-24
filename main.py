@@ -982,6 +982,120 @@ async def ajouter_photo_profil(
             status_code=400
         )
         
+@app.get("/vendeur/{vendeur_id}", response_class=HTMLResponse)
+def profil_public_vendeur(vendeur_id: str):
+    try:
+        resultat = supabase.table("profiles").select(
+            "full_name, avatar_url, country, seller_verified"
+        ).eq("id", vendeur_id).execute()
+
+        if not resultat.data:
+            return HTMLResponse("Vendeur introuvable.", status_code=404)
+
+        profil = resultat.data[0]
+
+        nom = html_lib.escape(
+            str(profil.get("full_name") or "Vendeur")
+        )
+
+        pays = html_lib.escape(
+            str(profil.get("country") or "")
+        )
+
+        photo = html_lib.escape(
+            str(profil.get("avatar_url") or ""),
+            quote=True
+        )
+
+        vendeur_verifie = bool(
+            profil.get("seller_verified")
+        )
+
+        badge_html = (
+            '<p style="color:#1456a0;font-weight:bold;">'
+            '✓ Vendeur vérifié</p>'
+            if vendeur_verifie else ""
+        )
+
+        photo_html = (
+            f'<img src="{photo}" style="width:110px;height:110px;'
+            'object-fit:cover;border-radius:50%;">'
+            if photo else ""
+        )
+
+        annonces = supabase.table("products").select(
+            "id, name, price, currency, city, photo"
+        ).eq(
+            "user_id", vendeur_id
+        ).order("id", desc=True).execute()
+
+        annonces_html = ""
+
+        for produit in annonces.data:
+            identifiant = produit.get("id")
+            nom_produit = html_lib.escape(
+                str(produit.get("name") or "")
+            )
+            prix = html_lib.escape(
+                str(produit.get("price") or "")
+            )
+            devise = html_lib.escape(
+                str(produit.get("currency") or "")
+            )
+            ville = html_lib.escape(
+                str(produit.get("city") or "")
+            )
+            image = html_lib.escape(
+                str(produit.get("photo") or ""),
+                quote=True
+            )
+
+            image_html = (
+                f'<img src="{image}" style="width:130px;height:130px;'
+                'object-fit:cover;border-radius:10px;">'
+                if image else ""
+            )
+
+            annonces_html += f"""
+            <div style="background:white;padding:15px;
+                        margin:12px 0;border-radius:12px;">
+                {image_html}
+                <h3>{nom_produit}</h3>
+                <p>{prix} {devise}</p>
+                <p>{ville}</p>
+                <a href="/produit/{identifiant}">Voir l'annonce</a>
+            </div>
+            """
+
+        if not annonces_html:
+            annonces_html = "<p>Aucune annonce publiée.</p>"
+
+        return HTMLResponse(f"""
+            <div style="font-family:Arial;padding:20px;
+                        background:#f4f7fb;min-height:100vh;">
+                <div style="background:white;padding:20px;
+                            border-radius:12px;">
+                    {photo_html}
+                    <h2>{nom}</h2>
+                    {badge_html}
+                    <p>{pays}</p>
+                </div>
+
+                <h2>Les annonces du vendeur</h2>
+                {annonces_html}
+
+                <a href="/market">Retour au marché</a>
+            </div>
+        """)
+
+    except Exception as erreur:
+        print("Erreur profil public vendeur :", repr(erreur))
+        return HTMLResponse(
+            "Impossible de charger le profil du vendeur.",
+            status_code=500
+        )
+
+        
 @app.get("/mes-annonces", response_class=HTMLResponse)
 def mes_annonces(request: Request):
     user_id = request.session.get("user_id")
