@@ -2684,6 +2684,7 @@ products = [
 
 
 
+@app.get("/", response_class=HTMLResponse)
 def accueil(request: Request):
     langue = obtenir_langue(request)
 
