@@ -33,6 +33,44 @@ def verifier_admin(request: Request):
         and bool(user_id)
         and str(user_id) == str(ADMIN_USER_ID)
     )
+    LANGUES = {
+    "fr": "Français",
+    "en": "English",
+    "ar": "العربية",
+    "es": "Español",
+    "pt": "Português",
+    "de": "Deutsch",
+    "zh": "中文",
+    "it": "Italiano",
+    "sw": "Kiswahili",
+    "ha": "Hausa",
+    "yo": "Yorùbá",
+    "ff": "Fulfulde",
+    "wo": "Wolof",
+    "bm": "Bamanankan",
+    "kri": "Krio"
+}
+
+
+def obtenir_langue(request: Request):
+    langue = request.session.get("langue", "fr")
+
+    if langue not in LANGUES:
+        langue = "fr"
+
+    return langue
+
+
+@app.get("/changer-langue/{langue}")
+def changer_langue(langue: str, request: Request):
+    if langue not in LANGUES:
+        langue = "fr"
+
+    request.session["langue"] = langue
+
+    retour = request.headers.get("referer", "/")
+
+    return RedirectResponse(retour, status_code=303)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 def envoyer_notification_push(utilisateur_id: str, titre: str, message: str):
