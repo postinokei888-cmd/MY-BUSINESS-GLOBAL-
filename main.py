@@ -408,6 +408,87 @@ def mon_compte(request: Request):
         """
     )
     
+@app.get("/verification-vendeur", response_class=HTMLResponse)
+def page_verification_vendeur(request: Request):
+
+    if not request.session.get("user_id"):
+        return RedirectResponse(
+            url="/connexion",
+            status_code=303
+        )
+
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>MY BUSINESS TRUST</title>
+    </head>
+    <body style="font-family:Arial;background:#f2f5f9;padding:20px;">
+
+        <div style="max-width:550px;margin:auto;background:white;
+                    padding:22px;border-radius:15px;">
+
+            <h1>MY BUSINESS TRUST</h1>
+
+            <h2>Vérification du vendeur</h2>
+
+            <p>
+                Faites vérifier votre identité pour renforcer
+                la confiance des acheteurs.
+            </p>
+
+            <form action="/verification-vendeur"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <label>Type de compte</label>
+
+                <select name="verification_type" required
+                        style="width:100%;padding:12px;margin:10px 0;">
+                    <option value="">Choisir</option>
+                    <option value="individual">Particulier</option>
+                    <option value="business">Entreprise</option>
+                </select>
+
+                <label>Nom de l'entreprise (si applicable)</label>
+
+                <input type="text" name="business_name"
+                       placeholder="Nom de l'entreprise"
+                       style="width:100%;padding:12px;margin:10px 0;">
+
+                <label>Document justificatif</label>
+
+                <input type="file" name="document"
+                       accept=".jpg,.jpeg,.png,.webp,.pdf"
+                       required
+                       style="width:100%;padding:12px;margin:10px 0;">
+
+                <p style="font-size:13px;color:#666;">
+                    Formats acceptés : JPG, PNG, WEBP et PDF.
+                    Taille maximale : 10 Mo.
+                </p>
+
+                <button type="submit"
+                        style="width:100%;padding:14px;
+                               background:#1456a0;color:white;
+                               border:0;border-radius:8px;">
+                    Envoyer ma demande
+                </button>
+
+            </form>
+
+            <p><a href="/mon-compte">Retour à mon profil</a></p>
+
+        </div>
+    </body>
+    </html>
+    """)
+
+
+
+    
 @app.get("/admin", response_class=HTMLResponse)
 def panneau_admin(request: Request):
 
