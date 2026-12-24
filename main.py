@@ -2684,8 +2684,35 @@ products = [
 
 
 
-@app.get("/", response_class=HTMLResponse)
-def accueil():
+def accueil(request: Request):
+    langue = obtenir_langue(request)
+
+    traductions = {
+        "fr": {
+            "slogan": "Le commerce sans frontières",
+            "bienvenue": "Bienvenue sur MY BUSINESS GLOBAL",
+            "description": "Achetez, vendez et développez votre activité. Découvrez des produits et des vendeurs dans plusieurs pays.",
+            "rechercher": "Rechercher",
+            "placeholder": "Rechercher un produit...",
+            "decouvrir": "Découvrir MY MARKET",
+            "inscription": "Créer un compte",
+            "connexion": "Connexion",
+            "categories": "Nos catégories"
+        },
+        "en": {
+            "slogan": "Trade without borders",
+            "bienvenue": "Welcome to MY BUSINESS GLOBAL",
+            "description": "Buy, sell and grow your business. Discover products and sellers in multiple countries.",
+            "rechercher": "Search",
+            "placeholder": "Search for a product...",
+            "decouvrir": "Discover MY MARKET",
+            "inscription": "Create an account",
+            "connexion": "Login",
+            "categories": "Our categories"
+        }
+    }
+
+    t = traductions.get(langue, traductions["fr"])
     return HTMLResponse("""
     <!DOCTYPE html>
     <html lang="fr">
@@ -2798,12 +2825,12 @@ def accueil():
     </select>
 </div>
             <h1>MY BUSINESS GLOBAL</h1>
-            <p>Le commerce sans frontières</p>
+            <p>{t["slogan"]}</p>
         </header>
 
         <div class="container">
             <div class="hero">
-                <h2>Bienvenue sur MY BUSINESS GLOBAL</h2>
+                <h2>{t["bienvenue"]}</h2>
                 <p>
                     Achetez, vendez et développez votre activité.
                     Découvrez des produits et des vendeurs dans plusieurs pays.
