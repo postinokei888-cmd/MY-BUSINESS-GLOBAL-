@@ -582,11 +582,6 @@ async def enregistrer_verification_vendeur(
         )
 
 
-
-
-
-
-    
 @app.get("/admin", response_class=HTMLResponse)
 def panneau_admin(request: Request):
 
@@ -618,9 +613,60 @@ def panneau_admin(request: Request):
     demandes_html = ""
 
     for demande in demandes:
+
+        document_html = "<p>Aucun document disponible.</p>"
+
+        chemin = demande.get("document_path")
+
+        if chemin:
+            try:
+                resultat_url = supabase.storage.from_(
+                    "seller-verification-documents"
+                ).create_signed_url(
+                    chemin,
+                    300
+                )
+
+                donnees_url = (
+                    getattr(resultat_url, "data", None)
+                    or resultat_url
+                )
+
+                if isinstance(donnees_url, dict):
+                    url_document = (
+                        donnees_url.get("signedURL")
+                        or donnees_url.get("signedUrl")
+                        or ""
+                    )
+                else:
+                    url_document = ""
+
+                if url_document:
+                    url_securisee = html_lib.escape(
+                        str(url_document),
+                        quote=True
+                    )
+
+                    document_html = f"""
+                    <a href="{url_securisee}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                       Consulter le document sécurisé
+                    </a>
+                    """
+                else:
+                    document_html = "<p>Lien temporaire indisponible.</p>"
+
+            except Exception as erreur:
+                print("Erreur document privé :", repr(erreur))
+                document_html = "<p>Document momentanément inaccessible.</p>"
+
         demandes_html += f"""
         <div style="background:white;padding:18px;
                     margin:15px 0;border-radius:12px;">
+
+            <h3>Demande de vérification</h3>
+
             <p><strong>Utilisateur :</strong>
             {html_lib.escape(str(demande.get('user_id') or ''))}</p>
 
@@ -635,11 +681,17 @@ def panneau_admin(request: Request):
 
             <p><strong>Date :</strong>
             {html_lib.escape(str(demande.get('submitted_at') or ''))}</p>
+
+            <p><strong>Document justificatif :</strong></p>
+            {document_html}
+
         </div>
         """
 
     if not demandes:
-        demandes_html = "<p>Aucune demande de vérification pour le moment.</p>"
+        demandes_html = """
+        <p>Aucune demande de vérification pour le moment.</p>
+        """
 
     return HTMLResponse(f"""
     <!DOCTYPE html>
@@ -649,16 +701,21 @@ def panneau_admin(request: Request):
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Administration MY BUSINESS</title>
     </head>
+
     <body style="font-family:Arial;background:#f2f5f9;padding:20px;">
+
         <h1>Administration MY BUSINESS</h1>
+
         <h2>Demandes de vérification des vendeurs</h2>
 
         {demandes_html}
 
         <a href="/mon-compte">Retour à mon profil</a>
+
     </body>
     </html>
     """)
+
 
 
 
