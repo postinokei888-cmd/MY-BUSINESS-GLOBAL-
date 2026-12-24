@@ -2878,6 +2878,36 @@ def market(q: str = "", categorie: str = ""):
 
     for a in annonces:
         identifiant = a.get("id")
+        vendeur_id = a.get("user_id")
+
+        vendeur_verifie = False
+
+        if vendeur_id:
+            try:
+                profil_vendeur = supabase.table(
+                    "profiles"
+                ).select(
+                    "seller_verified"
+                ).eq(
+                    "id", vendeur_id
+                ).execute()
+
+                if profil_vendeur.data:
+                    vendeur_verifie = bool(
+                        profil_vendeur.data[0].get("seller_verified")
+                    )
+
+            except Exception as erreur:
+                print("Erreur badge vendeur :", repr(erreur))
+
+        badge_vendeur_html = (
+            '<span style="display:inline-block;margin:0 10px;'
+            'background:#e5f0ff;color:#1456a0;padding:5px 9px;'
+            'border-radius:15px;font-size:12px;font-weight:bold;">'
+            '✓ Vendeur vérifié</span>'
+            if vendeur_verifie else ""
+        )
+
         nom = a.get("name")
         categorie = a.get("category") or ""
         etat = a.get("state") or ""
@@ -2915,6 +2945,7 @@ def market(q: str = "", categorie: str = ""):
     </span>
 </div>
             <h3>{nom}</h3>
+            {badge_vendeur_html}
             <p>{categorie}</p>
             <p>{etat}</p>
             <p>{taille}</p>
