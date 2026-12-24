@@ -3785,6 +3785,34 @@ def details_produit(identifiant: int, request: Request):
     produit = resultat.data[0]
     details = produit.get("details") or {}
     vendeur_id = produit.get("user_id")
+    
+    vendeur_verifie = False
+
+    if vendeur_id:
+        try:
+            profil_vendeur = supabase.table(
+                "profiles"
+            ).select(
+                "seller_verified"
+            ).eq(
+                "id", vendeur_id
+            ).execute()
+
+            if profil_vendeur.data:
+                vendeur_verifie = bool(
+                    profil_vendeur.data[0].get("seller_verified")
+                )
+
+        except Exception as erreur:
+            print("Erreur vérification vendeur :", repr(erreur))
+
+    badge_vendeur_html = (
+        '<span style="background:#e5f0ff;color:#1456a0;'
+        'padding:6px 10px;border-radius:20px;font-weight:bold;">'
+        '✓ Vendeur vérifié</span>'
+        if vendeur_verifie else ""
+    )
+
     utilisateur_id = request.session.get("user_id")
     devise_acheteur = "SLE"
 
@@ -3948,6 +3976,7 @@ def details_produit(identifiant: int, request: Request):
 {galerie_html}
 
 <h2>{nom}</h2>
+{badge_vendeur_html}
 {caracteristiques_html}
             <p><strong>Prix original du vendeur :</strong> {prix_affiche} {devise}</p>
 
