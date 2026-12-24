@@ -4018,7 +4018,7 @@ def details_produit(identifiant: int, request: Request):
 
     if produit.get("category") in ["Vêtement", "Accessoires"] and taille:
         taille_html = f'<p><strong>Pointure / Taille :</strong> {taille}</p>'
-    boutique = html_lib.escape(str(boutique or ""))
+boutique = html_lib.escape(str(boutique or ""))
     
 profil_vendeur_html = (
     f'<p><a href="/vendeur/{vendeur_id}" '
