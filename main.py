@@ -2776,6 +2776,26 @@ def accueil():
     </head>
     <body>
         <header>
+        <div style="text-align:right;margin-bottom:15px;">
+    <select onchange="window.location.href='/changer-langue/'+this.value"
+        style="padding:10px;border-radius:8px;font-size:15px;">
+        <option value="fr">🇫🇷 Français</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="pt">🇵🇹 Português</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="sw">🇰🇪 Kiswahili</option>
+        <option value="ha">Hausa</option>
+        <option value="yo">Yorùbá</option>
+        <option value="ff">Fulfulde</option>
+        <option value="wo">Wolof</option>
+        <option value="bm">Bamanankan</option>
+        <option value="kri">Krio</option>
+    </select>
+</div>
             <h1>MY BUSINESS GLOBAL</h1>
             <p>Le commerce sans frontières</p>
         </header>
