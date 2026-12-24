@@ -407,6 +407,80 @@ def mon_compte(request: Request):
         </html>
         """
     )
+    
+@app.get("/admin", response_class=HTMLResponse)
+def panneau_admin(request: Request):
+
+    if not verifier_admin(request):
+        return HTMLResponse(
+            "<h2>Accès interdit</h2>",
+            status_code=403
+        )
+
+    try:
+        resultat = supabase.table(
+            "seller_verification_requests"
+        ).select(
+            "id,user_id,verification_type,business_name,status,document_path,submitted_at"
+        ).order(
+            "submitted_at",
+            desc=True
+        ).execute()
+
+        demandes = resultat.data or []
+
+    except Exception as erreur:
+        print("Erreur panneau admin :", repr(erreur))
+        return HTMLResponse(
+            "<h2>Erreur lors du chargement des demandes.</h2>",
+            status_code=500
+        )
+
+    demandes_html = ""
+
+    for demande in demandes:
+        demandes_html += f"""
+        <div style="background:white;padding:18px;
+                    margin:15px 0;border-radius:12px;">
+            <p><strong>Utilisateur :</strong>
+            {html_lib.escape(str(demande.get('user_id') or ''))}</p>
+
+            <p><strong>Type :</strong>
+            {html_lib.escape(str(demande.get('verification_type') or ''))}</p>
+
+            <p><strong>Entreprise :</strong>
+            {html_lib.escape(str(demande.get('business_name') or 'Non renseignée'))}</p>
+
+            <p><strong>Statut :</strong>
+            {html_lib.escape(str(demande.get('status') or ''))}</p>
+
+            <p><strong>Date :</strong>
+            {html_lib.escape(str(demande.get('submitted_at') or ''))}</p>
+        </div>
+        """
+
+    if not demandes:
+        demandes_html = "<p>Aucune demande de vérification pour le moment.</p>"
+
+    return HTMLResponse(f"""
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Administration MY BUSINESS</title>
+    </head>
+    <body style="font-family:Arial;background:#f2f5f9;padding:20px;">
+        <h1>Administration MY BUSINESS</h1>
+        <h2>Demandes de vérification des vendeurs</h2>
+
+        {demandes_html}
+
+        <a href="/mon-compte">Retour à mon profil</a>
+    </body>
+    </html>
+    """)
+
 
 
 @app.post("/deconnexion")
