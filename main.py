@@ -4019,6 +4019,14 @@ def details_produit(identifiant: int, request: Request):
     if produit.get("category") in ["Vêtement", "Accessoires"] and taille:
         taille_html = f'<p><strong>Pointure / Taille :</strong> {taille}</p>'
     boutique = html_lib.escape(str(boutique or ""))
+    
+profil_vendeur_html = (
+    f'<p><a href="/vendeur/{vendeur_id}" '
+    'style="color:#1456a0;font-weight:bold;">'
+    'Voir le profil du vendeur</a></p>'
+    if vendeur_id else ""
+)
+
     photo = html_lib.escape(str(photo or ""))
 
     prix_affiche = f"{prix:,.0f}".replace(",", " ")
@@ -4171,6 +4179,7 @@ def details_produit(identifiant: int, request: Request):
             <p><strong>État :</strong> {etat}</p>
             {taille_html}
             <p><strong>Vendeur :</strong> {boutique}</p>
+            {profil_vendeur_html}
             {contact_html}
             <div id="galerieModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;align-items:center;justify-content:center;">
 
