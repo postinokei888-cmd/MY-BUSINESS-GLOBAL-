@@ -485,6 +485,104 @@ def page_verification_vendeur(request: Request):
     </body>
     </html>
     """)
+    
+@app.post("/verification-vendeur", response_class=HTMLResponse)
+async def enregistrer_verification_vendeur(
+    request: Request,
+    verification_type: str = Form(...),
+    business_name: str = Form(""),
+    document: UploadFile = File(...)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse("/connexion", status_code=303)
+
+    if verification_type not in ["individual", "business"]:
+        return HTMLResponse("Type de compte invalide.", status_code=400)
+
+    if verification_type == "business" and not business_name.strip():
+        return HTMLResponse("Le nom de l'entreprise est obligatoire.", status_code=400)
+
+    types_autorises = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp",
+        "application/pdf": ".pdf"
+    }
+
+    content_type = document.content_type or ""
+
+    if content_type not in types_autorises:
+        return HTMLResponse("Format de document non autorisé.", status_code=400)
+
+    contenu = await document.read()
+
+    if not contenu or len(contenu) > 10 * 1024 * 1024:
+        return HTMLResponse("Document vide ou supérieur à 10 Mo.", status_code=400)
+
+    chemin = None
+
+    try:
+        deja = supabase.table(
+            "seller_verification_requests"
+        ).select("id").eq(
+            "user_id", user_id
+        ).eq(
+            "status", "pending"
+        ).execute()
+
+        if deja.data:
+            return HTMLResponse(
+                "Tu as déjà une demande en attente de traitement.",
+                status_code=409
+            )
+
+        nom_fichier = str(uuid.uuid4()) + types_autorises[content_type]
+        chemin = f"{user_id}/{nom_fichier}"
+
+        supabase.storage.from_(
+            "seller-verification-documents"
+        ).upload(
+            chemin,
+            contenu,
+            file_options={"content-type": content_type}
+        )
+
+        supabase.table(
+            "seller_verification_requests"
+        ).insert({
+            "user_id": user_id,
+            "verification_type": verification_type,
+            "business_name": business_name.strip() or None,
+            "status": "pending",
+            "document_path": chemin
+        }).execute()
+
+        return HTMLResponse("""
+            <h2>Demande envoyée avec succès !</h2>
+            <p>Ton dossier est en attente de vérification.</p>
+            <a href="/mon-compte">Retour à mon profil</a>
+        """)
+
+    except Exception as erreur:
+        print("Erreur vérification vendeur :", repr(erreur))
+
+        if chemin:
+            try:
+                supabase.storage.from_(
+                    "seller-verification-documents"
+                ).remove([chemin])
+            except Exception as erreur_suppression:
+                print("Erreur suppression document :", repr(erreur_suppression))
+
+        return HTMLResponse(
+            "Impossible d'enregistrer la demande. Réessaie plus tard.",
+            status_code=500
+        )
+
+
+
 
 
 
