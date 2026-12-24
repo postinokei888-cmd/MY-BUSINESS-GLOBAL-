@@ -2956,7 +2956,9 @@ document.getElementById("activerNotifications")
 
     </body>
     </html>
-    """)
+    """.replace('{t["slogan"]}', t["slogan"]).replace(
+        '{t["bienvenue"]}', t["bienvenue"]
+    ))
 @app.get("/test-render")
 def test_render():
     return {
