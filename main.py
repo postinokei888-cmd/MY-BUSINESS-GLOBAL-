@@ -793,7 +793,7 @@ def traiter_verification(
     try:
         verification = supabase.table(
             "seller_verification_requests"
-        ).select("id").eq(
+        ).select("id,user_id").eq(
             "id", demande_id
         ).eq(
             "status", "pending"
@@ -827,6 +827,13 @@ def traiter_verification(
                 "Cette demande a déjà été traitée.",
                 status_code=409
             )
+        if decision == "approved":
+            supabase.table("profiles").update({
+                "seller_verified": True,
+                "seller_verified_at": datetime.now(timezone.utc).isoformat()
+            }).eq(
+                "id", verification.data[0]["user_id"]
+            ).execute()
 
         return RedirectResponse(
             url="/admin",
