@@ -33,6 +33,7 @@ def verifier_admin(request: Request):
         and bool(user_id)
         and str(user_id) == str(ADMIN_USER_ID)
     )
+    
     LANGUES = {
     "fr": "Français",
     "en": "English",
