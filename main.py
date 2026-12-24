@@ -249,6 +249,18 @@ def mon_compte(request: Request):
         f'<img src="{avatar_url}" style="width:75px;height:75px;border-radius:50%;object-fit:cover;">'
         if avatar_url else "👤"
     )
+
+    vendeur_verifie = bool(profil.get("seller_verified"))
+
+    statut_verification_html = (
+        '<p style="color:#16803c;font-weight:bold;">'
+        '✓ Vendeur vérifié</p>'
+        if vendeur_verifie
+        else
+        '<p style="color:#b7791f;font-weight:bold;">'
+        'Vérification vendeur non approuvée</p>'
+    )
+
     admin_html = ""
 
     if verifier_admin(request):
@@ -354,6 +366,7 @@ def mon_compte(request: Request):
 
                 <div class="card">
                     <h2>Mes informations</h2>
+                    {statut_verification_html}
                     <p><strong>Nom :</strong></p>
                     <p class="info">{html_lib.escape(str(nom or 'Non renseigné'))}</p>
 
