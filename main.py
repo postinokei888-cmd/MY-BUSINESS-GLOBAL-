@@ -715,6 +715,86 @@ def panneau_admin(request: Request):
     </body>
     </html>
     """)
+    
+@app.post("/admin/verification/{demande_id}")
+def traiter_verification(
+    demande_id: str,
+    request: Request,
+    decision: str = Form(...),
+    rejection_reason: str = Form("")
+):
+    if not verifier_admin(request):
+        return HTMLResponse(
+            "Accès interdit.",
+            status_code=403
+        )
+
+    if decision not in ["approved", "rejected"]:
+        return HTMLResponse(
+            "Décision invalide.",
+            status_code=400
+        )
+
+    motif = rejection_reason.strip()
+
+    if decision == "rejected" and not motif:
+        return HTMLResponse(
+            "Le motif du refus est obligatoire.",
+            status_code=400
+        )
+
+    try:
+        verification = supabase.table(
+            "seller_verification_requests"
+        ).select("id").eq(
+            "id", demande_id
+        ).eq(
+            "status", "pending"
+        ).execute()
+
+        if not verification.data:
+            return HTMLResponse(
+                "Demande introuvable ou déjà traitée.",
+                status_code=404
+            )
+
+        mise_a_jour = {
+            "status": decision,
+            "reviewed_at": datetime.now(timezone.utc).isoformat(),
+            "reviewed_by": request.session.get("user_id"),
+            "rejection_reason": motif if decision == "rejected" else None
+        }
+
+        resultat = supabase.table(
+            "seller_verification_requests"
+        ).update(
+            mise_a_jour
+        ).eq(
+            "id", demande_id
+        ).eq(
+            "status", "pending"
+        ).select("id").execute()
+
+        if not resultat.data:
+            return HTMLResponse(
+                "Cette demande a déjà été traitée.",
+                status_code=409
+            )
+
+        return RedirectResponse(
+            url="/admin",
+            status_code=303
+        )
+
+    except Exception as erreur:
+        print("Erreur décision vérification :", repr(erreur))
+        return HTMLResponse(
+            "Erreur pendant le traitement de la demande.",
+            status_code=500
+        )
+
+
+
 
 
 
