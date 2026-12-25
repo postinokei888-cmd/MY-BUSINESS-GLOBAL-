@@ -2991,6 +2991,18 @@ document.getElementById("choixLangue").value = "__LANGUE_ACTIVE__";
     ).replace(
         '{t["categories"]}', t["categories"]
     ).replace(
+        '{t["mode"]}', t["mode"]
+    ).replace(
+        '{t["electronique"]}', t["electronique"]
+    ).replace(
+        '{t["accessoires"]}', t["accessoires"]
+    ).replace(
+        '{t["maison"]}', t["maison"]
+    ).replace(
+        '{t["beaute"]}', t["beaute"]
+    ).replace(
+        '{t["autres"]}', t["autres"]
+    ).replace(
         "__LANGUE_ACTIVE__", langue
     ))
 @app.get("/test-render")
