@@ -2699,6 +2699,13 @@ def accueil(request: Request):
             "inscription": "Créer un compte",
             "connexion": "Connexion",
             "categories": "Nos catégories"
+            "notifications": "Activer les notifications",
+            "mode": "Mode",
+"electronique": "Électronique",
+"accessoires": "Accessoires",
+"maison": "Maison",
+"beaute": "Beauté",
+"autres": "Autres produits"
         },
         "en": {
             "slogan": "Trade without borders",
@@ -2710,6 +2717,13 @@ def accueil(request: Request):
             "inscription": "Create an account",
             "connexion": "Login",
             "categories": "Our categories"
+            "notifications": "Enable notifications"
+            "mode": "Fashion",
+"electronique": "Electronics",
+"accessoires": "Accessories",
+"maison": "Home",
+"beaute": "Beauty",
+"autres": "Other products"
         }
     }
 
@@ -2850,23 +2864,23 @@ def accueil(request: Request):
 
             <div class="categories">
                 <h2>{t["categories"]}</h2>
-                <span class="category">Mode</span>
-                <span class="category">Électronique</span>
-                <span class="category">Accessoires</span>
-                <span class="category">Maison</span>
-                <span class="category">Beauté</span>
-                <span class="category">Autres produits</span>
+                <span class="category">{t["mode"]}</span>
+                <span class="category">{t["electronique"]}</span>
+                <span class="category">{t["accessoires"]}</span>
+                <span class="category">{t["maison"]}</span>
+                <span class="category">{t["beaute"]}</span>
+                <span class="category">{t["autres"]}</span>
             </div>
         </div>
 
         <footer>
             MY BUSINESS GLOBAL © 2026
-            <p>Le commerce sans frontières.</p>
+            <p>{t["slogan"]}</p>
         </footer>
         <div style="text-align:center;margin:25px;">
     <button id="activerNotifications"
         style="background:#1456a0;color:white;padding:14px 20px;border:0;border-radius:10px;font-weight:bold;">
-        Activer les notifications
+        {t["notifications"]}
     </button>
 </div>
 
