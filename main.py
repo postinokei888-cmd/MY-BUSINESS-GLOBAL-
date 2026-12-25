@@ -2698,7 +2698,7 @@ def accueil(request: Request):
             "decouvrir": "Découvrir MY MARKET",
             "inscription": "Créer un compte",
             "connexion": "Connexion",
-            "categories": "Nos catégories"
+            "categories": "Nos catégories",
             "notifications": "Activer les notifications",
             "mode": "Mode",
 "electronique": "Électronique",
@@ -2716,8 +2716,8 @@ def accueil(request: Request):
             "decouvrir": "Discover MY MARKET",
             "inscription": "Create an account",
             "connexion": "Login",
-            "categories": "Our categories"
-            "notifications": "Enable notifications"
+            "categories": "Our categories",
+            "notifications": "Enable notifications",
             "mode": "Fashion",
 "electronique": "Electronics",
 "accessoires": "Accessories",
