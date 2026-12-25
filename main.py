@@ -268,16 +268,38 @@ def creer_compte(
             status_code=400
         )
 
+
 @app.get("/connexion", response_class=HTMLResponse)
-def page_connexion():
-    return """
-    <h1>Connexion MY BUSINESS GLOBAL</h1>
+def page_connexion(request: Request):
+    langue = obtenir_langue(request)
+
+    if langue == "en":
+        titre = "MY BUSINESS GLOBAL Login"
+        email = "Email address"
+        mot_de_passe = "Password"
+        bouton = "Log in"
+    else:
+        titre = "Connexion MY BUSINESS GLOBAL"
+        email = "Adresse email"
+        mot_de_passe = "Mot de passe"
+        bouton = "Se connecter"
+
+    return HTMLResponse("""
+    <h1>__TITRE__</h1>
     <form action="/connexion" method="post">
-        <input type="email" name="email" placeholder="Adresse email" required>
-        <input type="password" name="mot_de_passe" placeholder="Mot de passe" required>
-        <button type="submit">Se connecter</button>
+        <input type="email" name="email" placeholder="__EMAIL__" required>
+        <input type="password" name="mot_de_passe" placeholder="__MOT_DE_PASSE__" required>
+        <button type="submit">__BOUTON__</button>
     </form>
-    """
+    """.replace("__TITRE__", titre).replace(
+        "__EMAIL__", email
+    ).replace(
+        "__MOT_DE_PASSE__", mot_de_passe
+    ).replace(
+        "__BOUTON__", bouton
+    ))
+
+
 @app.post("/connexion", response_class=HTMLResponse)
 def connecter_utilisateur(
     request: Request,
@@ -301,15 +323,21 @@ def connecter_utilisateur(
             resultat.user.user_metadata or {}
         ).get("activites", [])
 
-        return HTMLResponse(
-            "<h2>Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL.</h2>"
-        )
+        if obtenir_langue(request) == "en":
+            message = "Login successful! Welcome to MY BUSINESS GLOBAL."
+        else:
+            message = "Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL."
+
+        return HTMLResponse(f"<h2>{message}</h2>")
 
     except Exception:
-        return HTMLResponse(
-            "Email ou mot de passe incorrect.",
-            status_code=401
-        )      
+        if obtenir_langue(request) == "en":
+            message = "Incorrect email or password."
+        else:
+            message = "Email ou mot de passe incorrect."
+
+        return HTMLResponse(message, status_code=401)
+      
 @app.get("/mon-compte", response_class=HTMLResponse)
 def mon_compte(request: Request):
     
