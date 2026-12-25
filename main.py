@@ -3219,7 +3219,67 @@ def rechercher_produits(
 from fastapi.responses import HTMLResponse
 
 @app.get("/market", response_class=HTMLResponse)
-def market(q: str = "", categorie: str = ""):
+def market(request: Request, q: str = "", categorie: str = ""):
+    langue = obtenir_langue(request)
+    anglais = langue == "en"
+    if anglais:
+        textes = {
+            "slogan": "Trade without borders",
+            "rechercher": "Search for a product...",
+            "categories": "Categories",
+            "tous": "All",
+            "mode": "Fashion",
+            "electronique": "Electronics",
+            "informatique": "Computers",
+            "maison": "Home",
+            "vehicules": "Vehicles",
+            "disponibles": "Available products",
+            "filtres_avances": "Advanced filters",
+            "filtres": "Filters",
+            "types": "All types",
+            "accessoires": "Accessories",
+            "etats": "All conditions",
+            "neuf": "New",
+            "occasion": "Used",
+            "pointure": "Shoe size",
+            "pays": "All countries",
+            "devises": "All currencies",
+            "villes": "All cities",
+            "minimum": "Minimum price",
+            "maximum": "Maximum price",
+            "filtrer": "Filter",
+            "voir": "View listing",
+            "verifie": "✓ Verified seller"
+        }
+    else:
+        textes = {
+            "slogan": "Le commerce sans frontières",
+            "rechercher": "Rechercher un produit...",
+            "categories": "Catégories",
+            "tous": "Tous",
+            "mode": "Mode",
+            "electronique": "Électronique",
+            "informatique": "Informatique",
+            "maison": "Maison",
+            "vehicules": "Véhicules",
+            "disponibles": "Produits disponibles",
+            "filtres_avances": "Filtres avancés",
+            "filtres": "Filtres",
+            "types": "Tous les types",
+            "accessoires": "Accessoires",
+            "etats": "Tous les états",
+            "neuf": "Neuf",
+            "occasion": "Occasion",
+            "pointure": "Pointure",
+            "pays": "Tous les pays",
+            "devises": "Toutes les devises",
+            "villes": "Toutes les villes",
+            "minimum": "Prix minimum",
+            "maximum": "Prix maximum",
+            "filtrer": "Filtrer",
+            "voir": "Voir l'annonce",
+            "verifie": "✓ Vendeur vérifié"
+        }
     resultat = supabase.table("products").select("*").order("id", desc=True).execute()
     annonces = resultat.data
     produits_html = ""
@@ -3252,7 +3312,7 @@ def market(q: str = "", categorie: str = ""):
             '<span style="display:inline-block;margin:0 10px;'
             'background:#e5f0ff;color:#1456a0;padding:5px 9px;'
             'border-radius:15px;font-size:12px;font-weight:bold;">'
-            '✓ Vendeur vérifié</span>'
+            f'{textes["verifie"]}</span>'
             if vendeur_verifie else ""
         )
 
@@ -3300,7 +3360,7 @@ def market(q: str = "", categorie: str = ""):
             <p class="price">{prix_affiche} {devise}</p>
             <p class="currency">{devise}</p>
             <p class="seller">{boutique} · {ville} · {pays}</p>
-            <a href="/produit/{identifiant}" style="display:block;margin:10px;padding:10px;background:#123b70;color:white;text-align:center;text-decoration:none;border-radius:7px;">Voir l'annonce</a>
+            <a href="/produit/{identifiant}" style="display:block;margin:10px;padding:10px;background:#123b70;color:white;text-align:center;text-decoration:none;border-radius:7px;">__VOIR__</a>
         </div>
         """
 
@@ -3442,54 +3502,54 @@ button:hover {
     <body onload="filterProducts(); applyCategoryFromUrl()">
         <header>
             <h1>MY MARKET</h1>
-            <p>Le commerce sans frontières</p>
+            <p>__SLOGAN__</p>
             <input class="search" id="search"
-    placeholder="Rechercher un produit..."
+    placeholder="__RECHERCHER__"
     value="__RECHERCHE__"
     oninput="filterProducts()">
         </header>
 
         <main>
-            <h2>Catégories</h2>
+            <h2>__CATEGORIES__</h2>
             <div class="categories">
-                <div class="category">Tous</div>
-                <a class="category" href="/market?categorie=Mode">Mode</a>
-                <a class="category" href="/market?categorie=Électronique">Électronique</a>
-                <div class="category">Informatique</div>
-                <div class="category">Maison</div>
-                <div class="category">Véhicules</div>
+            <div class="category">__TOUS__</div>
+<a class="category" href="/market?categorie=Mode">__MODE__</a>
+<a class="category" href="/market?categorie=Électronique">__ELECTRONIQUE__</a>
+<div class="category">__INFORMATIQUE__</div>
+<div class="category">__MAISON__</div>
+<div class="category">__VEHICULES__</div>
             </div>
-            <h2>Produits disponibles</h2>
+            <h2>__DISPONIBLES__</h2>
 
             <details style="margin-bottom:20px;">
     <summary style="font-weight:bold;padding:12px;background:white;border-radius:8px;cursor:pointer;">
-        Filtres avancés
+        __FILTRES_AVANCES__.
     </summary>
-    <h2>Filtres</h2>
+    <h2>__FILTRES__</h2>
     <div class="filters">
                 <select id="type">
-                    <option value="">Tous les types</option>
-                    <option value="Mode">Mode</option>
-                    <option value="Accessoires">Accessoires</option>
-                    <option value="Électronique">Électronique</option>
+                    <option value="">__TYPES__</option>
+                    <option value="Mode">__MODE__</option>
+                    <option value="Accessoires">__ACCESSOIRES__</option>
+                    <option value="Électronique">__ELECTRONIQUE__</option>
                 </select>
 
                 <select id="etat">
-                    <option value="">Tous les états</option>
-                    <option value="Neuf">Neuf</option>
-                    <option value="Occasion">Occasion</option>
+                    <option value="">__ETATS__</option>
+                    <option value="Neuf">__NEUF__</option>
+                    <option value="Occasion">__OCCASION__</option>
                 </select>
 
-                <input id="pointure" type="text" placeholder="Pointure">
+                <input id="pointure" type="text" placeholder="__POINTURE__">
 
                 <select id="pays">
-                    <option value="">Tous les pays</option>
+                    <option value="">__PAYS__</option>
                     <option value="Guinée">Guinée</option>
                     <option value="Sierra Leone">Sierra Leone</option>
                 </select>
 
                 <select id="devise">
-                    <option value="">Toutes les devises</option>
+                    <option value="">__DEVISES__</option>
                     <option value="GNF">GNF</option>
                     <option value="SLE">SLE</option>
                     <option value="USD">USD</option>
@@ -3497,7 +3557,7 @@ button:hover {
                 </select>
 
                 <select id="ville">
-                    <option value="">Toutes les villes</option>
+                    <option value="">__VILLES__</option>
                     <optgroup label="Guinée">
                         <option value="Conakry">Conakry</option>
                         <option value="Nzérékoré">Nzérékoré</option>
@@ -3525,9 +3585,9 @@ button:hover {
                     </optgroup>
                 </select>
 
-                <input id="min" type="number" placeholder="Prix minimum">
-                <input id="max" type="number" placeholder="Prix maximum">
-                <button onclick="applyFilters()">Filtrer</button>
+                <input id="min" type="number" placeholder="__MINIMUM__">
+                <input id="max" type="number" placeholder="__MAXIMUM__">
+                <button onclick="applyFilters()">__FILTRER__</button>
             </div>
             </details>
 
@@ -3547,8 +3607,8 @@ function filterProducts() {
     document.querySelectorAll("#products .product").forEach(product => {
         const nom = product.querySelector("h3")?.innerText.toLowerCase() || "";
 
-        product.style.display =
-            query === "" || nom.includes(query) ? "" : "none";
+product.style.display =
+    query !== "" && nom.includes(query) ? "" : "none";
     });
 }
 
@@ -3594,12 +3654,48 @@ function filterProducts() {
     </html>
     """
 
-    page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
+    
+page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
 
-    recherche_securisee = html_lib.escape(q, quote=True)
-    page = page.replace("__RECHERCHE__", recherche_securisee)
+recherche_securisee = html_lib.escape(q, quote=True)
+page = page.replace("__RECHERCHE__", recherche_securisee)
 
-    return HTMLResponse(page)
+remplacements = {
+    "__SLOGAN__": textes["slogan"],
+    "__RECHERCHER__": textes["rechercher"],
+    "__CATEGORIES__": textes["categories"],
+    "__TOUS__": textes["tous"],
+    "__MODE__": textes["mode"],
+    "__ELECTRONIQUE__": textes["electronique"],
+    "__INFORMATIQUE__": textes["informatique"],
+    "__MAISON__": textes["maison"],
+    "__VEHICULES__": textes["vehicules"],
+    "__DISPONIBLES__": textes["disponibles"],
+    "__FILTRES_AVANCES__": textes["filtres_avances"],
+    "__FILTRES__": textes["filtres"],
+    "__TYPES__": textes["types"],
+    "__ACCESSOIRES__": textes["accessoires"],
+    "__ETATS__": textes["etats"],
+    "__NEUF__": textes["neuf"],
+    "__OCCASION__": textes["occasion"],
+    "__POINTURE__": textes["pointure"],
+    "__PAYS__": textes["pays"],
+    "__DEVISES__": textes["devises"],
+    "__VILLES__": textes["villes"],
+    "__MINIMUM__": textes["minimum"],
+    "__MAXIMUM__": textes["maximum"],
+    "__FILTRER__": textes["filtrer"],
+    "__VOIR__": textes["voir"]
+}
+
+for marqueur, traduction in remplacements.items():
+    page = page.replace(
+        marqueur,
+        html_lib.escape(traduction)
+    )
+
+return HTMLResponse(page)
+
 
 @app.get("/publier", response_class=HTMLResponse)
 def publier():
