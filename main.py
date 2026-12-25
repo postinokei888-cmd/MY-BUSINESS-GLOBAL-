@@ -129,40 +129,112 @@ client_profil = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 DATABASE = "my_business.db"
 
 
+
 @app.get("/inscription", response_class=HTMLResponse)
-def inscription():
-    return """
-    <h1>Créer un compte MY BUSINESS GLOBAL</h1>
+def inscription(request: Request):
+    langue = obtenir_langue(request)
+
+    if langue == "en":
+        textes = {
+            "titre": "Create a MY BUSINESS GLOBAL account",
+            "nom": "Full name",
+            "nom_placeholder": "Full name",
+            "email": "Email address",
+            "email_placeholder": "Email address",
+            "mot_de_passe": "Password",
+            "mot_de_passe_placeholder": "Password",
+            "question": "How would you like to use MY BUSINESS GLOBAL?",
+            "choix": "You can choose several activities.",
+            "acheteur": "Buy products and services",
+            "vendeur": "Sell products / manage a shop",
+            "immobilier": "Sell or rent houses and land",
+            "voyage": "Travel agent",
+            "services": "Offer services",
+            "autre": "Other activity",
+            "bouton": "Create my account"
+        }
+    else:
+        textes = {
+            "titre": "Créer un compte MY BUSINESS GLOBAL",
+            "nom": "Nom complet",
+            "nom_placeholder": "Nom complet",
+            "email": "Adresse email",
+            "email_placeholder": "Adresse email",
+            "mot_de_passe": "Mot de passe",
+            "mot_de_passe_placeholder": "Mot de passe",
+            "question": "Comment souhaitez-vous utiliser MY BUSINESS GLOBAL ?",
+            "choix": "Vous pouvez choisir plusieurs activités.",
+            "acheteur": "Acheter des produits et services",
+            "vendeur": "Vendre des produits / gérer une boutique",
+            "immobilier": "Vendre ou louer des maisons et parcelles",
+            "voyage": "Agent de voyage",
+            "services": "Proposer des services",
+            "autre": "Autre activité",
+            "bouton": "Créer mon compte"
+        }
+
+    return HTMLResponse("""
+    <h1>__TITRE__</h1>
 
     <form action="/inscription" method="post">
 
-        <label>Nom complet</label>
-        <input type="text" name="nom" placeholder="Nom complet" required>
+        <label>__NOM__</label>
+        <input type="text" name="nom" placeholder="__NOM_PLACEHOLDER__" required>
 
-        <label>Adresse email</label>
-        <input type="email" name="email" placeholder="Adresse email" required>
+        <label>__EMAIL__</label>
+        <input type="email" name="email" placeholder="__EMAIL_PLACEHOLDER__" required>
 
-        <label>Mot de passe</label>
-        <input type="password" name="mot_de_passe" placeholder="Mot de passe" required>
+        <label>__MOT_DE_PASSE__</label>
+        <input type="password" name="mot_de_passe" placeholder="__MOT_DE_PASSE_PLACEHOLDER__" required>
 
-        <h3>Comment souhaitez-vous utiliser MY BUSINESS GLOBAL ?</h3>
-        <p>Vous pouvez choisir plusieurs activités.</p>
+        <h3>__QUESTION__</h3>
+        <p>__CHOIX__</p>
 
-        <label><input type="checkbox" name="activites" value="Acheteur"> Acheter des produits et services</label><br>
+        <label><input type="checkbox" name="activites" value="Acheteur"> __ACHETEUR__</label><br>
 
-        <label><input type="checkbox" name="activites" value="Vendeur de produits"> Vendre des produits / gérer une boutique</label><br>
+        <label><input type="checkbox" name="activites" value="Vendeur de produits"> __VENDEUR__</label><br>
 
-        <label><input type="checkbox" name="activites" value="Immobilier"> Vendre ou louer des maisons et parcelles</label><br>
+        <label><input type="checkbox" name="activites" value="Immobilier"> __IMMOBILIER__</label><br>
 
-        <label><input type="checkbox" name="activites" value="Agent de voyage"> Agent de voyage</label><br>
+        <label><input type="checkbox" name="activites" value="Agent de voyage"> __VOYAGE__</label><br>
 
-        <label><input type="checkbox" name="activites" value="Prestataire de services"> Proposer des services</label><br>
+        <label><input type="checkbox" name="activites" value="Prestataire de services"> __SERVICES__</label><br>
 
-        <label><input type="checkbox" name="activites" value="Autre"> Autre activité</label><br><br>
+        <label><input type="checkbox" name="activites" value="Autre"> __AUTRE__</label><br><br>
 
-        <button type="submit">Créer mon compte</button>
+        <button type="submit">__BOUTON__</button>
     </form>
-    """
+    """.replace("__TITRE__", textes["titre"]).replace(
+        "__NOM__", textes["nom"]
+    ).replace(
+        "__NOM_PLACEHOLDER__", textes["nom_placeholder"]
+    ).replace(
+        "__EMAIL__", textes["email"]
+    ).replace(
+        "__EMAIL_PLACEHOLDER__", textes["email_placeholder"]
+    ).replace(
+        "__MOT_DE_PASSE__", textes["mot_de_passe"]
+    ).replace(
+        "__MOT_DE_PASSE_PLACEHOLDER__", textes["mot_de_passe_placeholder"]
+    ).replace(
+        "__QUESTION__", textes["question"]
+    ).replace(
+        "__CHOIX__", textes["choix"]
+    ).replace(
+        "__ACHETEUR__", textes["acheteur"]
+    ).replace(
+        "__VENDEUR__", textes["vendeur"]
+    ).replace(
+        "__IMMOBILIER__", textes["immobilier"]
+    ).replace(
+        "__VOYAGE__", textes["voyage"]
+    ).replace(
+        "__SERVICES__", textes["services"]
+    ).replace(
+        "__AUTRE__", textes["autre"]
+    ).replace(
+        "__BOUTON__", textes["bouton"]
+    ))
 
 
 
