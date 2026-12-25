@@ -3655,46 +3655,46 @@ product.style.display =
     """
 
     
-page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
+    page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
 
-recherche_securisee = html_lib.escape(q, quote=True)
-page = page.replace("__RECHERCHE__", recherche_securisee)
+    recherche_securisee = html_lib.escape(q, quote=True)
+    page = page.replace("__RECHERCHE__", recherche_securisee)
 
-remplacements = {
-    "__SLOGAN__": textes["slogan"],
-    "__RECHERCHER__": textes["rechercher"],
-    "__CATEGORIES__": textes["categories"],
-    "__TOUS__": textes["tous"],
-    "__MODE__": textes["mode"],
-    "__ELECTRONIQUE__": textes["electronique"],
-    "__INFORMATIQUE__": textes["informatique"],
-    "__MAISON__": textes["maison"],
-    "__VEHICULES__": textes["vehicules"],
-    "__DISPONIBLES__": textes["disponibles"],
-    "__FILTRES_AVANCES__": textes["filtres_avances"],
-    "__FILTRES__": textes["filtres"],
-    "__TYPES__": textes["types"],
-    "__ACCESSOIRES__": textes["accessoires"],
-    "__ETATS__": textes["etats"],
-    "__NEUF__": textes["neuf"],
-    "__OCCASION__": textes["occasion"],
-    "__POINTURE__": textes["pointure"],
-    "__PAYS__": textes["pays"],
-    "__DEVISES__": textes["devises"],
-    "__VILLES__": textes["villes"],
-    "__MINIMUM__": textes["minimum"],
-    "__MAXIMUM__": textes["maximum"],
-    "__FILTRER__": textes["filtrer"],
-    "__VOIR__": textes["voir"]
-}
+    remplacements = {
+        "__SLOGAN__": textes["slogan"],
+        "__RECHERCHER__": textes["rechercher"],
+        "__CATEGORIES__": textes["categories"],
+        "__TOUS__": textes["tous"],
+        "__MODE__": textes["mode"],
+        "__ELECTRONIQUE__": textes["electronique"],
+        "__INFORMATIQUE__": textes["informatique"],
+        "__MAISON__": textes["maison"],
+        "__VEHICULES__": textes["vehicules"],
+        "__DISPONIBLES__": textes["disponibles"],
+        "__FILTRES_AVANCES__": textes["filtres_avances"],
+        "__FILTRES__": textes["filtres"],
+        "__TYPES__": textes["types"],
+        "__ACCESSOIRES__": textes["accessoires"],
+        "__ETATS__": textes["etats"],
+        "__NEUF__": textes["neuf"],
+        "__OCCASION__": textes["occasion"],
+        "__POINTURE__": textes["pointure"],
+        "__PAYS__": textes["pays"],
+        "__DEVISES__": textes["devises"],
+        "__VILLES__": textes["villes"],
+        "__MINIMUM__": textes["minimum"],
+        "__MAXIMUM__": textes["maximum"],
+        "__FILTRER__": textes["filtrer"],
+        "__VOIR__": textes["voir"]
+    }
 
-for marqueur, traduction in remplacements.items():
-    page = page.replace(
-        marqueur,
-        html_lib.escape(traduction)
-    )
+    for marqueur, traduction in remplacements.items():
+        page = page.replace(
+            marqueur,
+            html_lib.escape(traduction)
+        )
 
-return HTMLResponse(page)
+    return HTMLResponse(page)
 
 
 @app.get("/publier", response_class=HTMLResponse)
