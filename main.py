@@ -2820,8 +2820,9 @@ def accueil(request: Request):
     <body>
         <header>
         <div style="text-align:right;margin-bottom:15px;">
-    <select onchange="window.location.href='/changer-langue/'+this.value"
-        style="padding:10px;border-radius:8px;font-size:15px;">
+    <select id="choixLangue"
+    onchange="window.location.href='/changer-langue/'+this.value"
+    style="padding:10px;border-radius:8px;font-size:15px;">
         <option value="fr">🇫🇷 Français</option>
         <option value="en">🇬🇧 English</option>
         <option value="ar">🇸🇦 العربية</option>
@@ -2837,7 +2838,7 @@ def accueil(request: Request):
         <option value="wo">Wolof</option>
         <option value="bm">Bamanankan</option>
         <option value="kri">Krio</option>
-    </select>
+</select>
 </div>
             <h1>MY BUSINESS GLOBAL</h1>
             <p>{t["slogan"]}</p>
@@ -2967,6 +2968,9 @@ document.getElementById("activerNotifications")
     }
 });
 </script>
+<script>
+document.getElementById("choixLangue").value = "__LANGUE_ACTIVE__";
+</script>
 
     </body>
     </html>
@@ -2986,6 +2990,8 @@ document.getElementById("activerNotifications")
         '{t["connexion"]}', t["connexion"]
     ).replace(
         '{t["categories"]}', t["categories"]
+    ).replace(
+        "__LANGUE_ACTIVE__", langue
     ))
 @app.get("/test-render")
 def test_render():
