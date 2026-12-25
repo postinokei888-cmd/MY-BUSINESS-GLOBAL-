@@ -2958,6 +2958,20 @@ document.getElementById("activerNotifications")
     </html>
     """.replace('{t["slogan"]}', t["slogan"]).replace(
         '{t["bienvenue"]}', t["bienvenue"]
+    ).replace(
+        '{t["description"]}', t["description"]
+    ).replace(
+        '{t["placeholder"]}', t["placeholder"]
+    ).replace(
+        '{t["rechercher"]}', t["rechercher"]
+    ).replace(
+        '{t["decouvrir"]}', t["decouvrir"]
+    ).replace(
+        '{t["inscription"]}', t["inscription"]
+    ).replace(
+        '{t["connexion"]}', t["connexion"]
+    ).replace(
+        '{t["categories"]}', t["categories"]
     ))
 @app.get("/test-render")
 def test_render():
