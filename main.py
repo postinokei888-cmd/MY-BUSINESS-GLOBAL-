@@ -2833,24 +2833,23 @@ def accueil(request: Request):
             <div class="hero">
                 <h2>{t["bienvenue"]}</h2>
                 <p>
-                    Achetez, vendez et développez votre activité.
-                    Découvrez des produits et des vendeurs dans plusieurs pays.
+                   <p>{t["description"]}</p> 
                 </p>
 
                 <form action="/market" method="get">
                     <input class="search" type="search"
-                           name="q" placeholder="Rechercher un produit...">
+                           name="q" placeholder="{t["placeholder"]}"
                     <br>
-                    <button class="button" type="submit">Rechercher</button>
+                    <button class="button" type="submit">{t["rechercher"]}</button>
                 </form>
 
-                <a class="button" href="/market">Découvrir MY MARKET</a>
-                <a class="button secondary" href="/inscription">Créer un compte</a>
-                <a class="button secondary" href="/connexion">Connexion</a>
+                <a class="button" href="/market">{t["decouvrir"]}</a>
+                <a class="button secondary" href="/inscription">{t["inscription"]}</a>
+                <a class="button secondary" href="/connexion">{t["connexion"]}</a>
             </div>
 
             <div class="categories">
-                <h2>Nos catégories</h2>
+                <h2>{t["categories"]}</h2>
                 <span class="category">Mode</span>
                 <span class="category">Électronique</span>
                 <span class="category">Accessoires</span>
