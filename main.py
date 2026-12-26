@@ -4370,12 +4370,12 @@ def details_produit(identifiant: int, request: Request):
     langue_cible = obtenir_langue(request)
 
     # Traduction automatique
-description_affichee = obtenir_traduction_produit(
-    identifiant,
-    description_originale,
-    langue_source,
-    langue_cible
-)
+    description_affichee = obtenir_traduction_produit(
+        identifiant,
+        description_originale,
+        langue_source,
+        langue_cible
+    )
 
     # Protection du texte affiché
     description_html = ""
