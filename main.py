@@ -4369,6 +4369,29 @@ def details_produit(identifiant: int, request: Request):
         "description_language", "fr"
     )
     langue_cible = obtenir_langue(request)
+        anglais = langue_cible == "en"
+
+    textes_page = {
+        "titre": "Product details" if anglais else "Détails du produit",
+        "description": "Product description" if anglais else "Description du produit",
+        "prix_original": "Seller's original price" if anglais else "Prix original du vendeur",
+        "categorie": "Category" if anglais else "Catégorie",
+        "convertisseur": "Currency converter" if anglais else "Convertisseur de devises",
+        "montant": "Amount to convert" if anglais else "Montant à convertir",
+        "convertir": "Convert" if anglais else "Convertir",
+        "etat": "Condition" if anglais else "État",
+        "taille": "Size" if anglais else "Pointure / Taille",
+        "vendeur": "Seller" if anglais else "Vendeur",
+        "profil": "View seller profile" if anglais else "Voir le profil du vendeur",
+        "connexion": "Log in to contact the seller" if anglais else "Connectez-vous pour contacter le vendeur",
+        "indisponible": "Seller contact unavailable." if anglais else "Contact vendeur indisponible.",
+        "vous_vendeur": "You are the seller of this listing." if anglais else "Vous êtes le vendeur de cette annonce.",
+        "contacter": "Contact the seller" if anglais else "Contacter le vendeur",
+        "ville": "City" if anglais else "Ville",
+        "pays": "Country" if anglais else "Pays",
+        "retour": "Back to MY MARKET" if anglais else "Retour à MY MARKET",
+        "aucune_photo": "No photo available" if anglais else "Aucune photo disponible",
+    }
 
     # Traduction automatique
     description_affichee = obtenir_traduction_produit(
@@ -4385,7 +4408,7 @@ def details_produit(identifiant: int, request: Request):
         description_html = (
             '<div style="background:white;padding:15px;'
             'border-radius:10px;margin:15px 0;">'
-            '<h3>Description du produit</h3>'
+            f'<h3>{textes_page["description"]}</h3>'
             f'<p>{html_lib.escape(description_affichee)}</p>'
             '</div>'
         )
@@ -4465,13 +4488,13 @@ def details_produit(identifiant: int, request: Request):
     taille_html = ""
 
     if produit.get("category") in ["Vêtement", "Accessoires"] and taille:
-        taille_html = f'<p><strong>Pointure / Taille :</strong> {taille}</p>'
+        taille_html = f'<p><strong>{textes_page["taille"]} :</strong> {taille}</p>'
     boutique = html_lib.escape(str(boutique or ""))
     
     profil_vendeur_html = (
         f'<p><a href="/vendeur/{vendeur_id}" '
         'style="color:#1456a0;font-weight:bold;">'
-        'Voir le profil du vendeur</a></p>'
+        f'{textes_page["profil"]}</a></p>'
         if vendeur_id else ""
     )
 
@@ -4520,11 +4543,48 @@ def details_produit(identifiant: int, request: Request):
         "boite_vitesse": "Boîte de vitesse",
         "portes": "Nombre de portes"
     }
+        noms_champs_en = {
+        "superficie": "Area",
+        "type_terrain": "Land type",
+        "document_foncier": "Land document",
+        "genre_vetement": "Gender",
+        "taille_vetement": "Clothing size",
+        "couleur": "Color",
+        "matiere": "Material",
+        "transaction_maison": "Transaction type",
+        "chambres": "Bedrooms",
+        "salles_bain": "Bathrooms",
+        "salons": "Living rooms",
+        "maison_superficie": "House area",
+        "etages": "Floors",
+        "garage": "Garage",
+        "marque": "Brand",
+        "type_cosmetique": "Cosmetic type",
+        "contenance": "Capacity",
+        "type_peau": "Skin type",
+        "expiration": "Expiration date",
+        "type_aliment": "Food type",
+        "quantite": "Quantity",
+        "etat_aliment": "Food condition",
+        "peremption": "Best-before date",
+        "conservation": "Storage",
+        "type_vehicule": "Vehicle type",
+        "marque_vehicule": "Brand",
+        "modele_vehicule": "Model",
+        "annee_vehicule": "Year",
+        "kilometrage": "Mileage",
+        "carburant": "Fuel",
+        "boite_vitesse": "Transmission",
+        "portes": "Number of doors"
+    }
 
     caracteristiques_html = ""
 
     for cle, libelle in noms_champs.items():
-        valeur = details.get(cle)
+    if anglais:
+        libelle = noms_champs_en.get(cle, libelle)
+
+    valeur = details.get(cle)
 
         if valeur:
             valeur_securisee = html_lib.escape(str(valeur))
@@ -4560,31 +4620,32 @@ def details_produit(identifiant: int, request: Request):
     urls_galerie_js = json.dumps(urls_galerie)
 
     if not utilisateur_id:
-        contact_html = '<a href="/connexion">Connectez-vous pour contacter le vendeur</a>'
+        contact_html = f'<a href="/connexion">{textes_page["connexion"]}</a>'
 
     elif not vendeur_id:
-        contact_html = "<p>Contact vendeur indisponible.</p>"
+        contact_html = f'<p>{textes_page["indisponible"]}</p>'
 
     elif str(utilisateur_id) == str(vendeur_id):
-        contact_html = "<p>Vous êtes le vendeur de cette annonce.</p>"
+        contact_html = f'<p>{textes_page["vous_vendeur"]}</p>'
 
     else:
+        
         contact_html = f"""
             <form action="/conversation/creer/{identifiant}" method="post">
-                <button type="submit">Contacter le vendeur</button>
+                <button type="submit">{textes_page["contacter"]}</button>
             </form>
         """
 
     return HTMLResponse(f"""
         <!DOCTYPE html>
-        <html lang="fr">
+        <html lang="{langue_cible}">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>{nom} - MY BUSINESS</title>
         </head>
         <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
-            <h1>MY MARKET - Détails du produit</h1>
+            <h1>MY MARKET - {textes_page["titre"]}</h1>
 {image}
 
 {galerie_html}
@@ -4593,17 +4654,17 @@ def details_produit(identifiant: int, request: Request):
 {badge_vendeur_html}
 {description_html}
 {caracteristiques_html}
-            <p><strong>Prix original du vendeur :</strong> {prix_affiche} {devise}</p>
+            <p><strong>{textes_page["prix_original"]} :</strong> {prix_affiche} {devise}</p>
 
 <p id="prixConverti" style="color:green;font-weight:bold;">
     Calcul de la conversion...
 </p>
-            <p><strong>Catégorie :</strong> {categorie}</p>
+            <p><strong>{textes_page["categorie"]} :</strong> {categorie}</p>
 <div style="border:1px solid #ddd;padding:15px;border-radius:10px;margin:15px 0;">
-    <h3>Convertisseur de devises</h3>
+    <h3>{textes_page["convertisseur"]}</h3>
 
     <input type="number" id="montantConversion"
-           placeholder="Montant à convertir" min="0" step="any">
+           placeholder="{textes_page["montant"]}" min="0" step="any">
 
     <select id="deviseSource">
         <option value="GNF">GNF</option>
@@ -4619,15 +4680,15 @@ def details_produit(identifiant: int, request: Request):
         <option value="EUR">EUR</option>
     </select>
 
-    <button type="button" onclick="convertirManuellement()">
-        Convertir
-    </button>
+<button type="button" onclick="convertirManuellement()">
+    {textes_page["convertir"]}
+</button>
 
     <p id="resultatConversion"></p>
 </div>
-            <p><strong>État :</strong> {etat}</p>
+            <p><strong>{textes_page["etat"]} :</strong> {etat}</p>
             {taille_html}
-            <p><strong>Vendeur :</strong> {boutique}</p>
+            <p><strong>{textes_page["vendeur"]} :</strong> {boutique}</p>
 {profil_vendeur_html}
 {contact_html}
             <div id="galerieModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;align-items:center;justify-content:center;">
@@ -4744,9 +4805,9 @@ function convertirManuellement() {{
 chargerTaux();
 </script>
 
-            <p><strong>Ville :</strong> {ville}</p>
-            <p><strong>Pays :</strong> {pays}</p>
-            <a href="/market">Retour à MY MARKET</a>
+            <p><strong>{textes_page["ville"]} :</strong> {ville}</p>
+            <p><strong>{textes_page["pays"]} :</strong> {pays}</p>
+            <a href="/market">{textes_page["retour"]}</a>
         </body>
         </html>
     """)
