@@ -76,7 +76,8 @@ def traduire_texte(texte, langue_source, langue_cible):
     try:
         parametres = urllib.parse.urlencode({
             "q": texte,
-            "langpair": f"{langue_source}|{langue_cible}"
+            "langpair": f"{langue_source}|{langue_cible}",
+            "de": "postinokei888@gmail.com"
         })
 
         url = (
