@@ -4315,6 +4315,37 @@ def details_produit(identifiant: int, request: Request):
 
     produit = resultat.data[0]
     details = produit.get("details") or {}
+
+    # Description originale du vendeur
+    description_originale = str(
+        details.get("description") or ""
+    ).strip()
+
+    # Langue du vendeur et langue de l'acheteur
+    langue_source = details.get(
+        "description_language", "fr"
+    )
+    langue_cible = obtenir_langue(request)
+
+    # Traduction automatique
+    description_affichee = traduire_texte(
+        description_originale,
+        langue_source,
+        langue_cible
+    )
+
+    # Protection du texte affiché
+    description_html = ""
+
+    if description_affichee:
+        description_html = (
+            '<div style="background:white;padding:15px;'
+            'border-radius:10px;margin:15px 0;">'
+            '<h3>Description du produit</h3>'
+            f'<p>{html_lib.escape(description_affichee)}</p>'
+            '</div>'
+        )
+
     vendeur_id = produit.get("user_id")
     
     vendeur_verifie = False
@@ -4516,6 +4547,7 @@ def details_produit(identifiant: int, request: Request):
 
 <h2>{nom}</h2>
 {badge_vendeur_html}
+{description_html}
 {caracteristiques_html}
             <p><strong>Prix original du vendeur :</strong> {prix_affiche} {devise}</p>
 
