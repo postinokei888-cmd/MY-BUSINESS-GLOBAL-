@@ -4369,7 +4369,7 @@ def details_produit(identifiant: int, request: Request):
         "description_language", "fr"
     )
     langue_cible = obtenir_langue(request)
-        anglais = langue_cible == "en"
+    anglais = langue_cible == "en"
 
     textes_page = {
         "titre": "Product details" if anglais else "Détails du produit",
