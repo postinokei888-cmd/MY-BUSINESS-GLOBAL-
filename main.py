@@ -8,6 +8,9 @@ import json
 from datetime import datetime, timezone
 from fastapi.staticfiles import StaticFiles
 import os
+import urllib.request
+import urllib.parse
+import urllib.error
 from supabase import create_client
 import uuid
 import html as html_lib
@@ -60,6 +63,46 @@ def obtenir_langue(request: Request):
         langue = "fr"
 
     return langue
+def traduire_texte(texte, langue_source, langue_cible):
+    if not texte or langue_source == langue_cible:
+        return texte
+
+    if langue_source not in ["fr", "en"]:
+        return texte
+
+    if langue_cible not in ["fr", "en"]:
+        return texte
+
+    try:
+        parametres = urllib.parse.urlencode({
+            "q": texte,
+            "langpair": f"{langue_source}|{langue_cible}"
+        })
+
+        url = (
+            "https://api.mymemory.translated.net/get?"
+            + parametres
+        )
+
+        requete = urllib.request.Request(
+            url,
+            headers={"User-Agent": "MY-BUSINESS-GLOBAL"}
+        )
+
+        with urllib.request.urlopen(
+            requete, timeout=8
+        ) as reponse:
+            donnees = json.loads(
+                reponse.read().decode("utf-8")
+            )
+
+        if donnees.get("responseStatus") == 200:
+            return donnees["responseData"]["translatedText"]
+
+    except Exception as erreur:
+        print("Erreur traduction :", repr(erreur))
+
+    return texte
 
 
 @app.get("/changer-langue/{langue}")
