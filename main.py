@@ -103,6 +103,48 @@ def traduire_texte(texte, langue_source, langue_cible):
         print("Erreur traduction :", repr(erreur))
 
     return texte
+def obtenir_traduction_produit(
+    produit_id, texte, langue_source, langue_cible
+):
+    if not texte or langue_source == langue_cible:
+        return texte
+
+    try:
+        cache = supabase.table(
+            "product_translations"
+        ).select(
+            "translated_description"
+        ).eq(
+            "product_id", str(produit_id)
+        ).eq(
+            "target_language", langue_cible
+        ).execute()
+
+        if cache.data:
+            return cache.data[0]["translated_description"]
+
+    except Exception as erreur:
+        print("Erreur lecture cache traduction :", repr(erreur))
+
+    traduction = traduire_texte(
+        texte, langue_source, langue_cible
+    )
+
+    if traduction and traduction != texte:
+        try:
+            supabase.table(
+                "product_translations"
+            ).upsert({
+                "product_id": str(produit_id),
+                "source_language": langue_source,
+                "target_language": langue_cible,
+                "translated_description": traduction
+            }).execute()
+
+        except Exception as erreur:
+            print("Erreur sauvegarde traduction :", repr(erreur))
+
+    return traduction
 
 
 @app.get("/changer-langue/{langue}")
@@ -4328,11 +4370,12 @@ def details_produit(identifiant: int, request: Request):
     langue_cible = obtenir_langue(request)
 
     # Traduction automatique
-    description_affichee = traduire_texte(
-        description_originale,
-        langue_source,
-        langue_cible
-    )
+description_affichee = obtenir_traduction_produit(
+    identifiant,
+    description_originale,
+    langue_source,
+    langue_cible
+)
 
     # Protection du texte affiché
     description_html = ""
