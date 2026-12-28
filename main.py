@@ -4438,6 +4438,31 @@ def details_produit(identifiant: int, request: Request):
     vendeur_id = produit.get("user_id")
 
     vendeur_verifie = False
+    nom_vendeur = ""
+
+    if vendeur_id:
+        try:
+            profil_vendeur = supabase.table(
+                "profiles"
+            ).select(
+                "seller_verified, full_name"
+            ).eq(
+                "id", vendeur_id
+            ).execute()
+
+            if profil_vendeur.data:
+                donnees_vendeur = profil_vendeur.data[0]
+
+                vendeur_verifie = bool(
+                    donnees_vendeur.get("seller_verified")
+                )
+
+                nom_vendeur = donnees_vendeur.get(
+                    "full_name"
+                ) or ""
+
+        except Exception as erreur:
+            print("Erreur récupération profil vendeur :", repr(erreur))
 
     if vendeur_id:
         try:
@@ -4510,6 +4535,9 @@ def details_produit(identifiant: int, request: Request):
     ville = html_lib.escape(str(ville or ""))
     taille = html_lib.escape(str(taille or ""))
     boutique = html_lib.escape(str(boutique or ""))
+    boutique = html_lib.escape(
+        str(boutique or nom_vendeur or "Vendeur")
+    )
     if anglais:
         traductions_page = {
             "véhicules": "Vehicles",
