@@ -4543,7 +4543,7 @@ def details_produit(identifiant: int, request: Request):
         "boite_vitesse": "Boîte de vitesse",
         "portes": "Nombre de portes"
     }
-        noms_champs_en = {
+    noms_champs_en = {
         "superficie": "Area",
         "type_terrain": "Land type",
         "document_foncier": "Land document",
