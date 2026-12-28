@@ -4468,9 +4468,23 @@ def details_produit(identifiant: int, request: Request):
         langue_source,
         langue_cible
     )
+    
     if langue_cible == "en":
         traductions_description = {
-        if langue_cible == "es":
+            "très bon état": "Very good condition",
+            "bon état": "Good condition",
+            "mauvais état": "Poor condition",
+            "excellent état": "Excellent condition",
+            "neuf": "New",
+            "occasion": "Used"
+        }
+
+        description_affichee = traductions_description.get(
+            description_originale.lower(),
+            description_affichee
+        )
+
+    elif langue_cible == "es":
         traductions_description_es = {
             "très bon état": "Muy buen estado",
             "bon état": "Buen estado",
@@ -4484,18 +4498,7 @@ def details_produit(identifiant: int, request: Request):
             description_originale.lower(),
             description_affichee
         )
-            "très bon état": "Very good condition",
-            "bon état": "Good condition",
-            "mauvais état": "Poor condition",
-            "excellent état": "Excellent condition",
-            "neuf": "New",
-            "occasion": "Used"
-        }
 
-        description_affichee = traductions_description.get(
-            description_originale.lower(),
-            description_affichee
-        )
 
     # Protection du texte affiché
     description_html = ""
