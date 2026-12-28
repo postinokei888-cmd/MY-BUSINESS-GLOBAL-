@@ -4801,6 +4801,8 @@ def details_produit(identifiant: int, request: Request):
     for cle, libelle in noms_champs.items():
         if anglais:
             libelle = noms_champs_en.get(cle, libelle)
+        elif espagnol:
+            libelle = noms_champs_es.get(cle, libelle)
 
         valeur = details.get(cle)
 
