@@ -4510,6 +4510,32 @@ def details_produit(identifiant: int, request: Request):
     ville = html_lib.escape(str(ville or ""))
     taille = html_lib.escape(str(taille or ""))
     boutique = html_lib.escape(str(boutique or ""))
+    if anglais:
+        traductions_page = {
+            "véhicules": "Vehicles",
+            "vêtement": "Clothing",
+            "maison": "Home",
+            "cosmétique": "Cosmetics",
+            "alimentation": "Food",
+            "électronique": "Electronics",
+            "accessoires": "Accessories",
+            "neuf": "New",
+            "occasion": "Used",
+            "guinée": "Guinea",
+            "sierra leone": "Sierra Leone"
+        }
+
+        categorie = traductions_page.get(
+            categorie.lower(), categorie
+        )
+
+        etat = traductions_page.get(
+            etat.lower(), etat
+        )
+
+        pays = traductions_page.get(
+            pays.lower(), pays
+        )
 
     taille_html = ""
 
