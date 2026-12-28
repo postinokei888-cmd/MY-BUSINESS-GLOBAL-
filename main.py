@@ -4391,6 +4391,35 @@ def details_produit(identifiant: int, request: Request):
 
     langue_cible = obtenir_langue(request)
     anglais = langue_cible == "en"
+    espagnol = langue_cible == "es"
+
+    textes_es = {
+        "titre": "Detalles del producto",
+        "description": "Descripción del producto",
+        "prix_original": "Precio original del vendedor",
+        "categorie": "Categoría",
+        "convertisseur": "Convertidor de divisas",
+        "montant": "Importe a convertir",
+        "convertir": "Convertir",
+        "etat": "Estado",
+        "taille": "Talla",
+        "vendeur": "Vendedor",
+        "profil": "Ver perfil del vendedor",
+        "connexion": "Inicia sesión para contactar al vendedor",
+        "indisponible": "Contacto del vendedor no disponible.",
+        "vous_vendeur": "Eres el vendedor de este anuncio.",
+        "contacter": "Contactar al vendedor",
+        "ville": "Ciudad",
+        "pays": "País",
+        "retour": "Volver a MY MARKET",
+        "aucune_photo": "No hay fotos disponibles",
+        "verifie": "Vendedor verificado",
+        "calcul": "Calculando conversión...",
+        "conversion_indisponible": "Conversión temporalmente no disponible.",
+        "prix_devise": "Precio en tu moneda: ",
+        "taux_indisponibles": "Tipos de cambio no disponibles.",
+        "montant_invalide": "Introduce un importe válido."
+    }
 
     textes_page = {
         "titre": "Product details" if anglais else "Détails du produit",
