@@ -3335,66 +3335,105 @@ from fastapi.responses import HTMLResponse
 
 @app.get("/market", response_class=HTMLResponse)
 def market(request: Request, q: str = "", categorie: str = ""):
+    
     langue = obtenir_langue(request)
     anglais = langue == "en"
+    espagnol = langue == "es"
+
+    textes_en = {
+        "slogan": "Trade without borders",
+        "rechercher": "Search for a product...",
+        "categories": "Categories",
+        "tous": "All",
+        "mode": "Fashion",
+        "electronique": "Electronics",
+        "informatique": "Computers",
+        "maison": "Home",
+        "vehicules": "Vehicles",
+        "disponibles": "Available products",
+        "filtres_avances": "Advanced filters",
+        "filtres": "Filters",
+        "types": "All types",
+        "accessoires": "Accessories",
+        "etats": "All conditions",
+        "neuf": "New",
+        "occasion": "Used",
+        "pointure": "Shoe size",
+        "pays": "All countries",
+        "devises": "All currencies",
+        "villes": "All cities",
+        "minimum": "Minimum price",
+        "maximum": "Maximum price",
+        "filtrer": "Filter",
+        "voir": "View listing",
+        "verifie": "✓ Verified seller"
+    }
+
+    textes_es = {
+        "slogan": "Comercio sin fronteras",
+        "rechercher": "Buscar un producto...",
+        "categories": "Categorías",
+        "tous": "Todos",
+        "mode": "Moda",
+        "electronique": "Electrónica",
+        "informatique": "Informática",
+        "maison": "Hogar",
+        "vehicules": "Vehículos",
+        "disponibles": "Productos disponibles",
+        "filtres_avances": "Filtros avanzados",
+        "filtres": "Filtros",
+        "types": "Todos los tipos",
+        "accessoires": "Accesorios",
+        "etats": "Todos los estados",
+        "neuf": "Nuevo",
+        "occasion": "Usado",
+        "pointure": "Talla de calzado",
+        "pays": "Todos los países",
+        "devises": "Todas las monedas",
+        "villes": "Todas las ciudades",
+        "minimum": "Precio mínimo",
+        "maximum": "Precio máximo",
+        "filtrer": "Filtrar",
+        "voir": "Ver anuncio",
+        "verifie": "✓ Vendedor verificado"
+    }
+
+    textes_fr = {
+        "slogan": "Le commerce sans frontières",
+        "rechercher": "Rechercher un produit...",
+        "categories": "Catégories",
+        "tous": "Tous",
+        "mode": "Mode",
+        "electronique": "Électronique",
+        "informatique": "Informatique",
+        "maison": "Maison",
+        "vehicules": "Véhicules",
+        "disponibles": "Produits disponibles",
+        "filtres_avances": "Filtres avancés",
+        "filtres": "Filtres",
+        "types": "Tous les types",
+        "accessoires": "Accessoires",
+        "etats": "Tous les états",
+        "neuf": "Neuf",
+        "occasion": "Occasion",
+        "pointure": "Pointure",
+        "pays": "Tous les pays",
+        "devises": "Toutes les devises",
+        "villes": "Toutes les villes",
+        "minimum": "Prix minimum",
+        "maximum": "Prix maximum",
+        "filtrer": "Filtrer",
+        "voir": "Voir l'annonce",
+        "verifie": "✓ Vendeur vérifié"
+    }
+
     if anglais:
-        textes = {
-            "slogan": "Trade without borders",
-            "rechercher": "Search for a product...",
-            "categories": "Categories",
-            "tous": "All",
-            "mode": "Fashion",
-            "electronique": "Electronics",
-            "informatique": "Computers",
-            "maison": "Home",
-            "vehicules": "Vehicles",
-            "disponibles": "Available products",
-            "filtres_avances": "Advanced filters",
-            "filtres": "Filters",
-            "types": "All types",
-            "accessoires": "Accessories",
-            "etats": "All conditions",
-            "neuf": "New",
-            "occasion": "Used",
-            "pointure": "Shoe size",
-            "pays": "All countries",
-            "devises": "All currencies",
-            "villes": "All cities",
-            "minimum": "Minimum price",
-            "maximum": "Maximum price",
-            "filtrer": "Filter",
-            "voir": "View listing",
-            "verifie": "✓ Verified seller"
-        }
+        textes = textes_en
+    elif espagnol:
+        textes = textes_es
     else:
-        textes = {
-            "slogan": "Le commerce sans frontières",
-            "rechercher": "Rechercher un produit...",
-            "categories": "Catégories",
-            "tous": "Tous",
-            "mode": "Mode",
-            "electronique": "Électronique",
-            "informatique": "Informatique",
-            "maison": "Maison",
-            "vehicules": "Véhicules",
-            "disponibles": "Produits disponibles",
-            "filtres_avances": "Filtres avancés",
-            "filtres": "Filtres",
-            "types": "Tous les types",
-            "accessoires": "Accessoires",
-            "etats": "Tous les états",
-            "neuf": "Neuf",
-            "occasion": "Occasion",
-            "pointure": "Pointure",
-            "pays": "Tous les pays",
-            "devises": "Toutes les devises",
-            "villes": "Toutes les villes",
-            "minimum": "Prix minimum",
-            "maximum": "Prix maximum",
-            "filtrer": "Filtrer",
-            "voir": "Voir l'annonce",
-            "verifie": "✓ Vendeur vérifié"
-        }
+        textes = textes_fr
+
     resultat = supabase.table("products").select("*").order("id", desc=True).execute()
     annonces = resultat.data
     produits_html = ""
@@ -3659,8 +3698,8 @@ button:hover {
 
                 <select id="pays">
                     <option value="">__PAYS__</option>
-                    <option value="Guinée">Guinée</option>
-                    <option value="Sierra Leone">Sierra Leone</option>
+                    <option value="Guinée">__GUINEE__</option>
+<option value="Sierra Leone">__SIERRA_LEONE__</option>
                 </select>
 
                 <select id="devise">
@@ -3673,7 +3712,7 @@ button:hover {
 
                 <select id="ville">
                     <option value="">__VILLES__</option>
-                    <optgroup label="Guinée">
+                    <optgroup label="__GUINEE__">
                         <option value="Conakry">Conakry</option>
                         <option value="Nzérékoré">Nzérékoré</option>
                         <option value="Beyla">Beyla</option>
@@ -3689,7 +3728,7 @@ button:hover {
                         <option value="Macenta">Macenta</option>
                         <option value="Lola">Lola</option>
                     </optgroup>
-                    <optgroup label="Sierra Leone">
+                    <optgroup label="__SIERRA_LEONE__">
                         <option value="Freetown">Freetown</option>
                         <option value="Bo">Bo</option>
                         <option value="Kenema">Kenema</option>
