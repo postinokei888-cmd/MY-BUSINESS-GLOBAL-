@@ -4408,6 +4408,20 @@ def details_produit(identifiant: int, request: Request):
         langue_source,
         langue_cible
     )
+    if langue_cible == "en":
+        traductions_description = {
+            "très bon état": "Very good condition",
+            "bon état": "Good condition",
+            "mauvais état": "Poor condition",
+            "excellent état": "Excellent condition",
+            "neuf": "New",
+            "occasion": "Used"
+        }
+
+        description_affichee = traductions_description.get(
+            description_originale.lower(),
+            description_affichee
+        )
 
     # Protection du texte affiché
     description_html = ""
