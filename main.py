@@ -3498,6 +3498,42 @@ def market(request: Request, q: str = "", categorie: str = ""):
         photo = html_lib.escape(str(photo or ""))
 
         prix_affiche = f"{prix:,.0f}".replace(",", " ")
+        categorie_affichee = categorie
+        etat_affiche = etat
+        pays_affiche = pays
+
+        if espagnol:
+            categories_es = {
+                "véhicules": "Vehículos",
+                "vêtement": "Ropa",
+                "maison": "Hogar",
+                "cosmétique": "Cosméticos",
+                "alimentation": "Alimentos",
+                "électronique": "Electrónica",
+                "accessoires": "Accesorios"
+            }
+
+            etats_es = {
+                "neuf": "Nuevo",
+                "occasion": "Usado"
+            }
+
+            pays_es = {
+                "guinée": "Guinea",
+                "sierra leone": "Sierra Leone"
+            }
+
+            categorie_affichee = categories_es.get(
+                categorie.lower(), categorie
+            )
+
+            etat_affiche = etats_es.get(
+                etat.lower(), etat
+            )
+
+            pays_affiche = pays_es.get(
+                pays.lower(), pays
+            )
 
         if photo:
             image = f'<img src="{photo}" alt="{nom}">'
