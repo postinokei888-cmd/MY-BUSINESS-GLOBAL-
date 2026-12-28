@@ -3560,7 +3560,7 @@ def market(request: Request, q: str = "", categorie: str = ""):
         </div>
         """
 
-    page = f"""
+    page = """
     <!DOCTYPE html>
     <html lang="{langue}">
     <head>
