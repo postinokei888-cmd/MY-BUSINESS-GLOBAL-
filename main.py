@@ -4738,6 +4738,40 @@ def details_produit(identifiant: int, request: Request):
         "boite_vitesse": "Transmission",
         "portes": "Number of doors"
     }
+    noms_champs_es = {
+        "superficie": "Superficie",
+        "type_terrain": "Tipo de terreno",
+        "document_foncier": "Documento de propiedad",
+        "genre_vetement": "Género",
+        "taille_vetement": "Talla de ropa",
+        "couleur": "Color",
+        "matiere": "Material",
+        "transaction_maison": "Tipo de transacción",
+        "chambres": "Habitaciones",
+        "salles_bain": "Baños",
+        "salons": "Salones",
+        "maison_superficie": "Superficie de la casa",
+        "etages": "Plantas",
+        "garage": "Garaje",
+        "marque": "Marca",
+        "type_cosmetique": "Tipo de cosmético",
+        "contenance": "Capacidad",
+        "type_peau": "Tipo de piel",
+        "expiration": "Fecha de caducidad",
+        "type_aliment": "Tipo de alimento",
+        "quantite": "Cantidad",
+        "etat_aliment": "Estado del alimento",
+        "peremption": "Fecha de vencimiento",
+        "conservation": "Conservación",
+        "type_vehicule": "Tipo de vehículo",
+        "marque_vehicule": "Marca",
+        "modele_vehicule": "Modelo",
+        "annee_vehicule": "Año",
+        "kilometrage": "Kilometraje",
+        "carburant": "Combustible",
+        "boite_vitesse": "Transmisión",
+        "portes": "Número de puertas"
+    }
 
     valeurs_en = {
         "voiture": "Car",
