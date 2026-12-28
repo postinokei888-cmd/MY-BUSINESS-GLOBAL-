@@ -4349,6 +4349,7 @@ async def enregistrer_annonce(
         <a href="/market">Retour à MY MARKET</a>
     """)
 
+
 @app.get("/produit/{identifiant}", response_class=HTMLResponse)
 def details_produit(identifiant: int, request: Request):
     resultat = supabase.table("products").select("*").eq("id", identifiant).execute()
@@ -4359,15 +4360,6 @@ def details_produit(identifiant: int, request: Request):
     produit = resultat.data[0]
     details = produit.get("details") or {}
 
-    # Description originale du vendeur
-    description_originale = str(
-        details.get("description") or ""
-    ).strip()
-
-    # Langue du vendeur et langue de l'acheteur
-    langue_source = details.get(
-        "description_language", "fr"
-    )
     langue_cible = obtenir_langue(request)
     anglais = langue_cible == "en"
 
@@ -4391,9 +4383,25 @@ def details_produit(identifiant: int, request: Request):
         "pays": "Country" if anglais else "Pays",
         "retour": "Back to MY MARKET" if anglais else "Retour à MY MARKET",
         "aucune_photo": "No photo available" if anglais else "Aucune photo disponible",
+        "verifie": "Verified seller" if anglais else "Vendeur vérifié",
+        "calcul": "Calculating conversion..." if anglais else "Calcul de la conversion...",
+        "conversion_indisponible": "Conversion temporarily unavailable." if anglais else "Conversion momentanément indisponible.",
+        "prix_devise": "Price in your currency: " if anglais else "Prix dans votre devise : ",
+        "taux_indisponibles": "Exchange rates unavailable." if anglais else "Taux de change indisponibles.",
+        "montant_invalide": "Enter a valid amount." if anglais else "Entrez un montant valide."
     }
 
-    # Traduction automatique
+    # Description originale du vendeur
+    description_originale = str(
+        details.get("description") or ""
+    ).strip()
+
+    # Langue du vendeur et langue de l'acheteur
+    langue_source = details.get(
+        "description_language", "fr"
+    )
+
+    # Traduction automatique de la description
     description_affichee = obtenir_traduction_produit(
         identifiant,
         description_originale,
@@ -4414,7 +4422,7 @@ def details_produit(identifiant: int, request: Request):
         )
 
     vendeur_id = produit.get("user_id")
-    
+
     vendeur_verifie = False
 
     if vendeur_id:
@@ -4438,7 +4446,7 @@ def details_produit(identifiant: int, request: Request):
     badge_vendeur_html = (
         '<span style="background:#e5f0ff;color:#1456a0;'
         'padding:6px 10px;border-radius:20px;font-weight:bold;">'
-        '✓ Vendeur vérifié</span>'
+        f'✓ {textes_page["verifie"]}</span>'
         if vendeur_verifie else ""
     )
 
@@ -4467,6 +4475,7 @@ def details_produit(identifiant: int, request: Request):
 
         except Exception as erreur:
             print("Erreur devise acheteur :", repr(erreur))
+
     nom = produit.get("name")
     categorie = produit.get("category")
     etat = produit.get("state")
@@ -4478,19 +4487,24 @@ def details_produit(identifiant: int, request: Request):
     boutique = produit.get("shop")
     photo = produit.get("photo")
     photos_supplementaires = produit.get("photo_urls") or []
-    nom = html_lib.escape(str(nom))
+
+    nom = html_lib.escape(str(nom or ""))
     categorie = html_lib.escape(str(categorie or ""))
     etat = html_lib.escape(str(etat or ""))
     devise = html_lib.escape(str(devise or ""))
     pays = html_lib.escape(str(pays or ""))
     ville = html_lib.escape(str(ville or ""))
     taille = html_lib.escape(str(taille or ""))
+    boutique = html_lib.escape(str(boutique or ""))
+
     taille_html = ""
 
     if produit.get("category") in ["Vêtement", "Accessoires"] and taille:
-        taille_html = f'<p><strong>{textes_page["taille"]} :</strong> {taille}</p>'
-    boutique = html_lib.escape(str(boutique or ""))
-    
+        taille_html = (
+            f'<p><strong>{textes_page["taille"]} :</strong> '
+            f'{taille}</p>'
+        )
+
     profil_vendeur_html = (
         f'<p><a href="/vendeur/{vendeur_id}" '
         'style="color:#1456a0;font-weight:bold;">'
@@ -4507,8 +4521,9 @@ def details_produit(identifiant: int, request: Request):
 
     image = (
         f'<img src="{photo}" style="width:100%;max-width:500px;border-radius:12px;">'
-        if photo else "<p>📦 Aucune photo disponible</p>"
+        if photo else f'<p>📦 {textes_page["aucune_photo"]}</p>'
     )
+
     noms_champs = {
         "superficie": "Superficie",
         "type_terrain": "Type de terrain",
@@ -4543,6 +4558,7 @@ def details_produit(identifiant: int, request: Request):
         "boite_vitesse": "Boîte de vitesse",
         "portes": "Nombre de portes"
     }
+
     noms_champs_en = {
         "superficie": "Area",
         "type_terrain": "Land type",
@@ -4581,16 +4597,18 @@ def details_produit(identifiant: int, request: Request):
     caracteristiques_html = ""
 
     for cle, libelle in noms_champs.items():
-    if anglais:
-        libelle = noms_champs_en.get(cle, libelle)
+        if anglais:
+            libelle = noms_champs_en.get(cle, libelle)
 
-    valeur = details.get(cle)
+        valeur = details.get(cle)
 
         if valeur:
             valeur_securisee = html_lib.escape(str(valeur))
             caracteristiques_html += (
-                f"<p><strong>{libelle} :</strong> {valeur_securisee}</p>"
+                f"<p><strong>{libelle} :</strong> "
+                f"{valeur_securisee}</p>"
             )
+
     urls_galerie = []
 
     if photo:
@@ -4615,26 +4633,39 @@ def details_produit(identifiant: int, request: Request):
 
         galerie_html += "</div>"
     else:
-        galerie_html = "<p>📦 Aucune photo disponible</p>"
+        galerie_html = f"<p>📦 {textes_page['aucune_photo']}</p>"
 
     urls_galerie_js = json.dumps(urls_galerie)
 
     if not utilisateur_id:
-        contact_html = f'<a href="/connexion">{textes_page["connexion"]}</a>'
+        contact_html = (
+            f'<a href="/connexion">{textes_page["connexion"]}</a>'
+        )
 
     elif not vendeur_id:
-        contact_html = f'<p>{textes_page["indisponible"]}</p>'
+        contact_html = (
+            f'<p>{textes_page["indisponible"]}</p>'
+        )
 
     elif str(utilisateur_id) == str(vendeur_id):
-        contact_html = f'<p>{textes_page["vous_vendeur"]}</p>'
+        contact_html = (
+            f'<p>{textes_page["vous_vendeur"]}</p>'
+        )
 
     else:
-        
         contact_html = f"""
             <form action="/conversation/creer/{identifiant}" method="post">
                 <button type="submit">{textes_page["contacter"]}</button>
             </form>
         """
+
+    textes_js = json.dumps({
+        "calcul": textes_page["calcul"],
+        "conversion_indisponible": textes_page["conversion_indisponible"],
+        "prix_devise": textes_page["prix_devise"],
+        "taux_indisponibles": textes_page["taux_indisponibles"],
+        "montant_invalide": textes_page["montant_invalide"]
+    })
 
     return HTMLResponse(f"""
         <!DOCTYPE html>
@@ -4644,170 +4675,222 @@ def details_produit(identifiant: int, request: Request):
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>{nom} - MY BUSINESS</title>
         </head>
+
         <body style="font-family:Arial;background:#f4f6f9;padding:20px;">
+
             <h1>MY MARKET - {textes_page["titre"]}</h1>
-{image}
 
-{galerie_html}
+            {image}
 
-<h2>{nom}</h2>
-{badge_vendeur_html}
-{description_html}
-{caracteristiques_html}
-            <p><strong>{textes_page["prix_original"]} :</strong> {prix_affiche} {devise}</p>
+            {galerie_html}
 
-<p id="prixConverti" style="color:green;font-weight:bold;">
-    Calcul de la conversion...
-</p>
-            <p><strong>{textes_page["categorie"]} :</strong> {categorie}</p>
-<div style="border:1px solid #ddd;padding:15px;border-radius:10px;margin:15px 0;">
-    <h3>{textes_page["convertisseur"]}</h3>
+            <h2>{nom}</h2>
 
-    <input type="number" id="montantConversion"
-           placeholder="{textes_page["montant"]}" min="0" step="any">
+            {badge_vendeur_html}
 
-    <select id="deviseSource">
-        <option value="GNF">GNF</option>
-        <option value="SLE" selected>SLE</option>
-        <option value="USD">USD</option>
-        <option value="EUR">EUR</option>
-    </select>
+            {description_html}
 
-    <select id="deviseCible">
-        <option value="GNF">GNF</option>
-        <option value="SLE">SLE</option>
-        <option value="USD">USD</option>
-        <option value="EUR">EUR</option>
-    </select>
+            {caracteristiques_html}
 
-<button type="button" onclick="convertirManuellement()">
-    {textes_page["convertir"]}
-</button>
+            <p>
+                <strong>{textes_page["prix_original"]} :</strong>
+                {prix_affiche} {devise}
+            </p>
 
-    <p id="resultatConversion"></p>
-</div>
-            <p><strong>{textes_page["etat"]} :</strong> {etat}</p>
+            <p id="prixConverti" style="color:green;font-weight:bold;">
+                {textes_page["calcul"]}
+            </p>
+
+            <p>
+                <strong>{textes_page["categorie"]} :</strong>
+                {categorie}
+            </p>
+
+            <div style="border:1px solid #ddd;padding:15px;border-radius:10px;margin:15px 0;">
+
+                <h3>{textes_page["convertisseur"]}</h3>
+
+                <input type="number" id="montantConversion"
+                       placeholder="{textes_page["montant"]}"
+                       min="0" step="any">
+
+                <select id="deviseSource">
+                    <option value="GNF">GNF</option>
+                    <option value="SLE" selected>SLE</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                </select>
+
+                <select id="deviseCible">
+                    <option value="GNF">GNF</option>
+                    <option value="SLE">SLE</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                </select>
+
+                <button type="button" onclick="convertirManuellement()">
+                    {textes_page["convertir"]}
+                </button>
+
+                <p id="resultatConversion"></p>
+            </div>
+
+            <p>
+                <strong>{textes_page["etat"]} :</strong>
+                {etat}
+            </p>
+
             {taille_html}
-            <p><strong>{textes_page["vendeur"]} :</strong> {boutique}</p>
-{profil_vendeur_html}
-{contact_html}
-            <div id="galerieModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;align-items:center;justify-content:center;">
 
-    <button onclick="changerPhoto(-1)" style="position:absolute;left:15px;top:50%;font-size:35px;">❮</button>
+            <p>
+                <strong>{textes_page["vendeur"]} :</strong>
+                {boutique}
+            </p>
 
-    <img id="photoGrande" style="max-width:85%;max-height:80%;object-fit:contain;">
+            {profil_vendeur_html}
 
-    <button onclick="changerPhoto(1)" style="position:absolute;right:15px;top:50%;font-size:35px;">❯</button>
+            {contact_html}
 
-    <button onclick="fermerGalerie()" style="position:absolute;top:15px;right:15px;font-size:25px;">✕</button>
-</div>
+            <div id="galerieModal"
+                 style="display:none;position:fixed;inset:0;
+                        background:rgba(0,0,0,0.95);z-index:9999;
+                        align-items:center;justify-content:center;">
 
+                <button onclick="changerPhoto(-1)"
+                        style="position:absolute;left:15px;top:50%;font-size:35px;">
+                    ❮
+                </button>
 
-<script>
-const photosGalerie = {urls_galerie_js};
-let indexPhoto = 0;
+                <img id="photoGrande"
+                     style="max-width:85%;max-height:80%;object-fit:contain;">
 
-const prixOriginal = {prix_js};
-const deviseVendeur = {devise_js};
-const deviseAcheteur = {devise_acheteur_js};
+                <button onclick="changerPhoto(1)"
+                        style="position:absolute;right:15px;top:50%;font-size:35px;">
+                    ❯
+                </button>
 
-let tauxDevises = null;
+                <button onclick="fermerGalerie()"
+                        style="position:absolute;top:15px;right:15px;font-size:25px;">
+                    ✕
+                </button>
+            </div>
 
-if (photosGalerie.length === 0) {{
-    console.log("Aucune photo dans la galerie");
-}}
+            <script>
+            const photosGalerie = {urls_galerie_js};
+            let indexPhoto = 0;
 
-function ouvrirGalerie(index) {{
-    indexPhoto = index;
-    document.getElementById("photoGrande").src = photosGalerie[indexPhoto];
-    document.getElementById("galerieModal").style.display = "flex";
-}}
+            const prixOriginal = {prix_js};
+            const deviseVendeur = {devise_js};
+            const deviseAcheteur = {devise_acheteur_js};
+            const textes = {textes_js};
 
-function changerPhoto(direction) {{
-    if (photosGalerie.length === 0) return;
-    indexPhoto = (indexPhoto + direction + photosGalerie.length) % photosGalerie.length;
-    document.getElementById("photoGrande").src = photosGalerie[indexPhoto];
-}}
+            let tauxDevises = null;
 
-function fermerGalerie() {{
-    document.getElementById("galerieModal").style.display = "none";
-}}
+            if (photosGalerie.length === 0) {{
+                console.log("Aucune photo dans la galerie");
+            }}
 
-async function chargerTaux() {{
-    try {{
-        const reponse = await fetch("https://open.er-api.com/v6/latest/USD");
-        const donnees = await reponse.json();
+            function ouvrirGalerie(index) {{
+                indexPhoto = index;
+                document.getElementById("photoGrande").src = photosGalerie[indexPhoto];
+                document.getElementById("galerieModal").style.display = "flex";
+            }}
 
-        if (donnees.result !== "success") {{
-            throw new Error("Taux indisponibles");
-        }}
+            function changerPhoto(direction) {{
+                if (photosGalerie.length === 0) return;
+                indexPhoto = (indexPhoto + direction + photosGalerie.length) % photosGalerie.length;
+                document.getElementById("photoGrande").src = photosGalerie[indexPhoto];
+            }}
 
-        tauxDevises = donnees.rates;
-        afficherPrixConverti();
-    }} catch (erreur) {{
-        document.getElementById("prixConverti").textContent =
-            "Conversion momentanément indisponible.";
-    }}
-}}
+            function fermerGalerie() {{
+                document.getElementById("galerieModal").style.display = "none";
+            }}
 
-function convertirMontant(montant, source, cible) {{
-    if (!tauxDevises || !tauxDevises[source] || !tauxDevises[cible]) {{
-        return null;
-    }}
+            async function chargerTaux() {{
+                try {{
+                    const reponse = await fetch("https://open.er-api.com/v6/latest/USD");
+                    const donnees = await reponse.json();
 
-    return montant / tauxDevises[source] * tauxDevises[cible];
-}}
+                    if (donnees.result !== "success") {{
+                        throw new Error("Taux indisponibles");
+                    }}
 
-function afficherPrixConverti() {{
-    const resultat = convertirMontant(
-        prixOriginal, deviseVendeur, deviseAcheteur
-    );
+                    tauxDevises = donnees.rates;
+                    afficherPrixConverti();
 
-    const affichage = document.getElementById("prixConverti");
+                }} catch (erreur) {{
+                    document.getElementById("prixConverti").textContent =
+                        textes.conversion_indisponible;
+                }}
+            }}
 
-    if (resultat === null) {{
-        affichage.textContent = "Conversion indisponible.";
-        return;
-    }}
+            function convertirMontant(montant, source, cible) {{
+                if (!tauxDevises || !tauxDevises[source] || !tauxDevises[cible]) {{
+                    return null;
+                }}
 
-    affichage.textContent =
-        "Prix dans votre devise : " +
-        resultat.toLocaleString("fr-FR", {{maximumFractionDigits: 2}}) +
-        " " + deviseAcheteur;
-}}
+                return montant / tauxDevises[source] * tauxDevises[cible];
+            }}
 
-function convertirManuellement() {{
-    const montant = parseFloat(
-        document.getElementById("montantConversion").value
-    );
+            function afficherPrixConverti() {{
+                const resultat = convertirMontant(
+                    prixOriginal, deviseVendeur, deviseAcheteur
+                );
 
-    const source = document.getElementById("deviseSource").value;
-    const cible = document.getElementById("deviseCible").value;
-    const affichage = document.getElementById("resultatConversion");
+                const affichage = document.getElementById("prixConverti");
 
-    if (!Number.isFinite(montant) || montant < 0) {{
-        affichage.textContent = "Entrez un montant valide.";
-        return;
-    }}
+                if (resultat === null) {{
+                    affichage.textContent = textes.taux_indisponibles;
+                    return;
+                }}
 
-    const resultat = convertirMontant(montant, source, cible);
+                affichage.textContent =
+                    textes.prix_devise +
+                    resultat.toLocaleString("fr-FR", {{maximumFractionDigits: 2}}) +
+                    " " + deviseAcheteur;
+            }}
 
-    if (resultat === null) {{
-        affichage.textContent = "Taux de change indisponibles.";
-        return;
-    }}
+            function convertirManuellement() {{
+                const montant = parseFloat(
+                    document.getElementById("montantConversion").value
+                );
 
-    affichage.textContent =
-        resultat.toLocaleString("fr-FR", {{maximumFractionDigits: 2}}) +
-        " " + cible;
-}}
+                const source = document.getElementById("deviseSource").value;
+                const cible = document.getElementById("deviseCible").value;
+                const affichage = document.getElementById("resultatConversion");
 
-chargerTaux();
-</script>
+                if (!Number.isFinite(montant) || montant < 0) {{
+                    affichage.textContent = textes.montant_invalide;
+                    return;
+                }}
 
-            <p><strong>{textes_page["ville"]} :</strong> {ville}</p>
-            <p><strong>{textes_page["pays"]} :</strong> {pays}</p>
+                const resultat = convertirMontant(montant, source, cible);
+
+                if (resultat === null) {{
+                    affichage.textContent = textes.taux_indisponibles;
+                    return;
+                }}
+
+                affichage.textContent =
+                    resultat.toLocaleString("fr-FR", {{maximumFractionDigits: 2}}) +
+                    " " + cible;
+            }}
+
+            chargerTaux();
+            </script>
+
+            <p>
+                <strong>{textes_page["ville"]} :</strong>
+                {ville}
+            </p>
+
+            <p>
+                <strong>{textes_page["pays"]} :</strong>
+                {pays}
+            </p>
+
             <a href="/market">{textes_page["retour"]}</a>
+
         </body>
         </html>
     """)
