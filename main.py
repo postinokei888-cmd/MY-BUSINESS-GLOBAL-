@@ -3840,6 +3840,8 @@ product.style.display =
         "__OCCASION__": textes["occasion"],
         "__POINTURE__": textes["pointure"],
         "__PAYS__": textes["pays"],
+        "__GUINEE__": textes["guinee"],
+        "__SIERRA_LEONE__": textes["sierra_leone"],
         "__DEVISES__": textes["devises"],
         "__VILLES__": textes["villes"],
         "__MINIMUM__": textes["minimum"],
