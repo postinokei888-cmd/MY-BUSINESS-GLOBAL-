@@ -4615,6 +4615,9 @@ def details_produit(identifiant: int, request: Request):
     boutique = html_lib.escape(
         str(boutique or nom_vendeur or "Vendeur")
     )
+    
+    traductions_page = {}
+
     if anglais:
         traductions_page = {
             "véhicules": "Vehicles",
@@ -4629,6 +4632,22 @@ def details_produit(identifiant: int, request: Request):
             "guinée": "Guinea",
             "sierra leone": "Sierra Leone"
         }
+
+    elif espagnol:
+        traductions_page = {
+            "véhicules": "Vehículos",
+            "vêtement": "Ropa",
+            "maison": "Hogar",
+            "cosmétique": "Cosméticos",
+            "alimentation": "Alimentos",
+            "électronique": "Electrónica",
+            "accessoires": "Accesorios",
+            "neuf": "Nuevo",
+            "occasion": "Usado",
+            "guinée": "Guinea",
+            "sierra leone": "Sierra Leona"
+        }
+
 
         categorie = traductions_page.get(
             categorie.lower(), categorie
@@ -4795,6 +4814,28 @@ def details_produit(identifiant: int, request: Request):
         "oui": "Yes",
         "non": "No"
     }
+    valeurs_es = {
+        "voiture": "Coche",
+        "moto": "Motocicleta",
+        "camion": "Camión",
+        "essence": "Gasolina",
+        "diesel": "Diésel",
+        "électrique": "Eléctrico",
+        "manuelle": "Manual",
+        "automatique": "Automática",
+        "neuf": "Nuevo",
+        "occasion": "Usado",
+        "très bon état": "Muy buen estado",
+        "bon état": "Buen estado",
+        "mauvais état": "Mal estado",
+        "guinée": "Guinea",
+        "sierra leone": "Sierra Leona",
+        "homme": "Hombre",
+        "femme": "Mujer",
+        "mixte": "Unisex",
+        "oui": "Sí",
+        "non": "No"
+    }
 
     caracteristiques_html = ""
 
@@ -4811,6 +4852,14 @@ def details_produit(identifiant: int, request: Request):
 
             if anglais:
                 valeur_traduite = valeurs_en.get(
+                    valeur_affichee.strip().lower()
+                )
+
+                if valeur_traduite:
+                    valeur_affichee = valeur_traduite
+
+            elif espagnol:
+                valeur_traduite = valeurs_es.get(
                     valeur_affichee.strip().lower()
                 )
 
