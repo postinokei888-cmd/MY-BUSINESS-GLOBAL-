@@ -3550,12 +3550,12 @@ def market(request: Request, q: str = "", categorie: str = ""):
 </div>
             <h3>{nom}</h3>
             {badge_vendeur_html}
-            <p>{categorie}</p>
-            <p>{etat}</p>
+            <p>{categorie_affichee}</p>
+            <p>{etat_affiche}</p>
             <p>{taille}</p>
             <p class="price">{prix_affiche} {devise}</p>
             <p class="currency">{devise}</p>
-            <p class="seller">{boutique} · {ville} · {pays}</p>
+            <p class="seller">{boutique} · {ville} · {pays_affiche}</p>
             <a href="/produit/{identifiant}" style="display:block;margin:10px;padding:10px;background:#123b70;color:white;text-align:center;text-decoration:none;border-radius:7px;">__VOIR__</a>
         </div>
         """
