@@ -68,6 +68,7 @@ LANGUES_TRADUCTION = [
     "de", "zh", "it", "sw", "ha",
     "yo", "ff", "wo", "bm", "kri"
 ]
+
 def traduire_texte(texte, langue_source, langue_cible):
     if not texte or langue_source == langue_cible:
         return texte
@@ -92,23 +93,46 @@ def traduire_texte(texte, langue_source, langue_cible):
 
         requete = urllib.request.Request(
             url,
-            headers={"User-Agent": "MY-BUSINESS-GLOBAL"}
+            headers={
+                "User-Agent": "MY-BUSINESS-GLOBAL"
+            }
         )
 
         with urllib.request.urlopen(
-            requete, timeout=8
+            requete, timeout=15
         ) as reponse:
             donnees = json.loads(
                 reponse.read().decode("utf-8")
             )
 
         if donnees.get("responseStatus") == 200:
-            return donnees["responseData"]["translatedText"]
+            traduction = donnees.get(
+                "responseData", {}
+            ).get("translatedText", "")
+
+            if traduction:
+                return traduction
+
+        print(
+            "Réponse MyMemory :",
+            donnees.get("responseStatus"),
+            donnees.get("responseDetails")
+        )
+
+    except urllib.error.HTTPError as erreur:
+        print(
+            "Erreur HTTP traduction :",
+            erreur.code
+        )
 
     except Exception as erreur:
-        print("Erreur traduction :", repr(erreur))
+        print(
+            "Erreur traduction :",
+            repr(erreur)
+        )
 
     return texte
+
 def obtenir_traduction_produit(
     produit_id, texte, langue_source, langue_cible
 ):
