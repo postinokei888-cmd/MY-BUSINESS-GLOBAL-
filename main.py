@@ -63,14 +63,19 @@ def obtenir_langue(request: Request):
         langue = "fr"
 
     return langue
+LANGUES_TRADUCTION = [
+    "fr", "en", "ar", "es", "pt",
+    "de", "zh", "it", "sw", "ha",
+    "yo", "ff", "wo", "bm", "kri"
+]
 def traduire_texte(texte, langue_source, langue_cible):
     if not texte or langue_source == langue_cible:
         return texte
 
-    if langue_source not in ["fr", "en"]:
+    if langue_source not in LANGUES_TRADUCTION:
         return texte
 
-    if langue_cible not in ["fr", "en"]:
+    if langue_cible not in LANGUES_TRADUCTION:
         return texte
 
     try:
