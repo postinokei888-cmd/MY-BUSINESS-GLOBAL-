@@ -3562,7 +3562,7 @@ def market(request: Request, q: str = "", categorie: str = ""):
 
     page = """
     <!DOCTYPE html>
-    <html lang="{langue}">
+    <html lang="fr">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -3849,6 +3849,10 @@ product.style.display =
     </body>
     </html>
     """
+page = page.replace(
+    '<html lang="fr">',
+    f'<html lang="{langue}">'
+)
 
     
     page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
