@@ -3855,7 +3855,7 @@ page = page.replace(
 )
 
     
-    page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
+page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
 
     recherche_securisee = html_lib.escape(q, quote=True)
     page = page.replace("__RECHERCHE__", recherche_securisee)
