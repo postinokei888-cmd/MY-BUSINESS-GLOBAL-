@@ -3849,13 +3849,12 @@ product.style.display =
     </body>
     </html>
     """
-page = page.replace(
-    '<html lang="fr">',
-    f'<html lang="{langue}">'
-)
+    page = page.replace(
+        '<html lang="fr">',
+        f'<html lang="{langue}">'
+    )
 
-    
-page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
+    page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
 
     recherche_securisee = html_lib.escape(q, quote=True)
     page = page.replace("__RECHERCHE__", recherche_securisee)
