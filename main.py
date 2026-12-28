@@ -3342,6 +3342,8 @@ def market(request: Request, q: str = "", categorie: str = ""):
 
     textes_en = {
         "slogan": "Trade without borders",
+        "guinee": "Guinea",
+        "sierra_leone": "Sierra Leone",
         "rechercher": "Search for a product...",
         "categories": "Categories",
         "tous": "All",
@@ -3371,6 +3373,8 @@ def market(request: Request, q: str = "", categorie: str = ""):
 
     textes_es = {
         "slogan": "Comercio sin fronteras",
+        "guinee": "Guinea",
+        "sierra_leone": "Sierra Leona",
         "rechercher": "Buscar un producto...",
         "categories": "Categorías",
         "tous": "Todos",
@@ -3400,6 +3404,8 @@ def market(request: Request, q: str = "", categorie: str = ""):
 
     textes_fr = {
         "slogan": "Le commerce sans frontières",
+        "guinee": "Guinée",
+        "sierra_leone": "Sierra Leone",
         "rechercher": "Rechercher un produit...",
         "categories": "Catégories",
         "tous": "Tous",
