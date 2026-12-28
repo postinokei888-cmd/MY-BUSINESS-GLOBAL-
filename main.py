@@ -4448,6 +4448,8 @@ def details_produit(identifiant: int, request: Request):
         "taux_indisponibles": "Exchange rates unavailable." if anglais else "Taux de change indisponibles.",
         "montant_invalide": "Enter a valid amount." if anglais else "Entrez un montant valide."
     }
+    if espagnol:
+        textes_page = textes_es
 
     # Description originale du vendeur
     description_originale = str(
