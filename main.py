@@ -4594,6 +4594,29 @@ def details_produit(identifiant: int, request: Request):
         "portes": "Number of doors"
     }
 
+        valeurs_en = {
+        "voiture": "Car",
+        "moto": "Motorcycle",
+        "camion": "Truck",
+        "essence": "Petrol",
+        "diesel": "Diesel",
+        "électrique": "Electric",
+        "manuelle": "Manual",
+        "automatique": "Automatic",
+        "neuf": "New",
+        "occasion": "Used",
+        "très bon état": "Very good condition",
+        "bon état": "Good condition",
+        "mauvais état": "Poor condition",
+        "guinée": "Guinea",
+        "sierra leone": "Sierra Leone",
+        "homme": "Men",
+        "femme": "Women",
+        "mixte": "Unisex",
+        "oui": "Yes",
+        "non": "No"
+    }
+
     caracteristiques_html = ""
 
     for cle, libelle in noms_champs.items():
@@ -4603,7 +4626,18 @@ def details_produit(identifiant: int, request: Request):
         valeur = details.get(cle)
 
         if valeur:
-            valeur_securisee = html_lib.escape(str(valeur))
+            valeur_affichee = str(valeur)
+
+            if anglais:
+                valeur_traduite = valeurs_en.get(
+                    valeur_affichee.strip().lower()
+                )
+
+                if valeur_traduite:
+                    valeur_affichee = valeur_traduite
+
+            valeur_securisee = html_lib.escape(valeur_affichee)
+
             caracteristiques_html += (
                 f"<p><strong>{libelle} :</strong> "
                 f"{valeur_securisee}</p>"
