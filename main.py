@@ -4470,6 +4470,20 @@ def details_produit(identifiant: int, request: Request):
     )
     if langue_cible == "en":
         traductions_description = {
+        if langue_cible == "es":
+        traductions_description_es = {
+            "très bon état": "Muy buen estado",
+            "bon état": "Buen estado",
+            "mauvais état": "Mal estado",
+            "excellent état": "Excelente estado",
+            "neuf": "Nuevo",
+            "occasion": "Usado"
+        }
+
+        description_affichee = traductions_description_es.get(
+            description_originale.lower(),
+            description_affichee
+        )
             "très bon état": "Very good condition",
             "bon état": "Good condition",
             "mauvais état": "Poor condition",
