@@ -4594,7 +4594,7 @@ def details_produit(identifiant: int, request: Request):
         "portes": "Number of doors"
     }
 
-        valeurs_en = {
+    valeurs_en = {
         "voiture": "Car",
         "moto": "Motorcycle",
         "camion": "Truck",
