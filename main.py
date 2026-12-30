@@ -6050,40 +6050,82 @@ def details_produit(identifiant: int, request: Request):
     caracteristiques_html = ""
 
     for cle, libelle in noms_champs.items():
-        if anglais:
-            libelle = noms_champs_en.get(cle, libelle)
-        elif espagnol:
-            libelle = noms_champs_es.get(cle, libelle)
 
         valeur = details.get(cle)
 
-        if valeur:
-            valeur_affichee = str(valeur)
+        if valeur is not None and str(valeur).strip():
 
+            valeur_affichee = str(valeur).strip()
+            libelle_affiche = libelle
+
+            # Traduction des noms des caractéristiques
             if anglais:
-                valeur_traduite = valeurs_en.get(
-                    valeur_affichee.strip().lower()
+                libelle_affiche = noms_champs_en.get(
+                    cle, libelle
                 )
-
-                if valeur_traduite:
-                    valeur_affichee = valeur_traduite
 
             elif espagnol:
-                valeur_traduite = valeurs_es.get(
-                    valeur_affichee.strip().lower()
+                libelle_affiche = noms_champs_es.get(
+                    cle, libelle
+                )
+
+            else:
+                libelle_affiche = traduire_texte(
+                    libelle,
+                    "fr",
+                    langue_cible
+                )
+
+            # Traduction des valeurs en anglais
+            if anglais:
+                valeur_traduite = valeurs_en.get(
+                    valeur_affichee.lower()
                 )
 
                 if valeur_traduite:
                     valeur_affichee = valeur_traduite
+                else:
+                    valeur_affichee = traduire_texte(
+                        valeur_affichee,
+                        langue_source,
+                        langue_cible
+                    )
 
-            valeur_securisee = html_lib.escape(valeur_affichee)
+            # Traduction des valeurs en espagnol
+            elif espagnol:
+                valeur_traduite = valeurs_es.get(
+                    valeur_affichee.lower()
+                )
 
-            caracteristiques_html += (
-                f"<p><strong>{libelle} :</strong> "
-                f"{valeur_securisee}</p>"
+                if valeur_traduite:
+                    valeur_affichee = valeur_traduite
+                else:
+                    valeur_affichee = traduire_texte(
+                        valeur_affichee,
+                        langue_source,
+                        langue_cible
+                    )
+
+            # Traduction dans les autres langues
+            else:
+                valeur_affichee = traduire_texte(
+                    valeur_affichee,
+                    langue_source,
+                    langue_cible
+                )
+
+            libelle_securise = html_lib.escape(
+                str(libelle_affiche)
             )
 
-    urls_galerie = []
+            valeur_securisee = html_lib.escape(
+                str(valeur_affichee)
+            )
+
+            caracteristiques_html += (
+                f"<p><strong>{libelle_securise} :</strong> "
+                f"{valeur_securisee}</p>"
+            )
 
     if photo:
         urls_galerie.append(photo)
