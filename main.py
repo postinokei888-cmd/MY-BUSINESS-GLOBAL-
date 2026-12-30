@@ -2943,7 +2943,7 @@ def accueil(request: Request):
     }
 
     t = traductions.get(langue, traductions["fr"])
-    return HTMLResponse("""
+    page = """
     <!DOCTYPE html>
     <html lang="fr">
     <head>
