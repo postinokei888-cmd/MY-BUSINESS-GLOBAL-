@@ -4044,12 +4044,25 @@ def market(request: Request, q: str = "", categorie: str = ""):
         "verifie": "✓ Sɛlɛr we don pas verifikeshɔn"
     }
 
-    if anglais:
-        textes = textes_en
-    elif espagnol:
-        textes = textes_es
-    else:
-        textes = textes_fr
+    dictionnaires_langues = {
+        "fr": textes_fr,
+        "en": textes_en,
+        "es": textes_es,
+        "pt": textes_pt,
+        "de": textes_de,
+        "it": textes_it,
+        "zh": textes_zh,
+        "ar": textes_ar,
+        "sw": textes_sw,
+        "ha": textes_ha,
+        "yo": textes_yo,
+        "ff": textes_ff,
+        "wo": textes_wo,
+        "bm": textes_bm,
+        "kri": textes_kri
+    }
+
+    textes = dictionnaires_langues.get(langue, textes_fr)
 
     resultat = supabase.table("products").select("*").order("id", desc=True).execute()
     annonces = resultat.data
@@ -4113,8 +4126,17 @@ def market(request: Request, q: str = "", categorie: str = ""):
         etat_affiche = etat
         pays_affiche = pays
 
-        if espagnol:
-            categories_es = {
+        categories_traduites = {
+            "en": {
+                "véhicules": "Vehicles",
+                "vêtement": "Clothing",
+                "maison": "Home",
+                "cosmétique": "Cosmetics",
+                "alimentation": "Food",
+                "électronique": "Electronics",
+                "accessoires": "Accessories"
+            },
+            "es": {
                 "véhicules": "Vehículos",
                 "vêtement": "Ropa",
                 "maison": "Hogar",
@@ -4122,29 +4144,162 @@ def market(request: Request, q: str = "", categorie: str = ""):
                 "alimentation": "Alimentos",
                 "électronique": "Electrónica",
                 "accessoires": "Accesorios"
+            },
+            "pt": {
+                "véhicules": "Veículos",
+                "vêtement": "Roupas",
+                "maison": "Casa",
+                "cosmétique": "Cosméticos",
+                "alimentation": "Alimentos",
+                "électronique": "Eletrônicos",
+                "accessoires": "Acessórios"
+            },
+            "de": {
+                "véhicules": "Fahrzeuge",
+                "vêtement": "Kleidung",
+                "maison": "Haus",
+                "cosmétique": "Kosmetik",
+                "alimentation": "Lebensmittel",
+                "électronique": "Elektronik",
+                "accessoires": "Accessoires"
+            },
+            "it": {
+                "véhicules": "Veicoli",
+                "vêtement": "Abbigliamento",
+                "maison": "Casa",
+                "cosmétique": "Cosmetici",
+                "alimentation": "Alimentari",
+                "électronique": "Elettronica",
+                "accessoires": "Accessori"
+            },
+            "zh": {
+                "véhicules": "车辆",
+                "vêtement": "服装",
+                "maison": "家居",
+                "cosmétique": "化妆品",
+                "alimentation": "食品",
+                "électronique": "电子产品",
+                "accessoires": "配饰"
+            },
+            "ar": {
+                "véhicules": "المركبات",
+                "vêtement": "الملابس",
+                "maison": "المنزل",
+                "cosmétique": "مستحضرات التجميل",
+                "alimentation": "الأغذية",
+                "électronique": "الإلكترونيات",
+                "accessoires": "الإكسسوارات"
+            },
+            "sw": {
+                "véhicules": "Magari",
+                "vêtement": "Nguo",
+                "maison": "Nyumbani",
+                "cosmétique": "Vipodozi",
+                "alimentation": "Chakula",
+                "électronique": "Elektroniki",
+                "accessoires": "Vifaa"
+            },
+            "ha": {
+                "véhicules": "Motoci",
+                "vêtement": "Tufafi",
+                "maison": "Gida",
+                "cosmétique": "Kayan kwalliya",
+                "alimentation": "Abinci",
+                "électronique": "Na'urorin lantarki",
+                "accessoires": "Na'urorin haɗi"
+            },
+            "yo": {
+                "véhicules": "Ọkọ̀",
+                "vêtement": "Aṣọ",
+                "maison": "Ilé",
+                "cosmétique": "Ohun ìpara",
+                "alimentation": "Oúnjẹ",
+                "électronique": "Ẹ̀rọ itanna",
+                "accessoires": "Àwọn ohun èlò"
+            },
+            "ff": {
+                "véhicules": "Motooji",
+                "vêtement": "Kolte",
+                "maison": "Galle",
+                "cosmétique": "Cosmetique",
+                "alimentation": "Ñamri",
+                "électronique": "Elektronik",
+                "accessoires": "Kawtal"
+            },
+            "wo": {
+                "véhicules": "Woto yi",
+                "vêtement": "Yére yi",
+                "maison": "Kër",
+                "cosmétique": "Lëf yu rafet",
+                "alimentation": "Lekkat yi",
+                "électronique": "Elektronik",
+                "accessoires": "Jumtukaay yi"
+            },
+            "bm": {
+                "véhicules": "Mobiliw",
+                "vêtement": "Faani",
+                "maison": "So",
+                "cosmétique": "Kɔlɔsi fɛn",
+                "alimentation": "Dumuni",
+                "électronique": "Elektroniki",
+                "accessoires": "Fɛn nataw"
+            },
+            "kri": {
+                "véhicules": "Motoka dɛn",
+                "vêtement": "Klɔt dɛn",
+                "maison": "Ous",
+                "cosmétique": "Makɛ op",
+                "alimentation": "It dɛn",
+                "électronique": "Elektronik",
+                "accessoires": "Aksɛsori dɛn"
             }
+        }
 
-            etats_es = {
-                "neuf": "Nuevo",
-                "occasion": "Usado"
-            }
+        etats_traduits = {
+            "en": {"neuf": "New", "occasion": "Used"},
+            "es": {"neuf": "Nuevo", "occasion": "Usado"},
+            "pt": {"neuf": "Novo", "occasion": "Usado"},
+            "de": {"neuf": "Neu", "occasion": "Gebraucht"},
+            "it": {"neuf": "Nuovo", "occasion": "Usato"},
+            "zh": {"neuf": "全新", "occasion": "二手"},
+            "ar": {"neuf": "جديد", "occasion": "مستعمل"},
+            "sw": {"neuf": "Mpya", "occasion": "Iliyotumika"},
+            "ha": {"neuf": "Sabo", "occasion": "An yi amfani da shi"},
+            "yo": {"neuf": "Tuntun", "occasion": "Tí a ti lò"},
+            "ff": {"neuf": "Kesum", "occasion": "Huuwi"},
+            "wo": {"neuf": "Bees", "occasion": "Jëfandikoo nañu ko"},
+            "bm": {"neuf": "Kura", "occasion": "Baarakɛlen"},
+            "kri": {"neuf": "Nyu", "occasion": "Yuz"}
+        }
 
-            pays_es = {
-                "guinée": "Guinea",
-                "sierra leone": "Sierra Leone"
-            }
+        pays_traduits = {
+            "en": {"guinée": "Guinea", "sierra leone": "Sierra Leone"},
+            "es": {"guinée": "Guinea", "sierra leone": "Sierra Leona"},
+            "pt": {"guinée": "Guiné", "sierra leone": "Serra Leoa"},
+            "de": {"guinée": "Guinea", "sierra leone": "Sierra Leone"},
+            "it": {"guinée": "Guinea", "sierra leone": "Sierra Leone"},
+            "zh": {"guinée": "几内亚", "sierra leone": "塞拉利昂"},
+            "ar": {"guinée": "غينيا", "sierra leone": "سيراليون"},
+            "sw": {"guinée": "Gine", "sierra leone": "Sierra Leone"},
+            "ha": {"guinée": "Gini", "sierra leone": "Saliyo"},
+            "yo": {"guinée": "Guinea", "sierra leone": "Sierra Leone"},
+            "ff": {"guinée": "Gine", "sierra leone": "Sierra Leone"},
+            "wo": {"guinée": "Ginne", "sierra leone": "Sierra Leone"},
+            "bm": {"guinée": "Gine", "sierra leone": "Sierra Leone"},
+            "kri": {"guinée": "Guinea", "sierra leone": "Salone"}
+        }
 
-            categorie_affichee = categories_es.get(
-                categorie.lower(), categorie
-            )
+        categorie_affichee = categories_traduites.get(
+            langue, {}
+        ).get(categorie.lower(), categorie)
 
-            etat_affiche = etats_es.get(
-                etat.lower(), etat
-            )
+        etat_affiche = etats_traduits.get(
+            langue, {}
+        ).get(etat.lower(), etat)
 
-            pays_affiche = pays_es.get(
-                pays.lower(), pays
-            )
+        pays_affiche = pays_traduits.get(
+            langue, {}
+        ).get(pays.lower(), pays)
 
         if photo:
             image = f'<img src="{photo}" alt="{nom}">'
