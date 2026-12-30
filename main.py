@@ -4311,7 +4311,7 @@ def market(request: Request, q: str = "", categorie: str = ""):
             <div class="photo" style="position:relative;">
     {image}
     <span style="position:absolute;top:10px;left:10px;background:{couleur_badge};color:white;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold;">
-        {etat.upper()}
+        {etat_affiche}
     </span>
 </div>
             <h3>{nom}</h3>
