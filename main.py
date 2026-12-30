@@ -6126,6 +6126,7 @@ def details_produit(identifiant: int, request: Request):
                 f"<p><strong>{libelle_securise} :</strong> "
                 f"{valeur_securisee}</p>"
             )
+    urls_galerie = []
 
     if photo:
         urls_galerie.append(photo)
