@@ -5664,7 +5664,7 @@ def details_produit(identifiant: int, request: Request):
     ).strip()
 
     # Langue du vendeur et langue de l'acheteur
-    langue_source = details.get(
+langue_source = details.get(
     "description_language"
 ) or "fr"
 
