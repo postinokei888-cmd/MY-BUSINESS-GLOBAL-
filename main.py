@@ -4617,7 +4617,7 @@ product.style.display =
     """
     page = page.replace(
         '<html lang="fr">',
-        f'<html lang="{langue}">'
+        f'<html lang="{langue}" dir="{"rtl" if langue == "ar" else "ltr"}">'
     )
 
     page = page.replace("<!-- PRODUITS_DYNAMIQUES -->", produits_html)
