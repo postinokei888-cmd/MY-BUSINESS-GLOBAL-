@@ -6001,6 +6001,40 @@ def details_produit(identifiant: int, request: Request):
         "boite_vitesse": "Transmisión",
         "portes": "Número de puertas"
     }
+    noms_champs_de = {
+        "superficie": "Fläche",
+        "type_terrain": "Grundstücksart",
+        "document_foncier": "Grundstücksdokument",
+        "genre_vetement": "Geschlecht",
+        "taille_vetement": "Kleidergröße",
+        "couleur": "Farbe",
+        "matiere": "Material",
+        "transaction_maison": "Art der Transaktion",
+        "chambres": "Schlafzimmer",
+        "salles_bain": "Badezimmer",
+        "salons": "Wohnzimmer",
+        "maison_superficie": "Wohnfläche",
+        "etages": "Stockwerke",
+        "garage": "Garage",
+        "marque": "Marke",
+        "type_cosmetique": "Kosmetikart",
+        "contenance": "Füllmenge",
+        "type_peau": "Hauttyp",
+        "expiration": "Ablaufdatum",
+        "type_aliment": "Lebensmittelart",
+        "quantite": "Menge",
+        "etat_aliment": "Zustand der Lebensmittel",
+        "peremption": "Mindesthaltbarkeitsdatum",
+        "conservation": "Lagerung",
+        "type_vehicule": "Fahrzeugtyp",
+        "marque_vehicule": "Marke",
+        "modele_vehicule": "Modell",
+        "annee_vehicule": "Baujahr",
+        "kilometrage": "Kilometerstand",
+        "carburant": "Kraftstoff",
+        "boite_vitesse": "Getriebe",
+        "portes": "Anzahl der Türen"
+    }
 
     valeurs_en = {
         "voiture": "Car",
@@ -6060,59 +6094,57 @@ def details_produit(identifiant: int, request: Request):
 
             # Traduction des noms des caractéristiques
             if anglais:
-                libelle_affiche = noms_champs_en.get(
-                    cle, libelle
-                )
+                libelle_affiche = noms_champs_en.get(cle, libelle)
 
             elif espagnol:
-                libelle_affiche = noms_champs_es.get(
-                    cle, libelle
-                )
+                libelle_affiche = noms_champs_es.get(cle, libelle)
+
+            elif langue_cible == "de":
+                libelle_affiche = noms_champs_de.get(cle, libelle)
 
             else:
                 libelle_affiche = traduire_texte(
-                    libelle,
-                    "fr",
-                    langue_cible
+                    libelle, "fr", langue_cible
                 )
 
-            # Traduction des valeurs en anglais
+            # Traduction des valeurs
+            valeur_cle = valeur_affichee.lower()
+
             if anglais:
-                valeur_traduite = valeurs_en.get(
-                    valeur_affichee.lower()
+                valeur_affichee = valeurs_en.get(
+                    valeur_cle, valeur_affichee
                 )
 
-                if valeur_traduite:
-                    valeur_affichee = valeur_traduite
-                else:
-                    valeur_affichee = traduire_texte(
-                        valeur_affichee,
-                        langue_source,
-                        langue_cible
-                    )
-
-            # Traduction des valeurs en espagnol
             elif espagnol:
-                valeur_traduite = valeurs_es.get(
-                    valeur_affichee.lower()
+                valeur_affichee = valeurs_es.get(
+                    valeur_cle, valeur_affichee
                 )
 
-                if valeur_traduite:
-                    valeur_affichee = valeur_traduite
-                else:
-                    valeur_affichee = traduire_texte(
-                        valeur_affichee,
-                        langue_source,
-                        langue_cible
-                    )
-
-            # Traduction dans les autres langues
-            else:
-                valeur_affichee = traduire_texte(
-                    valeur_affichee,
-                    langue_source,
-                    langue_cible
+            elif langue_cible == "de":
+                valeur_affichee = valeurs_de.get(
+                    valeur_cle, valeur_affichee
                 )
+
+            # Préserver les marques, modèles et nombres
+            if cle in (
+                "marque",
+                "marque_vehicule",
+                "modele_vehicule",
+                "annee_vehicule",
+                "kilometrage",
+                "superficie",
+                "maison_superficie",
+                "chambres",
+                "salles_bain",
+                "salons",
+                "etages",
+                "portes",
+                "quantite",
+                "contenance",
+                "expiration",
+                "peremption"
+            ):
+                valeur_affichee = valeur
 
             libelle_securise = html_lib.escape(
                 str(libelle_affiche)
