@@ -3218,8 +3218,12 @@ document.getElementById("choixLangue").value = "__LANGUE_ACTIVE__";
     ).replace(
         '{t["autres"]}', t["autres"]
     ).replace(
+        '{t["notifications"]}', t["notifications"]
+    ).replace(
         "__LANGUE_ACTIVE__", langue
-    ))
+    )
+
+    return HTMLResponse(page)
 @app.get("/test-render")
 def test_render():
     return {
