@@ -2957,6 +2957,24 @@ def accueil(request: Request):
             "maison": "Hogar",
             "beaute": "Belleza",
             "autres": "Otros productos"
+        },
+        "pt": {
+            "slogan": "Comércio sem fronteiras",
+            "bienvenue": "Bem-vindo à MY BUSINESS GLOBAL",
+            "description": "Compre, venda e desenvolva o seu negócio. Descubra produtos e vendedores em vários países.",
+            "rechercher": "Pesquisar",
+            "placeholder": "Pesquisar um produto...",
+            "decouvrir": "Descobrir MY MARKET",
+            "inscription": "Criar uma conta",
+            "connexion": "Entrar",
+            "categories": "As nossas categorias",
+            "notifications": "Ativar as notificações",
+            "mode": "Moda",
+            "electronique": "Eletrónica",
+            "accessoires": "Acessórios",
+            "maison": "Casa",
+            "beaute": "Beleza",
+            "autres": "Outros produtos"
         }
     }
 
