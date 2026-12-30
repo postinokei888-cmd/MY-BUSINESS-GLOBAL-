@@ -5664,12 +5664,12 @@ def details_produit(identifiant: int, request: Request):
     ).strip()
 
     # Langue du vendeur et langue de l'acheteur
-langue_source = details.get(
-    "description_language"
-) or "fr"
+    langue_source = details.get(
+        "description_language"
+    ) or "fr"
 
-if langue_source not in LANGUES_TRADUCTION:
-    langue_source = "fr"
+    if langue_source not in LANGUES_TRADUCTION:
+        langue_source = "fr"
 
     # Traduction automatique de la description
     description_affichee = obtenir_traduction_produit(
