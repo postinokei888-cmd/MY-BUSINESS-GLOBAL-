@@ -6927,6 +6927,27 @@ def details_produit(identifiant: int, request: Request):
     noms_champs_langue = dictionnaires_noms_champs.get(
         langue_cible
     )
+    dictionnaires_valeurs = {
+        "fr": {},
+        "en": valeurs_en,
+        "es": valeurs_es,
+        "de": valeurs_de,
+        "it": valeurs_it,
+        "pt": valeurs_pt,
+        "zh": valeurs_zh,
+        "ar": valeurs_ar,
+        "sw": valeurs_sw,
+        "ha": valeurs_ha,
+        "yo": valeurs_yo,
+        "ff": valeurs_ff,
+        "wo": valeurs_wo,
+        "bm": valeurs_bm,
+        "kri": valeurs_kri
+    }
+
+    valeurs_langue = dictionnaires_valeurs.get(
+        langue_cible, {}
+    )
 
     caracteristiques_html = ""
 
