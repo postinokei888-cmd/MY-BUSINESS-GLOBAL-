@@ -5825,38 +5825,160 @@ def details_produit(identifiant: int, request: Request):
     boutique = html_lib.escape(
         str(boutique or nom_vendeur or "Vendeur")
     )
-    
-    traductions_page = {}
 
-    if anglais:
-        traductions_page = {
-            "véhicules": "Vehicles",
-            "vêtement": "Clothing",
-            "maison": "Home",
-            "cosmétique": "Cosmetics",
-            "alimentation": "Food",
-            "électronique": "Electronics",
-            "accessoires": "Accessories",
-            "neuf": "New",
-            "occasion": "Used",
-            "guinée": "Guinea",
-            "sierra leone": "Sierra Leone"
+        dictionnaires_traductions_page = {
+            "fr": {
+                "véhicules": "Véhicules",
+                "vêtement": "Vêtement",
+                "maison": "Maison",
+                "cosmétique": "Cosmétique",
+                "alimentation": "Alimentation",
+                "électronique": "Électronique",
+                "accessoires": "Accessoires",
+                "neuf": "Neuf",
+                "occasion": "Occasion",
+                "guinée": "Guinée",
+                "sierra leone": "Sierra Leone"
+            },
+            "en": {
+                "véhicules": "Vehicles",
+                "vêtement": "Clothing",
+                "maison": "Home",
+                "cosmétique": "Cosmetics",
+                "alimentation": "Food",
+                "électronique": "Electronics",
+                "accessoires": "Accessories",
+                "neuf": "New",
+                "occasion": "Used",
+                "guinée": "Guinea",
+                "sierra leone": "Sierra Leone"
+            },
+            "es": {
+                "véhicules": "Vehículos",
+                "vêtement": "Ropa",
+                "maison": "Hogar",
+                "cosmétique": "Cosméticos",
+                "alimentation": "Alimentos",
+                "électronique": "Electrónica",
+                "accessoires": "Accesorios",
+                "neuf": "Nuevo",
+                "occasion": "Usado",
+                "guinée": "Guinea",
+                "sierra leone": "Sierra Leona"
+            },
+            "pt": {
+                "véhicules": "Veículos",
+                "vêtement": "Roupas",
+                "maison": "Casa",
+                "cosmétique": "Cosméticos",
+                "alimentation": "Alimentos",
+                "électronique": "Eletrônicos",
+                "accessoires": "Acessórios",
+                "neuf": "Novo",
+                "occasion": "Usado",
+                "guinée": "Guiné",
+                "sierra leone": "Serra Leoa"
+            },
+            "de": {
+                "véhicules": "Fahrzeuge",
+                "vêtement": "Kleidung",
+                "maison": "Haus",
+                "cosmétique": "Kosmetik",
+                "alimentation": "Lebensmittel",
+                "électronique": "Elektronik",
+                "accessoires": "Accessoires",
+                "neuf": "Neu",
+                "occasion": "Gebraucht",
+                "guinée": "Guinea",
+                "sierra leone": "Sierra Leone"
+            },
+            "it": {
+                "véhicules": "Veicoli",
+                "vêtement": "Abbigliamento",
+                "maison": "Casa",
+                "cosmétique": "Cosmetici",
+                "alimentation": "Alimentari",
+                "électronique": "Elettronica",
+                "accessoires": "Accessori",
+                "neuf": "Nuovo",
+                "occasion": "Usato",
+                "guinée": "Guinea",
+                "sierra leone": "Sierra Leone"
+            },
+            "zh": {
+                "véhicules": "车辆",
+                "vêtement": "服装",
+                "maison": "家居",
+                "cosmétique": "化妆品",
+                "alimentation": "食品",
+                "électronique": "电子产品",
+                "accessoires": "配件",
+                "neuf": "全新",
+                "occasion": "二手",
+                "guinée": "几内亚",
+                "sierra leone": "塞拉利昂"
+            },
+            "ar": {
+                "véhicules": "مركبات",
+                "vêtement": "ملابس",
+                "maison": "المنزل",
+                "cosmétique": "مستحضرات التجميل",
+                "alimentation": "مواد غذائية",
+                "électronique": "إلكترونيات",
+                "accessoires": "إكسسوارات",
+                "neuf": "جديد",
+                "occasion": "مستعمل",
+                "guinée": "غينيا",
+                "sierra leone": "سيراليون"
+            },
+            "sw": {
+                "véhicules": "Magari na vyombo",
+                "vêtement": "Nguo",
+                "maison": "Nyumba",
+                "cosmétique": "Vipodozi",
+                "alimentation": "Vyakula",
+                "électronique": "Elektroniki",
+                "accessoires": "Vifaa",
+                "neuf": "Mpya",
+                "occasion": "Iliyotumika",
+                "guinée": "Guinea",
+                "sierra leone": "Sierra Leone"
+            },
+            "ha": {
+                "véhicules": "Motoci",
+                "vêtement": "Tufafi",
+                "maison": "Gida",
+                "cosmétique": "Kayan kwalliya",
+                "alimentation": "Abinci",
+                "électronique": "Kayan lantarki",
+                "accessoires": "Na'urorin haɗi",
+                "neuf": "Sabo",
+                "occasion": "An yi amfani da shi",
+                "guinée": "Guinea",
+                "sierra leone": "Sierra Leone"
+            },
+            "yo": {
+                "véhicules": "Awọn ọkọ",
+                "vêtement": "Aṣọ",
+                "maison": "Ilé",
+                "cosmétique": "Ọjà ìtọ́jú ẹwà",
+                "alimentation": "Oúnjẹ",
+                "électronique": "Ẹ̀rọ itanna",
+                "accessoires": "Àwọn ẹya ẹrọ",
+                "neuf": "Tuntun",
+                "occasion": "Ti a ti lo",
+                "guinée": "Guinea",
+                "sierra leone": "Sierra Leone"
+            },
+            "ff": {},
+            "wo": {},
+            "bm": {},
+            "kri": {}
         }
 
-    elif espagnol:
-        traductions_page = {
-            "véhicules": "Vehículos",
-            "vêtement": "Ropa",
-            "maison": "Hogar",
-            "cosmétique": "Cosméticos",
-            "alimentation": "Alimentos",
-            "électronique": "Electrónica",
-            "accessoires": "Accesorios",
-            "neuf": "Nuevo",
-            "occasion": "Usado",
-            "guinée": "Guinea",
-            "sierra leone": "Sierra Leona"
-        }
+        traductions_page = dictionnaires_traductions_page.get(
+            langue_cible, dictionnaires_traductions_page["fr"]
+        )
 
 
         categorie = traductions_page.get(
