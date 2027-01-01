@@ -5853,23 +5853,6 @@ def details_produit(identifiant: int, request: Request):
         except Exception as erreur:
             print("Erreur récupération profil vendeur :", repr(erreur))
 
-    if vendeur_id:
-        try:
-            profil_vendeur = supabase.table(
-                "profiles"
-            ).select(
-                "seller_verified"
-            ).eq(
-                "id", vendeur_id
-            ).execute()
-
-            if profil_vendeur.data:
-                vendeur_verifie = bool(
-                    profil_vendeur.data[0].get("seller_verified")
-                )
-
-        except Exception as erreur:
-            print("Erreur vérification vendeur :", repr(erreur))
 
     badge_vendeur_html = (
         '<span style="background:#e5f0ff;color:#1456a0;'
@@ -5908,6 +5891,11 @@ def details_produit(identifiant: int, request: Request):
     categorie = produit.get("category")
     etat = produit.get("state")
     prix = produit.get("price")
+
+    try:
+        prix = float(prix or 0)
+    except (TypeError, ValueError):
+        prix = 0.0
     devise = produit.get("currency")
     pays = produit.get("country")
     ville = produit.get("city")
@@ -5923,7 +5911,6 @@ def details_produit(identifiant: int, request: Request):
     pays = html_lib.escape(str(pays or ""))
     ville = html_lib.escape(str(ville or ""))
     taille = html_lib.escape(str(taille or ""))
-    boutique = html_lib.escape(str(boutique or ""))
     boutique = html_lib.escape(
         str(boutique or nom_vendeur or "Vendeur")
     )
@@ -6085,6 +6072,7 @@ def details_produit(identifiant: int, request: Request):
             "guinée": "Guinea",
             "sierra leone": "Sierra Leone"
         }
+    }
 
     traductions_page = dictionnaires_traductions_page.get(
         langue_cible, dictionnaires_traductions_page["fr"]
@@ -7112,7 +7100,9 @@ def details_produit(identifiant: int, request: Request):
     else:
         galerie_html = f"<p>📦 {textes_page['aucune_photo']}</p>"
 
-    urls_galerie_js = json.dumps(urls_galerie)
+    urls_galerie_js = json.dumps(
+        urls_galerie
+    ).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
     if not utilisateur_id:
         contact_html = (
