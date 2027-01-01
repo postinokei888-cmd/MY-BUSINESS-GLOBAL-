@@ -249,44 +249,220 @@ DATABASE = "my_business.db"
 def inscription(request: Request):
     langue = obtenir_langue(request)
 
-    if langue == "en":
-        textes = {
-            "titre": "Create a MY BUSINESS GLOBAL account",
-            "nom": "Full name",
-            "nom_placeholder": "Full name",
-            "email": "Email address",
-            "email_placeholder": "Email address",
-            "mot_de_passe": "Password",
-            "mot_de_passe_placeholder": "Password",
-            "question": "How would you like to use MY BUSINESS GLOBAL?",
-            "choix": "You can choose several activities.",
-            "acheteur": "Buy products and services",
-            "vendeur": "Sell products / manage a shop",
-            "immobilier": "Sell or rent houses and land",
-            "voyage": "Travel agent",
-            "services": "Offer services",
-            "autre": "Other activity",
-            "bouton": "Create my account"
-        }
-    else:
-        textes = {
-            "titre": "Créer un compte MY BUSINESS GLOBAL",
-            "nom": "Nom complet",
-            "nom_placeholder": "Nom complet",
-            "email": "Adresse email",
-            "email_placeholder": "Adresse email",
-            "mot_de_passe": "Mot de passe",
-            "mot_de_passe_placeholder": "Mot de passe",
-            "question": "Comment souhaitez-vous utiliser MY BUSINESS GLOBAL ?",
-            "choix": "Vous pouvez choisir plusieurs activités.",
-            "acheteur": "Acheter des produits et services",
-            "vendeur": "Vendre des produits / gérer une boutique",
-            "immobilier": "Vendre ou louer des maisons et parcelles",
-            "voyage": "Agent de voyage",
-            "services": "Proposer des services",
-            "autre": "Autre activité",
-            "bouton": "Créer mon compte"
-        }
+    
+    cles_textes = [
+        "titre", "nom", "nom_placeholder", "email",
+        "email_placeholder", "mot_de_passe",
+        "mot_de_passe_placeholder", "question", "choix",
+        "acheteur", "vendeur", "immobilier", "voyage",
+        "services", "autre", "bouton"
+    ]
+
+    traductions_inscription = {
+        "fr": [
+            "Créer un compte MY BUSINESS",
+            "Nom complet", "Nom complet",
+            "Adresse email", "Adresse email",
+            "Mot de passe", "Mot de passe",
+            "Comment souhaitez-vous utiliser MY BUSINESS ?",
+            "Vous pouvez choisir plusieurs activités.",
+            "Acheter des produits et services",
+            "Vendre des produits / gérer une boutique",
+            "Vendre ou louer des maisons et parcelles",
+            "Agent de voyage", "Proposer des services",
+            "Autre activité", "Créer mon compte"
+        ],
+        "en": [
+            "Create a MY BUSINESS account",
+            "Full name", "Full name",
+            "Email address", "Email address",
+            "Password", "Password",
+            "How would you like to use MY BUSINESS?",
+            "You can choose several activities.",
+            "Buy products and services",
+            "Sell products / manage a shop",
+            "Sell or rent houses and land",
+            "Travel agent", "Offer services",
+            "Other activity", "Create my account"
+        ],
+        "es": [
+            "Crear una cuenta de MY BUSINESS",
+            "Nombre completo", "Nombre completo",
+            "Correo electrónico", "Correo electrónico",
+            "Contraseña", "Contraseña",
+            "¿Cómo desea utilizar MY BUSINESS?",
+            "Puede elegir varias actividades.",
+            "Comprar productos y servicios",
+            "Vender productos / gestionar una tienda",
+            "Vender o alquilar casas y terrenos",
+            "Agente de viajes", "Ofrecer servicios",
+            "Otra actividad", "Crear mi cuenta"
+        ],
+        "de": [
+            "Ein MY BUSINESS-Konto erstellen",
+            "Vollständiger Name", "Vollständiger Name",
+            "E-Mail-Adresse", "E-Mail-Adresse",
+            "Passwort", "Passwort",
+            "Wie möchten Sie MY BUSINESS nutzen?",
+            "Sie können mehrere Aktivitäten auswählen.",
+            "Produkte und Dienstleistungen kaufen",
+            "Produkte verkaufen / ein Geschäft verwalten",
+            "Häuser und Grundstücke verkaufen oder vermieten",
+            "Reisevermittler", "Dienstleistungen anbieten",
+            "Andere Aktivität", "Mein Konto erstellen"
+        ],
+        "it": [
+            "Crea un account MY BUSINESS",
+            "Nome completo", "Nome completo",
+            "Indirizzo email", "Indirizzo email",
+            "Password", "Password",
+            "Come desideri utilizzare MY BUSINESS?",
+            "Puoi scegliere più attività.",
+            "Acquistare prodotti e servizi",
+            "Vendere prodotti / gestire un negozio",
+            "Vendere o affittare case e terreni",
+            "Agente di viaggio", "Offrire servizi",
+            "Altra attività", "Crea il mio account"
+        ],
+        "pt": [
+            "Criar uma conta MY BUSINESS",
+            "Nome completo", "Nome completo",
+            "Endereço de email", "Endereço de email",
+            "Palavra-passe", "Palavra-passe",
+            "Como deseja utilizar o MY BUSINESS?",
+            "Pode escolher várias atividades.",
+            "Comprar produtos e serviços",
+            "Vender produtos / gerir uma loja",
+            "Vender ou alugar casas e terrenos",
+            "Agente de viagens", "Oferecer serviços",
+            "Outra atividade", "Criar a minha conta"
+        ],
+        "zh": [
+            "创建 MY BUSINESS 账户",
+            "全名", "全名",
+            "电子邮箱", "电子邮箱",
+            "密码", "密码",
+            "您想如何使用 MY BUSINESS？",
+            "您可以选择多项活动。",
+            "购买产品和服务",
+            "销售产品 / 管理商店",
+            "出售或出租房屋和土地",
+            "旅行代理", "提供服务",
+            "其他活动", "创建我的账户"
+        ],
+        "ar": [
+            "إنشاء حساب MY BUSINESS",
+            "الاسم الكامل", "الاسم الكامل",
+            "البريد الإلكتروني", "البريد الإلكتروني",
+            "كلمة المرور", "كلمة المرور",
+            "كيف تريد استخدام MY BUSINESS؟",
+            "يمكنك اختيار عدة أنشطة.",
+            "شراء المنتجات والخدمات",
+            "بيع المنتجات / إدارة متجر",
+            "بيع أو تأجير المنازل والأراضي",
+            "وكيل سفر", "تقديم الخدمات",
+            "نشاط آخر", "إنشاء حسابي"
+        ],
+        "sw": [
+            "Fungua akaunti ya MY BUSINESS",
+            "Jina kamili", "Jina kamili",
+            "Barua pepe", "Barua pepe",
+            "Nenosiri", "Nenosiri",
+            "Ungependa kutumia MY BUSINESS vipi?",
+            "Unaweza kuchagua shughuli kadhaa.",
+            "Nunua bidhaa na huduma",
+            "Uza bidhaa / simamia duka",
+            "Uza au kodisha nyumba na viwanja",
+            "Wakala wa usafiri", "Toa huduma",
+            "Shughuli nyingine", "Fungua akaunti yangu"
+        ],
+        "ha": [
+            "Ƙirƙiri asusun MY BUSINESS",
+            "Cikakken suna", "Cikakken suna",
+            "Adireshin imel", "Adireshin imel",
+            "Kalmar sirri", "Kalmar sirri",
+            "Yaya kake son amfani da MY BUSINESS?",
+            "Za ka iya zaɓar ayyuka da yawa.",
+            "Siyan kaya da ayyuka",
+            "Sayar da kaya / gudanar da shago",
+            "Sayarwa ko hayar gidaje da filaye",
+            "Wakilin tafiye-tafiye", "Bayar da ayyuka",
+            "Wani aiki", "Ƙirƙiri asusuna"
+        ],
+        "yo": [
+            "Ṣẹ̀dá àkọọ́lẹ̀ MY BUSINESS",
+            "Orúkọ kíkún", "Orúkọ kíkún",
+            "Àdírẹ́sì ímeèlì", "Àdírẹ́sì ímeèlì",
+            "Ọ̀rọ̀ aṣínà", "Ọ̀rọ̀ aṣínà",
+            "Báwo ni o ṣe fẹ́ lo MY BUSINESS?",
+            "O lè yan ọ̀pọ̀lọpọ̀ iṣẹ́.",
+            "Ra ọjà àti iṣẹ́",
+            "Ta ọjà / ṣàkóso ilé ìtajà",
+            "Ta tàbí yá ilé àti ilẹ̀",
+            "Aṣojú ìrìnàjò", "Pèsè iṣẹ́",
+            "Iṣẹ́ mìíràn", "Ṣẹ̀dá àkọọ́lẹ̀ mi"
+        ],
+        "ff": [
+            "Sosde konte MY BUSINESS",
+            "Innde timmunde", "Innde timmunde",
+            "Ñiiɓirde email", "Ñiiɓirde email",
+            "Finnde", "Finnde",
+            "Hol no mbiy-ɗaa huutoraade MY BUSINESS?",
+            "A waawi suɓaade golle keewɗe.",
+            "Soode jawdi e carwe",
+            "Yeeyde jawdi / reende suudu yeeyirdu",
+            "Yeeyde walla rentinde cuuɗi e leeso",
+            "Jannginoowo jahaangal", "Hokku carwe",
+            "Golle goɗɗe", "Sosde konte am"
+        ],
+        "wo": [
+            "Sos konto MY BUSINESS",
+            "Tur wu mat", "Tur wu mat",
+            "Adres email", "Adres email",
+            "Baatu sirri", "Baatu sirri",
+            "Naka nga bëgg a jëfandikoo MY BUSINESS?",
+            "Mën nga tànn ay liggéey yu bari.",
+            "Jënd jumtukaay ak serwiis",
+            "Jaay jumtukaay / saytu butig",
+            "Jaay walla nangu kër ak suuf",
+            "Agentu tukki", "Jox serwiis",
+            "Liggéey bu beneen", "Sos sama konto"
+        ],
+        "bm": [
+            "MY BUSINESS ka jatebɔ daminɛ",
+            "Tɔgɔ dafalen", "Tɔgɔ dafalen",
+            "Email adrɛsi", "Email adrɛsi",
+            "Sɛgɛsɛgɛlan", "Sɛgɛsɛgɛlan",
+            "I b'a fɛ ka MY BUSINESS kɛ cogo di?",
+            "I bɛ se ka baara caman sugandi.",
+            "Wari sara fɛn ni baara san",
+            "Fɛn feere / butik ɲɛnabɔ",
+            "So ni dugukolo feere walima lɔ",
+            "Tukɛli agent", "Baara di",
+            "Baara wɛrɛ", "N ka jatebɔ daminɛ"
+        ],
+        "kri": [
+            "Mek wan MY BUSINESS akawnt",
+            "Ful nem", "Ful nem",
+            "Email adres", "Email adres",
+            "Paswod", "Paswod",
+            "Aw yu wan yuz MY BUSINESS fɔ?",
+            "Yu kin chuz plenti aktiviti.",
+            "Bay prodɔkt ɛn sɛrvis",
+            "Sɛl prodɔkt / manej wan shop",
+            "Sɛl ɔ rɛnt os ɛn lɛn",
+            "Trɛvul ejɛnt", "Ofr sɛrvis",
+            "Nɔda aktiviti", "Mek mi akawnt"
+        ]
+    }
+
+    textes = dict(zip(
+        cles_textes,
+        traductions_inscription.get(
+            langue, traductions_inscription["fr"]
+        )
+    ))
+
 
     return HTMLResponse("""
     <h1>__TITRE__</h1>
@@ -354,15 +530,54 @@ def inscription(request: Request):
 
 
 
+
 @app.post("/inscription", response_class=HTMLResponse)
 def creer_compte(
+    request: Request,
     nom: str = Form(...),
     email: str = Form(...),
     mot_de_passe: str = Form(...),
     activites: list[str] = Form(default=[])
 ):
+    langue = obtenir_langue(request)
+
+    messages = {
+        "fr": ("Compte créé ! Vérifie ton email pour confirmer ton inscription.",
+               "Erreur lors de l'inscription : "),
+        "en": ("Account created! Check your email to confirm your registration.",
+               "Registration error: "),
+        "es": ("¡Cuenta creada! Revisa tu correo electrónico para confirmar tu registro.",
+               "Error durante el registro: "),
+        "de": ("Konto erstellt! Überprüfe deine E-Mail, um deine Registrierung zu bestätigen.",
+               "Fehler bei der Registrierung: "),
+        "it": ("Account creato! Controlla la tua email per confermare la registrazione.",
+               "Errore durante la registrazione: "),
+        "pt": ("Conta criada! Verifique seu email para confirmar seu cadastro.",
+               "Erro durante o cadastro: "),
+        "zh": ("账户已创建！请检查您的电子邮件以确认注册。",
+               "注册时出错："),
+        "ar": ("تم إنشاء الحساب! تحقق من بريدك الإلكتروني لتأكيد التسجيل.",
+               "حدث خطأ أثناء التسجيل: "),
+        "sw": ("Akaunti imeundwa! Angalia barua pepe yako ili kuthibitisha usajili.",
+               "Hitilafu wakati wa kujisajili: "),
+        "ha": ("An ƙirƙiri asusu! Duba imel ɗinka don tabbatar da rajista.",
+               "Kuskure yayin rajista: "),
+        "yo": ("A ti ṣẹ̀dá àkọọ́lẹ̀! Ṣàyẹ̀wò ímeèlì rẹ láti jẹ́rìí ìforúkọsílẹ̀.",
+               "Àṣìṣe nígbà ìforúkọsílẹ̀: "),
+        "ff": ("Konte sosaaɓii! Ƴeewto email maa ngam tabbitinde winnditagol maa.",
+               "Juumre e winnditagol: "),
+        "wo": ("Konto bi sos na! Seetal sa email ngir dëggal sa bindu.",
+               "Njumte ci bindu: "),
+        "bm": ("Jatebɔ daminɛna! I ka email lajɛ walasa ka i ka sɛbɛnni dafa.",
+               "Fili kɛra sɛbɛnni kɔnɔ: "),
+        "kri": ("Akawnt don! Chɛk yu email fɔ konfɔm yu rɛjistreshɔn.",
+                "Ɛrɔ na rɛjistreshɔn: ")
+    }
+
+    message = messages.get(langue, messages["fr"])
+
     try:
-        resultat = supabase.auth.sign_up({
+        supabase.auth.sign_up({
             "email": email,
             "password": mot_de_passe,
             "options": {
@@ -373,31 +588,88 @@ def creer_compte(
             }
         })
 
-        return HTMLResponse(
-            "Compte créé ! Vérifie ton email pour confirmer ton inscription."
-        )
+        return HTMLResponse(message[0])
 
     except Exception as e:
+        erreur = html_lib.escape(str(e))
         return HTMLResponse(
-            f"Erreur lors de l'inscription : {html_lib.escape(str(e))}",
+            message[1] + erreur,
             status_code=400
         )
+
+
 
 
 @app.get("/connexion", response_class=HTMLResponse)
 def page_connexion(request: Request):
     langue = obtenir_langue(request)
 
-    if langue == "en":
-        titre = "MY BUSINESS GLOBAL Login"
-        email = "Email address"
-        mot_de_passe = "Password"
-        bouton = "Log in"
-    else:
-        titre = "Connexion MY BUSINESS GLOBAL"
-        email = "Adresse email"
-        mot_de_passe = "Mot de passe"
-        bouton = "Se connecter"
+    traductions = {
+        "fr": [
+            "Connexion MY BUSINESS", "Adresse email",
+            "Mot de passe", "Se connecter"
+        ],
+        "en": [
+            "MY BUSINESS Login", "Email address",
+            "Password", "Log in"
+        ],
+        "es": [
+            "Iniciar sesión en MY BUSINESS", "Correo electrónico",
+            "Contraseña", "Iniciar sesión"
+        ],
+        "de": [
+            "MY BUSINESS Anmeldung", "E-Mail-Adresse",
+            "Passwort", "Anmelden"
+        ],
+        "it": [
+            "Accesso a MY BUSINESS", "Indirizzo email",
+            "Password", "Accedi"
+        ],
+        "pt": [
+            "Entrar no MY BUSINESS", "Endereço de email",
+            "Palavra-passe", "Entrar"
+        ],
+        "zh": [
+            "登录 MY BUSINESS", "电子邮箱",
+            "密码", "登录"
+        ],
+        "ar": [
+            "تسجيل الدخول إلى MY BUSINESS", "البريد الإلكتروني",
+            "كلمة المرور", "تسجيل الدخول"
+        ],
+        "sw": [
+            "Ingia kwenye MY BUSINESS", "Barua pepe",
+            "Nenosiri", "Ingia"
+        ],
+        "ha": [
+            "Shiga MY BUSINESS", "Adireshin imel",
+            "Kalmar sirri", "Shiga"
+        ],
+        "yo": [
+            "Wọlé sí MY BUSINESS", "Àdírẹ́sì ímeèlì",
+            "Ọ̀rọ̀ aṣínà", "Wọlé"
+        ],
+        "ff": [
+            "Naato e MY BUSINESS", "Ñiiɓirde email",
+            "Finnde", "Naato"
+        ],
+        "wo": [
+            "Duggu ci MY BUSINESS", "Adres email",
+            "Baatu sirri", "Duggu"
+        ],
+        "bm": [
+            "Don MY BUSINESS kɔnɔ", "Email adrɛsi",
+            "Sɛgɛsɛgɛlan", "Don"
+        ],
+        "kri": [
+            "Lɔgin na MY BUSINESS", "Email adres",
+            "Paswod", "Lɔgin"
+        ]
+    }
+
+    textes = traductions.get(langue, traductions["fr"])
+
+    titre, email, mot_de_passe, bouton = textes
 
     return HTMLResponse("""
     <h1>__TITRE__</h1>
@@ -415,14 +687,86 @@ def page_connexion(request: Request):
     ))
 
 
+
+
 @app.post("/connexion", response_class=HTMLResponse)
 def connecter_utilisateur(
     request: Request,
     email: str = Form(...),
     mot_de_passe: str = Form(...)
 ):
+    langue = obtenir_langue(request)
+
+    messages = {
+        "fr": (
+            "Connexion réussie ! Bienvenue sur MY BUSINESS.",
+            "Email ou mot de passe incorrect."
+        ),
+        "en": (
+            "Login successful! Welcome to MY BUSINESS.",
+            "Incorrect email or password."
+        ),
+        "es": (
+            "¡Inicio de sesión exitoso! Bienvenido a MY BUSINESS.",
+            "Correo electrónico o contraseña incorrectos."
+        ),
+        "de": (
+            "Anmeldung erfolgreich! Willkommen bei MY BUSINESS.",
+            "E-Mail oder Passwort falsch."
+        ),
+        "it": (
+            "Accesso riuscito! Benvenuto su MY BUSINESS.",
+            "Email o password non corretti."
+        ),
+        "pt": (
+            "Login realizado com sucesso! Bem-vindo ao MY BUSINESS.",
+            "Email ou palavra-passe incorretos."
+        ),
+        "zh": (
+            "登录成功！欢迎使用 MY BUSINESS。",
+            "电子邮箱或密码不正确。"
+        ),
+        "ar": (
+            "تم تسجيل الدخول بنجاح! مرحبًا بك في MY BUSINESS.",
+            "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+        ),
+        "sw": (
+            "Umeingia kwa mafanikio! Karibu MY BUSINESS.",
+            "Barua pepe au nenosiri si sahihi."
+        ),
+        "ha": (
+            "An shiga cikin nasara! Barka da zuwa MY BUSINESS.",
+            "Adireshin imel ko kalmar sirri ba daidai ba ce."
+        ),
+        "yo": (
+            "O ti wọlé dáadáa! Káàbọ̀ sí MY BUSINESS.",
+            "Àdírẹ́sì ímeèlì tàbí ọ̀rọ̀ aṣínà kò tọ́."
+        ),
+        "ff": (
+            "Naato e jam! A jaɓɓaama e MY BUSINESS.",
+            "Email walla finnde ndee moƴƴaani."
+        ),
+        "wo": (
+            "Duggu nañu la! Dalal ak jàmm ci MY BUSINESS.",
+            "Adres email walla baatu sirri bi baaxul."
+        ),
+        "bm": (
+            "I don MY BUSINESS kɔnɔ ka ɲɛ!",
+            "Email walima sɛgɛsɛgɛlan tɛ ɲɛ."
+        ),
+        "kri": (
+            "Yu don lɔgin! Wɛlkɔm na MY BUSINESS.",
+            "Email ɔ paswod nɔ gɔd."
+        )
+    }
+
+    traduction = messages.get(langue, messages["fr"])
+
     try:
-        client_auth = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
+        client_auth = create_client(
+            SUPABASE_URL,
+            SUPABASE_SECRET_KEY
+        )
 
         resultat = client_auth.auth.sign_in_with_password({
             "email": email,
@@ -438,54 +782,499 @@ def connecter_utilisateur(
             resultat.user.user_metadata or {}
         ).get("activites", [])
 
-        if obtenir_langue(request) == "en":
-            message = "Login successful! Welcome to MY BUSINESS GLOBAL."
-        else:
-            message = "Connexion réussie ! Bienvenue sur MY BUSINESS GLOBAL."
-
-        return HTMLResponse(f"<h2>{message}</h2>")
+        return HTMLResponse(
+            f"<h2>{html_lib.escape(traduction[0])}</h2>"
+        )
 
     except Exception:
-        if obtenir_langue(request) == "en":
-            message = "Incorrect email or password."
-        else:
-            message = "Email ou mot de passe incorrect."
+        return HTMLResponse(
+            html_lib.escape(traduction[1]),
+            status_code=401
+        )
 
-        return HTMLResponse(message, status_code=401)
       
 @app.get("/mon-compte", response_class=HTMLResponse)
 def mon_compte(request: Request):
     
+    langue = obtenir_langue(request)
+
+    traductions_compte = {
+        "fr": {
+            "lang": "fr", "titre": "Mon compte",
+            "photo": "Ma photo de profil",
+            "ajouter_photo": "Ajouter ma photo",
+            "informations": "Mes informations",
+            "nom": "Nom", "email": "Email",
+            "pays": "Pays", "telephone": "Téléphone",
+            "activites": "Mes activités sur MY BUSINESS",
+            "modifier": "Modifier mon profil",
+            "nom_complet": "Nom complet",
+            "numero": "Numéro de téléphone",
+            "choix": "Vous pouvez choisir plusieurs activités.",
+            "enregistrer": "Enregistrer les modifications",
+            "deconnexion": "Se déconnecter",
+            "verifie": "Vendeur vérifié",
+            "non_verifie": "Vérification vendeur non approuvée",
+            "administration": "Administration MY BUSINESS",
+            "panneau": "Accéder au panneau administrateur",
+            "connexion": "Tu dois te connecter.",
+            "se_connecter": "Se connecter",
+            "non_renseigne": "Non renseigné",
+            "acheteur": "Acheteur",
+            "vendeur": "Vendeur de produits",
+            "immobilier": "Immobilier",
+            "voyage": "Agent de voyage",
+            "services": "Prestataire de services",
+            "autre": "Autre"
+        },
+        "en": {
+            "lang": "en", "titre": "My account",
+            "photo": "My profile photo",
+            "ajouter_photo": "Add my photo",
+            "informations": "My information",
+            "nom": "Name", "email": "Email",
+            "pays": "Country", "telephone": "Phone",
+            "activites": "My activities on MY BUSINESS",
+            "modifier": "Edit my profile",
+            "nom_complet": "Full name",
+            "numero": "Phone number",
+            "choix": "You can choose several activities.",
+            "enregistrer": "Save changes",
+            "deconnexion": "Log out",
+            "verifie": "Verified seller",
+            "non_verifie": "Seller verification not approved",
+            "administration": "MY BUSINESS Administration",
+            "panneau": "Access the admin panel",
+            "connexion": "You must log in.",
+            "se_connecter": "Log in",
+            "non_renseigne": "Not provided",
+            "acheteur": "Buyer",
+            "vendeur": "Product seller",
+            "immobilier": "Real estate",
+            "voyage": "Travel agent",
+            "services": "Service provider",
+            "autre": "Other"
+        },
+        "es": {
+            "lang": "es", "titre": "Mi cuenta",
+            "photo": "Mi foto de perfil",
+            "ajouter_photo": "Añadir mi foto",
+            "informations": "Mi información",
+            "nom": "Nombre", "email": "Correo electrónico",
+            "pays": "País", "telephone": "Teléfono",
+            "activites": "Mis actividades en MY BUSINESS",
+            "modifier": "Editar mi perfil",
+            "nom_complet": "Nombre completo",
+            "numero": "Número de teléfono",
+            "choix": "Puede elegir varias actividades.",
+            "enregistrer": "Guardar cambios",
+            "deconnexion": "Cerrar sesión",
+            "verifie": "Vendedor verificado",
+            "non_verifie": "Verificación del vendedor no aprobada",
+            "administration": "Administración de MY BUSINESS",
+            "panneau": "Acceder al panel de administración",
+            "connexion": "Debes iniciar sesión.",
+            "se_connecter": "Iniciar sesión",
+            "non_renseigne": "No indicado",
+            "acheteur": "Comprador",
+            "vendeur": "Vendedor de productos",
+            "immobilier": "Inmobiliaria",
+            "voyage": "Agente de viajes",
+            "services": "Proveedor de servicios",
+            "autre": "Otro"
+        },
+        "de": {
+            "lang": "de", "titre": "Mein Konto",
+            "photo": "Mein Profilbild",
+            "ajouter_photo": "Mein Foto hinzufügen",
+            "informations": "Meine Informationen",
+            "nom": "Name", "email": "E-Mail",
+            "pays": "Land", "telephone": "Telefon",
+            "activites": "Meine Aktivitäten bei MY BUSINESS",
+            "modifier": "Mein Profil bearbeiten",
+            "nom_complet": "Vollständiger Name",
+            "numero": "Telefonnummer",
+            "choix": "Sie können mehrere Aktivitäten auswählen.",
+            "enregistrer": "Änderungen speichern",
+            "deconnexion": "Abmelden",
+            "verifie": "Verifizierter Verkäufer",
+            "non_verifie": "Verkäuferverifizierung nicht genehmigt",
+            "administration": "MY BUSINESS Verwaltung",
+            "panneau": "Zum Admin-Bereich",
+            "connexion": "Sie müssen sich anmelden.",
+            "se_connecter": "Anmelden",
+            "non_renseigne": "Nicht angegeben",
+            "acheteur": "Käufer",
+            "vendeur": "Produktverkäufer",
+            "immobilier": "Immobilien",
+            "voyage": "Reisevermittler",
+            "services": "Dienstleister",
+            "autre": "Andere"
+        },
+        "it": {
+            "lang": "it", "titre": "Il mio account",
+            "photo": "La mia foto profilo",
+            "ajouter_photo": "Aggiungi la mia foto",
+            "informations": "Le mie informazioni",
+            "nom": "Nome", "email": "Email",
+            "pays": "Paese", "telephone": "Telefono",
+            "activites": "Le mie attività su MY BUSINESS",
+            "modifier": "Modifica il mio profilo",
+            "nom_complet": "Nome completo",
+            "numero": "Numero di telefono",
+            "choix": "Puoi scegliere più attività.",
+            "enregistrer": "Salva modifiche",
+            "deconnexion": "Esci",
+            "verifie": "Venditore verificato",
+            "non_verifie": "Verifica del venditore non approvata",
+            "administration": "Amministrazione MY BUSINESS",
+            "panneau": "Accedi al pannello amministratore",
+            "connexion": "Devi accedere.",
+            "se_connecter": "Accedi",
+            "non_renseigne": "Non specificato",
+            "acheteur": "Acquirente",
+            "vendeur": "Venditore di prodotti",
+            "immobilier": "Immobiliare",
+            "voyage": "Agente di viaggio",
+            "services": "Fornitore di servizi",
+            "autre": "Altro"
+        },
+        "pt": {
+            "lang": "pt", "titre": "Minha conta",
+            "photo": "Minha foto de perfil",
+            "ajouter_photo": "Adicionar minha foto",
+            "informations": "Minhas informações",
+            "nom": "Nome", "email": "Email",
+            "pays": "País", "telephone": "Telefone",
+            "activites": "Minhas atividades no MY BUSINESS",
+            "modifier": "Editar meu perfil",
+            "nom_complet": "Nome completo",
+            "numero": "Número de telefone",
+            "choix": "Pode escolher várias atividades.",
+            "enregistrer": "Guardar alterações",
+            "deconnexion": "Terminar sessão",
+            "verifie": "Vendedor verificado",
+            "non_verifie": "Verificação do vendedor não aprovada",
+            "administration": "Administração MY BUSINESS",
+            "panneau": "Aceder ao painel de administração",
+            "connexion": "Você precisa entrar.",
+            "se_connecter": "Entrar",
+            "non_renseigne": "Não informado",
+            "acheteur": "Comprador",
+            "vendeur": "Vendedor de produtos",
+            "immobilier": "Imobiliário",
+            "voyage": "Agente de viagens",
+            "services": "Prestador de serviços",
+            "autre": "Outro"
+        },
+        "zh": {
+            "lang": "zh", "titre": "我的账户",
+            "photo": "我的头像",
+            "ajouter_photo": "添加我的照片",
+            "informations": "我的信息",
+            "nom": "姓名", "email": "电子邮箱",
+            "pays": "国家", "telephone": "电话",
+            "activites": "我在 MY BUSINESS 的活动",
+            "modifier": "编辑我的个人资料",
+            "nom_complet": "全名",
+            "numero": "电话号码",
+            "choix": "您可以选择多项活动。",
+            "enregistrer": "保存更改",
+            "deconnexion": "退出登录",
+            "verifie": "已验证卖家",
+            "non_verifie": "卖家验证尚未通过",
+            "administration": "MY BUSINESS 管理",
+            "panneau": "进入管理员面板",
+            "connexion": "您必须先登录。",
+            "se_connecter": "登录",
+            "non_renseigne": "未填写",
+            "acheteur": "买家",
+            "vendeur": "产品卖家",
+            "immobilier": "房地产",
+            "voyage": "旅行代理",
+            "services": "服务提供者",
+            "autre": "其他"
+        },
+        "ar": {
+            "lang": "ar", "titre": "حسابي",
+            "photo": "صورتي الشخصية",
+            "ajouter_photo": "إضافة صورتي",
+            "informations": "معلوماتي",
+            "nom": "الاسم", "email": "البريد الإلكتروني",
+            "pays": "البلد", "telephone": "الهاتف",
+            "activites": "أنشطتي على MY BUSINESS",
+            "modifier": "تعديل ملفي الشخصي",
+            "nom_complet": "الاسم الكامل",
+            "numero": "رقم الهاتف",
+            "choix": "يمكنك اختيار عدة أنشطة.",
+            "enregistrer": "حفظ التغييرات",
+            "deconnexion": "تسجيل الخروج",
+            "verifie": "بائع موثّق",
+            "non_verifie": "لم تتم الموافقة على التحقق من البائع",
+            "administration": "إدارة MY BUSINESS",
+            "panneau": "الدخول إلى لوحة الإدارة",
+            "connexion": "يجب تسجيل الدخول.",
+            "se_connecter": "تسجيل الدخول",
+            "non_renseigne": "غير محدد",
+            "acheteur": "مشتري",
+            "vendeur": "بائع منتجات",
+            "immobilier": "عقارات",
+            "voyage": "وكيل سفر",
+            "services": "مقدم خدمات",
+            "autre": "أخرى"
+        },
+        "sw": {
+            "lang": "sw", "titre": "Akaunti yangu",
+            "photo": "Picha yangu ya wasifu",
+            "ajouter_photo": "Ongeza picha yangu",
+            "informations": "Taarifa zangu",
+            "nom": "Jina", "email": "Barua pepe",
+            "pays": "Nchi", "telephone": "Simu",
+            "activites": "Shughuli zangu kwenye MY BUSINESS",
+            "modifier": "Hariri wasifu wangu",
+            "nom_complet": "Jina kamili",
+            "numero": "Nambari ya simu",
+            "choix": "Unaweza kuchagua shughuli kadhaa.",
+            "enregistrer": "Hifadhi mabadiliko",
+            "deconnexion": "Ondoka",
+            "verifie": "Muuzaji amethibitishwa",
+            "non_verifie": "Uthibitishaji wa muuzaji haujaidhinishwa",
+            "administration": "Usimamizi wa MY BUSINESS",
+            "panneau": "Fungua paneli ya msimamizi",
+            "connexion": "Lazima uingie.",
+            "se_connecter": "Ingia",
+            "non_renseigne": "Haijawekwa",
+            "acheteur": "Mnunuzi",
+            "vendeur": "Muuzaji wa bidhaa",
+            "immobilier": "Mali isiyohamishika",
+            "voyage": "Wakala wa usafiri",
+            "services": "Mtoa huduma",
+            "autre": "Nyingine"
+        },
+        "ha": {
+            "lang": "ha", "titre": "Asusuna",
+            "photo": "Hoton bayanin martaba na",
+            "ajouter_photo": "Ƙara hotona",
+            "informations": "Bayanaina",
+            "nom": "Suna", "email": "Imel",
+            "pays": "Ƙasa", "telephone": "Waya",
+            "activites": "Ayyukana a MY BUSINESS",
+            "modifier": "Gyara bayanin martabata",
+            "nom_complet": "Cikakken suna",
+            "numero": "Lambar waya",
+            "choix": "Za ka iya zaɓar ayyuka da yawa.",
+            "enregistrer": "Ajiye canje-canje",
+            "deconnexion": "Fita",
+            "verifie": "An tabbatar da mai sayarwa",
+            "non_verifie": "Ba a amince da tantance mai sayarwa ba",
+            "administration": "Gudanar da MY BUSINESS",
+            "panneau": "Buɗe sashen gudanarwa",
+            "connexion": "Dole ne ka shiga.",
+            "se_connecter": "Shiga",
+            "non_renseigne": "Ba a bayar ba",
+            "acheteur": "Mai saya",
+            "vendeur": "Mai sayar da kaya",
+            "immobilier": "Gidaje da filaye",
+            "voyage": "Wakilin tafiye-tafiye",
+            "services": "Mai ba da sabis",
+            "autre": "Wani"
+        },
+        "yo": {
+            "lang": "yo", "titre": "Àkọọ́lẹ̀ mi",
+            "photo": "Fọ́tò àwòrán mi",
+            "ajouter_photo": "Fi fọ́tò mi kún",
+            "informations": "Ìwífún mi",
+            "nom": "Orúkọ", "email": "Ímeèlì",
+            "pays": "Orílẹ̀-èdè", "telephone": "Fóònù",
+            "activites": "Àwọn iṣẹ́ mi lórí MY BUSINESS",
+            "modifier": "Ṣàtúnṣe àkọọ́lẹ̀ mi",
+            "nom_complet": "Orúkọ kíkún",
+            "numero": "Nọ́mbà fóònù",
+            "choix": "O lè yan ọ̀pọ̀lọpọ̀ iṣẹ́.",
+            "enregistrer": "Fi àwọn àyípadà pamọ́",
+            "deconnexion": "Jáde",
+            "verifie": "Olùtajà tí a fìdí rẹ̀ múlẹ̀",
+            "non_verifie": "A kò tíì fọwọ́ sí ìjẹ́rìí olùtajà",
+            "administration": "Ìṣàkóso MY BUSINESS",
+            "panneau": "Wọlé sí pánẹ́ẹ̀lì alákóso",
+            "connexion": "O gbọ́dọ̀ wọlé.",
+            "se_connecter": "Wọlé",
+            "non_renseigne": "A kò sọ",
+            "acheteur": "Olùrà",
+            "vendeur": "Olùtajà ọjà",
+            "immobilier": "Ilé àti ilẹ̀",
+            "voyage": "Aṣojú ìrìnàjò",
+            "services": "Olùpèsè iṣẹ́",
+            "autre": "Mìíràn"
+        },
+        "ff": {
+            "lang": "ff", "titre": "Konte am",
+            "photo": "Natal am",
+            "ajouter_photo": "Ɓeydu natal am",
+            "informations": "Kumpital am",
+            "nom": "Innde", "email": "Email",
+            "pays": "Leydi", "telephone": "Telefon",
+            "activites": "Golle am e MY BUSINESS",
+            "modifier": "Waylu profil am",
+            "nom_complet": "Innde timmunde",
+            "numero": "Tonngoode telefon",
+            "choix": "A waawi suɓaade golle keewɗe.",
+            "enregistrer": "Danndu bayle ɗee",
+            "deconnexion": "Yaltu",
+            "verifie": "Yeeyɗo ƴeewtaama",
+            "non_verifie": "Ƴeewtagol yeeyɗo jaɓaaka",
+            "administration": "Yuɓɓinde MY BUSINESS",
+            "panneau": "Naato e bannge jiiloowo",
+            "connexion": "Aɗa foti naatde.",
+            "se_connecter": "Naato",
+            "non_renseigne": "Hollitaaka",
+            "acheteur": "Soodotooɗo",
+            "vendeur": "Yeeyɗo jawdi",
+            "immobilier": "Cuuɗi e leeso",
+            "voyage": "Jannginoowo jahaangal",
+            "services": "Hokkuɗo carwe",
+            "autre": "Goɗɗum"
+        },
+        "wo": {
+            "lang": "wo", "titre": "Sama konto",
+            "photo": "Sama nataal profil",
+            "ajouter_photo": "Yokk sama nataal",
+            "informations": "Sama xibaar",
+            "nom": "Tur", "email": "Email",
+            "pays": "Réew", "telephone": "Telefon",
+            "activites": "Sama liggéey ci MY BUSINESS",
+            "modifier": "Soppi sama profil",
+            "nom_complet": "Tur wu mat",
+            "numero": "Nimero telefon",
+            "choix": "Mën nga tànn ay liggéey yu bari.",
+            "enregistrer": "Denc soppi yi",
+            "deconnexion": "Génn",
+            "verifie": "Jaaykat bu ñu seet",
+            "non_verifie": "Ñu nanguwul seetlu jaaykat bi",
+            "administration": "Saytu MY BUSINESS",
+            "panneau": "Duggu ci pano admin",
+            "connexion": "War nga duggu.",
+            "se_connecter": "Duggu",
+            "non_renseigne": "Tëralewul",
+            "acheteur": "Jëndkat",
+            "vendeur": "Jaaykat jumtukaay",
+            "immobilier": "Kër ak suuf",
+            "voyage": "Agentu tukki",
+            "services": "Joxkat serwiis",
+            "autre": "Beneen"
+        },
+        "bm": {
+            "lang": "bm", "titre": "N ka jatebɔ",
+            "photo": "N ka profil nata",
+            "ajouter_photo": "N ka nata fara",
+            "informations": "N ka kunnafoniw",
+            "nom": "Tɔgɔ", "email": "Email",
+            "pays": "Jamana", "telephone": "Telefɔni",
+            "activites": "N ka baara MY BUSINESS kɔnɔ",
+            "modifier": "N ka profil yɛlɛma",
+            "nom_complet": "Tɔgɔ dafalen",
+            "numero": "Telefɔni nimɔrɔ",
+            "choix": "I bɛ se ka baara caman sugandi.",
+            "enregistrer": "Yɛlɛma dɔn",
+            "deconnexion": "Bɔ",
+            "verifie": "Feerebaa sɛgɛsɛgɛra",
+            "non_verifie": "Feerebaa sɛgɛsɛgɛ ma dafa",
+            "administration": "MY BUSINESS ɲɛnabɔ",
+            "panneau": "Don ɲɛnabɔ baarakɛyɔrɔ la",
+            "connexion": "I ka don.",
+            "se_connecter": "Don",
+            "non_renseigne": "Ma sɛbɛn",
+            "acheteur": "Sanbaa",
+            "vendeur": "Feerebaa",
+            "immobilier": "So ni dugukolo",
+            "voyage": "Tukɛli agent",
+            "services": "Baara di",
+            "autre": "Wɛrɛ"
+        },
+        "kri": {
+            "lang": "kri", "titre": "Mi akawnt",
+            "photo": "Mi profail foto",
+            "ajouter_photo": "Add mi foto",
+            "informations": "Mi infɔmeshɔn",
+            "nom": "Nem", "email": "Email",
+            "pays": "Kɔntri", "telephone": "Fɔn",
+            "activites": "Mi aktiviti dɛn na MY BUSINESS",
+            "modifier": "Ɛdit mi profail",
+            "nom_complet": "Ful nem",
+            "numero": "Fɔn nɔmba",
+            "choix": "Yu kin chuz plenti aktiviti.",
+            "enregistrer": "Sev chenj dɛn",
+            "deconnexion": "Lɔgɔt",
+            "verifie": "Vɛrifaid sɛla",
+            "non_verifie": "Dɛn nɔ aproov sɛla vɛrifikeshɔn",
+            "administration": "MY BUSINESS Administréshɔn",
+            "panneau": "Gɔ insaid admin panɛl",
+            "connexion": "Yu fɔ lɔgin.",
+            "se_connecter": "Lɔgin",
+            "non_renseigne": "Nɔ gi",
+            "acheteur": "Bayɛ",
+            "vendeur": "Prodɔkt sɛla",
+            "immobilier": "Os ɛn lɛn",
+            "voyage": "Trɛvul ejɛnt",
+            "services": "Sɛrvis provayda",
+            "autre": "Nɔda"
+        }
+    }
+
+    textes = traductions_compte.get(
+        langue, traductions_compte["fr"]
+    )
+
+    
     user_id = request.session.get("user_id")
     email = request.session.get("user_email")
     nom = request.session.get("user_nom")
-    activites = request.session.get("user_activites", [])
+    activites = request.session.get("user_activites") or []
+
+    if not isinstance(activites, list):
+        activites = []
+
+    
+    correspondance_activites = {
+        "Acheteur": "acheteur",
+        "Vendeur de produits": "vendeur",
+        "Immobilier": "immobilier",
+        "Agent de voyage": "voyage",
+        "Prestataire de services": "services",
+        "Autre": "autre"
+    }
 
     activites_html = ", ".join(
-        html_lib.escape(str(a)) for a in activites
-    ) if activites else "Aucune activité renseignée"
+        html_lib.escape(
+            textes.get(
+                correspondance_activites.get(a, ""),
+                str(a)
+            )
+        )
+        for a in activites
+    ) if activites else textes["non_renseigne"]
 
-    options_activites = [
-        "Acheteur",
-        "Vendeur de produits",
-        "Immobilier",
-        "Agent de voyage",
-        "Prestataire de services",
-        "Autre"
-    ]
+    options_activites = list(correspondance_activites.keys())
 
     cases_activites_html = ""
 
     for activite in options_activites:
         coche = "checked" if activite in activites else ""
+        libelle = textes[
+            correspondance_activites[activite]
+        ]
+
         cases_activites_html += (
             f'<label><input type="checkbox" name="activites" '
-            f'value="{activite}" {coche}> {activite}</label><br>'
+            f'value="{html_lib.escape(activite, quote=True)}" '
+            f'{coche}> {html_lib.escape(libelle)}</label><br>'
         )
+
 
     if not user_id:
         return HTMLResponse(
-            '<h2>Tu dois te connecter.</h2><a href="/connexion">Se connecter</a>',
+            f"<h2>{html_lib.escape(textes['connexion'])}</h2>"
+            f"<a href='/connexion'>{html_lib.escape(textes['se_connecter'])}</a>",
             status_code=401
         )
 
@@ -508,21 +1297,21 @@ def mon_compte(request: Request):
 
     statut_verification_html = (
         '<p style="color:#16803c;font-weight:bold;">'
-        '✓ Vendeur vérifié</p>'
+        f'✓ {html_lib.escape(textes["verifie"])}</p>'
         if vendeur_verifie
         else
         '<p style="color:#b7791f;font-weight:bold;">'
-        'Vérification vendeur non approuvée</p>'
+        f'{html_lib.escape(textes["non_verifie"])}</p>'
     )
 
     admin_html = ""
 
     if verifier_admin(request):
-        admin_html = """
+        admin_html = f"""
         <div class="card">
-            <h2>Administration MY BUSINESS</h2>
+            <h2>{html_lib.escape(textes['administration'])}</h2>
             <a href="/admin">
-                Accéder au panneau administrateur
+                {html_lib.escape(textes['panneau'])}
             </a>
         </div>
         """
@@ -530,11 +1319,11 @@ def mon_compte(request: Request):
     return HTMLResponse(
         f"""
         <!DOCTYPE html>
-        <html lang="fr">
+        <html lang="{textes['lang']}">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Mon compte - MY BUSINESS GLOBAL</title>
+            <title>{textes['titre']} - MY BUSINESS</title>
             <style>
                 body {{
                     margin: 0;
@@ -603,60 +1392,60 @@ def mon_compte(request: Request):
                 }}
             </style>
         </head>
-        <body>
+        <body dir="{'rtl' if langue == 'ar' else 'ltr'}">
             <div class="container">
                 <div class="header">
                     <div class="avatar">{avatar_html}</div>
-                    <h1>Mon compte</h1>
+                    <h1>{textes['titre']}</h1>
                     <p>MY BUSINESS GLOBAL</p>
                 </div>
                 <div class="card">
-    <h2>Ma photo de profil</h2>
+    <h2>{textes['photo']}</h2>
     <form action="/profil/photo" method="post" enctype="multipart/form-data">
         <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
-        <button type="submit">Ajouter ma photo</button>
+        <button type="submit">{textes['ajouter_photo']}</button>
     </form>
 </div>
 
                 <div class="card">
-                    <h2>Mes informations</h2>
+                    <h2>{textes['informations']}</h2>
                     {statut_verification_html}
-                    <p><strong>Nom :</strong></p>
-                    <p class="info">{html_lib.escape(str(nom or 'Non renseigné'))}</p>
+                    <p><strong>{textes['nom']} :</strong></p>
+                    <p class="info">{html_lib.escape(str(nom or textes['non_renseigne']))}</p>
 
-                    <p><strong>Email :</strong></p>
+                    <p><strong>{textes['email']} :</strong></p>
                     <p class="info">{html_lib.escape(str(email or ''))}</p>
 
-                    <p><strong>Pays :</strong></p>
-                    <p class="info">{pays or 'Non renseigné'}</p>
+                    <p><strong>{textes['pays']} :</strong></p>
+                    <p class="info">{pays or html_lib.escape(textes['non_renseigne'])}</p>
 
-                    <p><strong>Téléphone :</strong></p>
-                    <p class="info">{telephone or 'Non renseigné'}</p>
-                    <p><strong>Mes activités sur MY BUSINESS GLOBAL :</strong></p>
+                    <p><strong>{textes['telephone']} :</strong></p>
+                    <p class="info">{telephone or html_lib.escape(textes['non_renseigne'])}</p>
+                    <p><strong>{textes['activites']} :</strong></p>
                     <p class="info">{activites_html}</p>
                 </div>
 
                 <div class="card">
-                    <h2>Modifier mon profil</h2>
+                    <h2>{textes['modifier']}</h2>
                     
 <form action="/profil/modifier" method="post">
-    <label>Nom complet</label>
+    <label>{textes['nom_complet']}</label>
     <input type="text" name="nom_complet"
            value="{html_lib.escape(str(nom or ''))}" required>
 
-    <label>Pays</label>
+    <label>{textes['pays']}</label>
     <input type="text" name="pays"
-           value="{pays}" required>
+           value="{html_lib.escape(str(pays or ''), quote=True)}" required>
 
-    <label>Numéro de téléphone</label>
+    <label>{textes['numero']}</label>
     <input type="tel" name="telephone"
-           value="{telephone}" required>
-           <h3>Mes activités sur MY BUSINESS GLOBAL</h3>
-<p>Vous pouvez choisir plusieurs activités.</p>
+           value="{html_lib.escape(str(telephone or ''), quote=True)}" required>
+           <h3>{textes['activites']}</h3>
+<p>{textes['choix']}</p>
 {cases_activites_html}
 <br>
 
-    <button type="submit">Enregistrer les modifications</button>
+    <button type="submit">{textes['enregistrer']}</button>
 </form>
 
                 </div>
@@ -665,8 +1454,8 @@ def mon_compte(request: Request):
                 <div class="card">
                     <form action="/deconnexion" method="post">
                         <button class="logout" type="submit">
-                            Se déconnecter
-                        </button>
+    {textes['deconnexion']}
+</button>
                     </form>
                 </div>
             </div>
@@ -1141,6 +1930,22 @@ def modifier_profil(
 
     if not user_id:
         return RedirectResponse("/connexion", status_code=303)
+    activites_autorisees = [
+        "Acheteur",
+        "Vendeur de produits",
+        "Immobilier",
+        "Agent de voyage",
+        "Prestataire de services",
+        "Autre"
+    ]
+
+    if any(a not in activites_autorisees for a in activites):
+        return HTMLResponse(
+            "Activité non autorisée.",
+            status_code=400
+        )
+
+    activites = list(dict.fromkeys(activites))
 
     try:
         client_profil.table("profiles").upsert({
@@ -1199,7 +2004,7 @@ async def ajouter_photo_profil(
 
         contenu_photo = await photo.read()
 
-        if len(contenu_photo) > 5 * 1024 * 1024:
+        if not contenu_photo or len(contenu_photo) > 5 * 1024 * 1024:
             return HTMLResponse(
                 "La photo ne doit pas dépasser 5 Mo.",
                 status_code=400
