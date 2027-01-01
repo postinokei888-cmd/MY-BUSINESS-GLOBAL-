@@ -5931,6 +5931,7 @@ def details_produit(identifiant: int, request: Request):
     
     dictionnaires_traductions_page = {
         "fr": {
+            "parcelle": "Parcelle",
             "véhicules": "Véhicules", "vêtement": "Vêtement",
             "maison": "Maison", "cosmétique": "Cosmétique",
             "alimentation": "Alimentation", "électronique": "Électronique",
@@ -5939,6 +5940,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "Sierra Leone"
         },
         "en": {
+            "parcelle": "Land",
             "véhicules": "Vehicles", "vêtement": "Clothing",
             "maison": "Home", "cosmétique": "Cosmetics",
             "alimentation": "Food", "électronique": "Electronics",
@@ -5947,6 +5949,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "Sierra Leone"
         },
         "es": {
+            "parcelle": "Terreno",
             "véhicules": "Vehículos", "vêtement": "Ropa",
             "maison": "Hogar", "cosmétique": "Cosméticos",
             "alimentation": "Alimentos", "électronique": "Electrónica",
@@ -5955,6 +5958,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "Sierra Leona"
         },
         "pt": {
+            "parcelle": "Terreno",
             "véhicules": "Veículos", "vêtement": "Roupas",
             "maison": "Casa", "cosmétique": "Cosméticos",
             "alimentation": "Alimentos", "électronique": "Eletrônicos",
@@ -5963,6 +5967,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "Serra Leoa"
         },
         "de": {
+            "parcelle": "Grundstück",
             "véhicules": "Fahrzeuge", "vêtement": "Kleidung",
             "maison": "Haus", "cosmétique": "Kosmetik",
             "alimentation": "Lebensmittel", "électronique": "Elektronik",
@@ -5971,6 +5976,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "Sierra Leone"
         },
         "it": {
+            "parcelle": "Terreno",
             "véhicules": "Veicoli", "vêtement": "Abbigliamento",
             "maison": "Casa", "cosmétique": "Cosmetici",
             "alimentation": "Alimentari", "électronique": "Elettronica",
@@ -5979,6 +5985,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "Sierra Leone"
         },
         "zh": {
+            "parcelle": "土地",
             "véhicules": "车辆", "vêtement": "服装",
             "maison": "家居", "cosmétique": "化妆品",
             "alimentation": "食品", "électronique": "电子产品",
@@ -5987,6 +5994,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "塞拉利昂"
         },
         "ar": {
+            "parcelle": "قطعة أرض",
             "véhicules": "مركبات", "vêtement": "ملابس",
             "maison": "المنزل", "cosmétique": "مستحضرات التجميل",
             "alimentation": "مواد غذائية", "électronique": "إلكترونيات",
@@ -5995,6 +6003,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "سيراليون"
         },
         "sw": {
+            "parcelle": "Kiwanja",
             "véhicules": "Magari", "vêtement": "Nguo",
             "maison": "Nyumba", "cosmétique": "Vipodozi",
             "alimentation": "Vyakula", "électronique": "Elektroniki",
@@ -6003,6 +6012,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "Sierra Leone"
         },
         "ha": {
+            "parcelle": "Fili",
             "véhicules": "Motoci", "vêtement": "Tufafi",
             "maison": "Gida", "cosmétique": "Kayan kwalliya",
             "alimentation": "Abinci", "électronique": "Kayan lantarki",
@@ -6011,6 +6021,7 @@ def details_produit(identifiant: int, request: Request):
             "sierra leone": "Sierra Leone"
         },
         "yo": {
+            "parcelle": "Ilẹ̀",
             "véhicules": "Awọn ọkọ", "vêtement": "Aṣọ",
             "maison": "Ilé", "cosmétique": "Ọjà ìtọ́jú ẹwà",
             "alimentation": "Oúnjẹ", "électronique": "Ẹ̀rọ itanna",
@@ -6018,11 +6029,62 @@ def details_produit(identifiant: int, request: Request):
             "occasion": "Ti a ti lo", "guinée": "Guinea",
             "sierra leone": "Sierra Leone"
         },
-        "ff": {},
-        "wo": {},
-        "bm": {},
-        "kri": {}
-    }
+        "ff": {
+            "parcelle": "Leeso",
+            "véhicules": "Loriiji",
+            "vêtement": "Kolte",
+            "maison": "Galle",
+            "cosmétique": "Kayan moƴƴi",
+            "alimentation": "Ñaamdu",
+            "électronique": "Kayan elektrik",
+            "accessoires": "Kayan ɓeydude",
+            "neuf": "Kesum",
+            "occasion": "Huutaama",
+            "guinée": "Gine",
+            "sierra leone": "Siera Leon"
+        },
+        "wo": {
+            "parcelle": "Suuf",
+            "véhicules": "Woto yi",
+            "vêtement": "Yére",
+            "maison": "Kër",
+            "cosmétique": "Lépp lu rafetlu",
+            "alimentation": "Lekkal",
+            "électronique": "Aparey elektronic",
+            "accessoires": "Yëf yu mottali",
+            "neuf": "Bees",
+            "occasion": "Jëfandikoo nañu ko",
+            "guinée": "Gine",
+            "sierra leone": "Siera Leon"
+        },
+        "bm": {
+            "parcelle": "Foroba",
+            "véhicules": "Wotɔriw",
+            "vêtement": "Finiw",
+            "maison": "So",
+            "cosmétique": "Joli kɛlan",
+            "alimentation": "Dumuni",
+            "électronique": "Elektronikiw",
+            "accessoires": "Fɛn wɛrɛw",
+            "neuf": "Kura",
+            "occasion": "Baara kɛra a la",
+            "guinée": "Gine",
+            "sierra leone": "Siera Leon"
+        },
+        "kri": {
+            "parcelle": "Land",
+            "véhicules": "Motokas",
+            "vêtement": "Klos",
+            "maison": "Os",
+            "cosmétique": "Beauty products",
+            "alimentation": "Food",
+            "électronique": "Electronic products",
+            "accessoires": "Accessories",
+            "neuf": "Nyu",
+            "occasion": "Yus",
+            "guinée": "Guinea",
+            "sierra leone": "Sierra Leone"
+        }
 
     traductions_page = dictionnaires_traductions_page.get(
         langue_cible, dictionnaires_traductions_page["fr"]
@@ -6816,7 +6878,6 @@ def details_produit(identifiant: int, request: Request):
     }
 
     valeurs_ff = {
-        "voiture": "Moto",
         "moto": "Moto",
         "camion": "Kamiyoŋ",
         "essence": "Esans",
@@ -6973,20 +7034,12 @@ def details_produit(identifiant: int, request: Request):
             # Traduction des valeurs
             valeur_cle = valeur_affichee.lower()
 
-            if anglais:
-                valeur_affichee = valeurs_en.get(
-                    valeur_cle, valeur_affichee
-                )
+            valeur_traduite = valeurs_langue.get(
+                valeur_cle
+            )
 
-            elif espagnol:
-                valeur_affichee = valeurs_es.get(
-                    valeur_cle, valeur_affichee
-                )
-
-            elif langue_cible == "de":
-                valeur_affichee = valeurs_de.get(
-                    valeur_cle, valeur_affichee
-                )
+            if valeur_traduite:
+                valeur_affichee = valeur_traduite
 
             elif langue_cible != "fr":
                 valeur_affichee = traduire_texte(
@@ -7026,14 +7079,19 @@ def details_produit(identifiant: int, request: Request):
                 f"<p><strong>{libelle_securise} :</strong> "
                 f"{valeur_securisee}</p>"
             )
+    # Galerie : conserver les URL originales pour JavaScript
     urls_galerie = []
 
-    if photo:
-        urls_galerie.append(photo)
+    photo_galerie = str(produit.get("photo") or "").strip()
+
+    if photo_galerie:
+        urls_galerie.append(photo_galerie)
 
     for url_photo in photos_supplementaires[:8]:
-        url_securisee = html_lib.escape(str(url_photo), quote=True)
-        urls_galerie.append(url_securisee)
+        url_originale = str(url_photo or "").strip()
+
+        if url_originale:
+            urls_galerie.append(url_originale)
 
     galerie_html = ""
 
@@ -7041,8 +7099,10 @@ def details_produit(identifiant: int, request: Request):
         galerie_html = '<div style="display:flex;flex-wrap:wrap;gap:10px;">'
 
         for index, url in enumerate(urls_galerie):
+            url_securisee = html_lib.escape(url, quote=True)
+
             galerie_html += f"""
-                <img src="{url}"
+                <img src="{url_securisee}"
                      onclick="ouvrirGalerie({index})"
                      style="width:150px;height:120px;object-fit:cover;
                             border-radius:10px;cursor:pointer;">
