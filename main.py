@@ -6080,6 +6080,28 @@ def details_produit(identifiant: int, request: Request):
         "oui": "Sí",
         "non": "No"
     }
+    valeurs_de = {
+        "voiture": "Auto",
+        "moto": "Motorrad",
+        "camion": "Lkw",
+        "essence": "Benzin",
+        "diesel": "Diesel",
+        "électrique": "Elektrisch",
+        "manuelle": "Schaltgetriebe",
+        "automatique": "Automatik",
+        "neuf": "Neu",
+        "occasion": "Gebraucht",
+        "très bon état": "Sehr guter Zustand",
+        "bon état": "Guter Zustand",
+        "mauvais état": "Schlechter Zustand",
+        "guinée": "Guinea",
+        "sierra leone": "Sierra Leone",
+        "homme": "Herren",
+        "femme": "Damen",
+        "mixte": "Unisex",
+        "oui": "Ja",
+        "non": "Nein"
+    }
 
     caracteristiques_html = ""
 
