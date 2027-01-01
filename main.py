@@ -2042,19 +2042,168 @@ async def ajouter_photo_profil(
         )
         
 @app.get("/vendeur/{vendeur_id}", response_class=HTMLResponse)
-def profil_public_vendeur(vendeur_id: str):
+def profil_public_vendeur(vendeur_id: str, request: Request):
+    langue = obtenir_langue(request)
+    traductions_vendeur = {
+        "fr": {
+            "vendeur": "Vendeur",
+            "verifie": "✓ Vendeur vérifié",
+            "annonces": "Les annonces du vendeur",
+            "aucune": "Aucune annonce publiée.",
+            "voir": "Voir l'annonce",
+            "retour": "Retour au marché",
+"introuvable": "Vendeur introuvable.",
+"erreur": "Impossible de charger le profil du vendeur."
+        },
+        "en": {
+            "vendeur": "Seller",
+            "verifie": "✓ Verified seller",
+            "annonces": "Seller's listings",
+            "aucune": "No listings published.",
+            "voir": "View listing",
+            "retour": "Back to marketplace",
+"introuvable": "Seller not found.",
+"erreur": "Unable to load seller profile."
+        },
+        "es": {
+            "vendeur": "Vendedor",
+            "verifie": "✓ Vendedor verificado",
+            "annonces": "Anuncios del vendedor",
+            "aucune": "No hay anuncios publicados.",
+            "voir": "Ver anuncio",
+            "retour": "Volver al mercado",
+"introuvable": "Vendedor no encontrado.",
+"erreur": "No se pudo cargar el perfil del vendedor."
+        },
+        "de": {
+            "vendeur": "Verkäufer",
+            "verifie": "✓ Verifizierter Verkäufer",
+            "annonces": "Angebote des Verkäufers",
+            "aucune": "Keine Angebote veröffentlicht.",
+            "voir": "Angebot ansehen",
+            "introuvable": "Verkäufer nicht gefunden.",
+"erreur": "Das Verkäuferprofil konnte nicht geladen werden."
+        },
+        "it": {
+            "vendeur": "Venditore",
+            "verifie": "✓ Venditore verificato",
+            "annonces": "Annunci del venditore",
+            "aucune": "Nessun annuncio pubblicato.",
+            "voir": "Visualizza annuncio",
+            "introuvable": "Venditore non trovato.",
+"erreur": "Impossibile caricare il profilo del venditore."
+        },
+        "pt": {
+            "vendeur": "Vendedor",
+            "verifie": "✓ Vendedor verificado",
+            "annonces": "Anúncios do vendedor",
+            "aucune": "Nenhum anúncio publicado.",
+            "voir": "Ver anúncio",
+            "introuvable": "Vendedor não encontrado.",
+"erreur": "Não foi possível carregar o perfil do vendedor."
+        },
+        "zh": {
+            "vendeur": "卖家",
+            "verifie": "✓ 已认证卖家",
+            "annonces": "卖家的商品",
+            "aucune": "暂无发布的商品。",
+            "voir": "查看商品",
+            "introuvable": "未找到卖家。",
+"erreur": "无法加载卖家资料。"
+        },
+        "ar": {
+            "vendeur": "البائع",
+            "verifie": "✓ بائع موثّق",
+            "annonces": "إعلانات البائع",
+            "aucune": "لا توجد إعلانات منشورة.",
+            "voir": "عرض الإعلان",
+            "introuvable": "لم يتم العثور على البائع.",
+"erreur": "تعذر تحميل ملف البائع."
+        },
+        "sw": {
+            "vendeur": "Muuzaji",
+            "verifie": "✓ Muuzaji aliyethibitishwa",
+            "annonces": "Matangazo ya muuzaji",
+            "aucune": "Hakuna matangazo yaliyochapishwa.",
+            "voir": "Tazama tangazo",
+            "introuvable": "Muuzaji hakupatikana.",
+"erreur": "Imeshindwa kupakia wasifu wa muuzaji."
+        },
+        "ha": {
+            "vendeur": "Mai sayarwa",
+            "verifie": "✓ Tabbataccen mai sayarwa",
+            "annonces": "Tallace-tallacen mai sayarwa",
+            "aucune": "Babu tallace-tallace.",
+            "voir": "Duba talla",
+            "introuvable": "Ba a sami mai sayarwa ba.",
+"erreur": "An kasa buɗe bayanan mai sayarwa."
+        },
+        "yo": {
+            "vendeur": "Olùtajà",
+            "verifie": "✓ Olùtajà tí a fìdí rẹ̀ múlẹ̀",
+            "annonces": "Àwọn ọjà olùtajà",
+            "aucune": "Kò sí ọjà tí a tẹ̀ jáde.",
+            "voir": "Wo ọjà",
+            "introuvable": "A kò rí olùtajà náà.",
+"erreur": "A kò lè ṣí àkọọlẹ olùtajà náà."
+        },
+        "ff": {
+            "vendeur": "Jannginoowo",
+            "verifie": "✓ Jannginoowo ƴeewtaango",
+            "annonces": "Jaayte jannginoowo",
+            "aucune": "Alaa jaayte bayyinaande.",
+            "voir": "Yiylo jaaynde",
+            "introuvable": "Jannginoowo on yiytaaka.",
+"erreur": "Horiima udditde profil jannginoowo."
+        },
+        "wo": {
+            "vendeur": "Jaaykat",
+            "verifie": "✓ Jaaykat buñ dëggal",
+            "annonces": "Jaay yi jaaykat bi",
+            "aucune": "Amul jaay buñ siiwal.",
+            "voir": "Xool jaay bi",
+            "introuvable": "Gisagul jaaykat bi.",
+"erreur": "Manul yebbi profil jaaykat bi."
+        },
+        "bm": {
+            "vendeur": "Feerela",
+            "verifie": "✓ Feerela min sɛgɛsɛgɛra",
+            "annonces": "Feerela ka feereliw",
+            "aucune": "Feereli si bɔra.",
+            "voir": "Feereli lajɛ",
+            "introuvable": "Feerela ma sɔrɔ.",
+"erreur": "Feerela ka profil ma dayɛlɛ."
+        },
+        "kri": {
+            "vendeur": "Seller",
+            "verifie": "✓ Verified seller",
+            "annonces": "Seller dem listing dem",
+            "aucune": "No listing dem yet.",
+            "voir": "Look listing",
+            "introuvable": "We nor fayn di seller.",
+"erreur": "Noh able foh load di seller profile."
+        }
+    }
+
+    textes = traductions_vendeur.get(
+        langue,
+        traductions_vendeur["fr"]
+    )
     try:
         resultat = supabase.table("profiles").select(
             "full_name, avatar_url, country, seller_verified"
         ).eq("id", vendeur_id).execute()
 
         if not resultat.data:
-            return HTMLResponse("Vendeur introuvable.", status_code=404)
+            return HTMLResponse(
+                html_lib.escape(textes["introuvable"]),
+                status_code=404
+            )
 
         profil = resultat.data[0]
 
         nom = html_lib.escape(
-            str(profil.get("full_name") or "Vendeur")
+            str(profil.get("full_name") or textes["vendeur"])
         )
 
         pays = html_lib.escape(
@@ -2071,8 +2220,8 @@ def profil_public_vendeur(vendeur_id: str):
         )
 
         badge_html = (
-            '<p style="color:#1456a0;font-weight:bold;">'
-            '✓ Vendeur vérifié</p>'
+            f'<p style="color:#1456a0;font-weight:bold;">'
+            f'{html_lib.escape(textes["verifie"])}</p>'
             if vendeur_verifie else ""
         )
 
@@ -2122,15 +2271,17 @@ def profil_public_vendeur(vendeur_id: str):
                 <h3>{nom_produit}</h3>
                 <p>{prix} {devise}</p>
                 <p>{ville}</p>
-                <a href="/produit/{identifiant}">Voir l'annonce</a>
+                <a href="/produit/{identifiant}">{html_lib.escape(textes["voir"])}</a>
             </div>
             """
 
         if not annonces_html:
-            annonces_html = "<p>Aucune annonce publiée.</p>"
+            annonces_html = f"<p>{html_lib.escape(textes['aucune'])}</p>"
 
         return HTMLResponse(f"""
-            <div style="font-family:Arial;padding:20px;
+<div dir="{'rtl' if langue == 'ar' else 'ltr'}"
+     lang="{html_lib.escape(langue)}"
+     style="font-family:Arial;padding:20px;
                         background:#f4f7fb;min-height:100vh;">
                 <div style="background:white;padding:20px;
                             border-radius:12px;">
@@ -2140,17 +2291,17 @@ def profil_public_vendeur(vendeur_id: str):
                     <p>{pays}</p>
                 </div>
 
-                <h2>Les annonces du vendeur</h2>
+                <h2>{html_lib.escape(textes["annonces"])}</h2>
                 {annonces_html}
 
-                <a href="/market">Retour au marché</a>
+                <a href="/market">{html_lib.escape(textes["retour"])}</a>
             </div>
         """)
 
     except Exception as erreur:
         print("Erreur profil public vendeur :", repr(erreur))
         return HTMLResponse(
-            "Impossible de charger le profil du vendeur.",
+            html_lib.escape(textes["erreur"]),
             status_code=500
         )
 
