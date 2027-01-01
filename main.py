@@ -5679,35 +5679,137 @@ def details_produit(identifiant: int, request: Request):
         langue_cible
     )
     
-    if langue_cible == "en":
-        traductions_description = {
+    traductions_description = {
+        "en": {
             "très bon état": "Very good condition",
             "bon état": "Good condition",
             "mauvais état": "Poor condition",
             "excellent état": "Excellent condition",
             "neuf": "New",
             "occasion": "Used"
-        }
-
-        description_affichee = traductions_description.get(
-            description_originale.lower(),
-            description_affichee
-        )
-
-    elif langue_cible == "es":
-        traductions_description_es = {
+        },
+        "es": {
             "très bon état": "Muy buen estado",
             "bon état": "Buen estado",
             "mauvais état": "Mal estado",
             "excellent état": "Excelente estado",
             "neuf": "Nuevo",
             "occasion": "Usado"
+        },
+        "de": {
+            "très bon état": "Sehr guter Zustand",
+            "bon état": "Guter Zustand",
+            "mauvais état": "Schlechter Zustand",
+            "excellent état": "Ausgezeichneter Zustand",
+            "neuf": "Neu",
+            "occasion": "Gebraucht"
+        },
+        "it": {
+            "très bon état": "Ottime condizioni",
+            "bon état": "Buone condizioni",
+            "mauvais état": "Cattive condizioni",
+            "excellent état": "Condizioni eccellenti",
+            "neuf": "Nuovo",
+            "occasion": "Usato"
+        },
+        "pt": {
+            "très bon état": "Muito bom estado",
+            "bon état": "Bom estado",
+            "mauvais état": "Mau estado",
+            "excellent état": "Excelente estado",
+            "neuf": "Novo",
+            "occasion": "Usado"
+        },
+        "zh": {
+            "très bon état": "状况非常好",
+            "bon état": "状况良好",
+            "mauvais état": "状况较差",
+            "excellent état": "状况极佳",
+            "neuf": "全新",
+            "occasion": "二手"
+        },
+        "ar": {
+            "très bon état": "حالة جيدة جدا",
+            "bon état": "حالة جيدة",
+            "mauvais état": "حالة سيئة",
+            "excellent état": "حالة ممتازة",
+            "neuf": "جديد",
+            "occasion": "مستعمل"
+        },
+        "fr": {
+            "très bon état": "Très bon état",
+            "bon état": "Bon état",
+            "mauvais état": "Mauvais état",
+            "excellent état": "Excellent état",
+            "neuf": "Neuf",
+            "occasion": "Occasion"
+        },
+        "sw": {
+            "très bon état": "Hali nzuri sana",
+            "bon état": "Hali nzuri",
+            "mauvais état": "Hali mbaya",
+            "excellent état": "Hali bora",
+            "neuf": "Mpya",
+            "occasion": "Imetumika"
+        },
+        "ha": {
+            "très bon état": "Yanayi mai kyau sosai",
+            "bon état": "Yanayi mai kyau",
+            "mauvais état": "Yanayi mara kyau",
+            "excellent état": "Yanayi mai kyau kwarai",
+            "neuf": "Sabo",
+            "occasion": "An yi amfani da shi"
+        },
+        "yo": {
+            "très bon état": "Ipo ti o dara pupọ",
+            "bon état": "Ipo ti o dara",
+            "mauvais état": "Ipo ti ko dara",
+            "excellent état": "Ipo ti o tayọ",
+            "neuf": "Tuntun",
+            "occasion": "Ti a ti lo"
+        },
+        "ff": {
+            "très bon état": "Haal gollu moƴƴi no feewi",
+            "bon état": "Haal gollu moƴƴi",
+            "mauvais état": "Haal gollu boni",
+            "excellent état": "Haal gollu moƴƴi no feewi",
+            "neuf": "Kesum",
+            "occasion": "Huutaama"
+        },
+        "wo": {
+            "très bon état": "Jàmm ju baax lool",
+            "bon état": "Jàmm ju baax",
+            "mauvais état": "Jàmm ju bon",
+            "excellent état": "Jàmm ju rafet lool",
+            "neuf": "Bees",
+            "occasion": "Jëfandikoo nañu ko"
+        },
+        "bm": {
+            "très bon état": "Yɔrɔ ka ɲi kosɛbɛ",
+            "bon état": "Yɔrɔ ka ɲi",
+            "mauvais état": "Yɔrɔ ka jugu",
+            "excellent état": "Yɔrɔ ka ɲi kosɛbɛ",
+            "neuf": "Kura",
+            "occasion": "Baara kɛra a la"
+        },
+        "kri": {
+            "très bon état": "E dae in very good condition",
+            "bon état": "E dae in good condition",
+            "mauvais état": "E dae in bad condition",
+            "excellent état": "E dae in excellent condition",
+            "neuf": "Nyu",
+            "occasion": "Yus"
         }
+    }
 
-        description_affichee = traductions_description_es.get(
-            description_originale.lower(),
-            description_affichee
-        )
+    traduction_langue = traductions_description.get(
+        langue_cible, {}
+    )
+
+    description_affichee = traduction_langue.get(
+        description_originale.lower(),
+        description_affichee
+    )
 
 
     # Protection du texte affiché
@@ -6102,6 +6204,389 @@ def details_produit(identifiant: int, request: Request):
         "boite_vitesse": "Getriebe",
         "portes": "Anzahl der Türen"
     }
+    noms_champs_it = {
+        "superficie": "Superficie",
+        "type_terrain": "Tipo di terreno",
+        "document_foncier": "Documento fondiario",
+        "genre_vetement": "Genere",
+        "taille_vetement": "Taglia",
+        "couleur": "Colore",
+        "matiere": "Materiale",
+        "transaction_maison": "Tipo di transazione",
+        "chambres": "Camere da letto",
+        "salles_bain": "Bagni",
+        "salons": "Soggiorni",
+        "maison_superficie": "Superficie della casa",
+        "etages": "Piani",
+        "garage": "Garage",
+        "marque": "Marca",
+        "type_cosmetique": "Tipo di cosmetico",
+        "contenance": "Capacità",
+        "type_peau": "Tipo di pelle",
+        "expiration": "Data di scadenza",
+        "type_aliment": "Tipo di alimento",
+        "quantite": "Quantità",
+        "etat_aliment": "Stato dell'alimento",
+        "peremption": "Data di scadenza",
+        "conservation": "Conservazione",
+        "type_vehicule": "Tipo di veicolo",
+        "marque_vehicule": "Marca",
+        "modele_vehicule": "Modello",
+        "annee_vehicule": "Anno",
+        "kilometrage": "Chilometraggio",
+        "carburant": "Carburante",
+        "boite_vitesse": "Cambio",
+        "portes": "Numero di porte"
+    }
+
+    noms_champs_pt = {
+        "superficie": "Área",
+        "type_terrain": "Tipo de terreno",
+        "document_foncier": "Documento de propriedade",
+        "genre_vetement": "Gênero",
+        "taille_vetement": "Tamanho da roupa",
+        "couleur": "Cor",
+        "matiere": "Material",
+        "transaction_maison": "Tipo de transação",
+        "chambres": "Quartos",
+        "salles_bain": "Casas de banho",
+        "salons": "Salas de estar",
+        "maison_superficie": "Área da casa",
+        "etages": "Andares",
+        "garage": "Garagem",
+        "marque": "Marca",
+        "type_cosmetique": "Tipo de cosmético",
+        "contenance": "Capacidade",
+        "type_peau": "Tipo de pele",
+        "expiration": "Data de validade",
+        "type_aliment": "Tipo de alimento",
+        "quantite": "Quantidade",
+        "etat_aliment": "Estado do alimento",
+        "peremption": "Data de validade",
+        "conservation": "Conservação",
+        "type_vehicule": "Tipo de veículo",
+        "marque_vehicule": "Marca",
+        "modele_vehicule": "Modelo",
+        "annee_vehicule": "Ano",
+        "kilometrage": "Quilometragem",
+        "carburant": "Combustível",
+        "boite_vitesse": "Caixa de velocidades",
+        "portes": "Número de portas"
+    }
+
+    noms_champs_zh = {
+        "superficie": "面积",
+        "type_terrain": "土地类型",
+        "document_foncier": "土地文件",
+        "genre_vetement": "性别",
+        "taille_vetement": "服装尺码",
+        "couleur": "颜色",
+        "matiere": "材料",
+        "transaction_maison": "交易类型",
+        "chambres": "卧室",
+        "salles_bain": "浴室",
+        "salons": "客厅",
+        "maison_superficie": "房屋面积",
+        "etages": "楼层",
+        "garage": "车库",
+        "marque": "品牌",
+        "type_cosmetique": "化妆品类型",
+        "contenance": "容量",
+        "type_peau": "肤质",
+        "expiration": "到期日期",
+        "type_aliment": "食品类型",
+        "quantite": "数量",
+        "etat_aliment": "食品状态",
+        "peremption": "保质期",
+        "conservation": "保存方式",
+        "type_vehicule": "车辆类型",
+        "marque_vehicule": "品牌",
+        "modele_vehicule": "型号",
+        "annee_vehicule": "年份",
+        "kilometrage": "里程",
+        "carburant": "燃料",
+        "boite_vitesse": "变速箱",
+        "portes": "车门数量"
+    }
+
+    noms_champs_ar = {
+        "superficie": "المساحة",
+        "type_terrain": "نوع الأرض",
+        "document_foncier": "وثيقة الملكية",
+        "genre_vetement": "الجنس",
+        "taille_vetement": "مقاس الملابس",
+        "couleur": "اللون",
+        "matiere": "المادة",
+        "transaction_maison": "نوع المعاملة",
+        "chambres": "غرف النوم",
+        "salles_bain": "الحمامات",
+        "salons": "غرف المعيشة",
+        "maison_superficie": "مساحة المنزل",
+        "etages": "الطوابق",
+        "garage": "مرآب",
+        "marque": "العلامة التجارية",
+        "type_cosmetique": "نوع مستحضرات التجميل",
+        "contenance": "السعة",
+        "type_peau": "نوع البشرة",
+        "expiration": "تاريخ الانتهاء",
+        "type_aliment": "نوع الطعام",
+        "quantite": "الكمية",
+        "etat_aliment": "حالة الطعام",
+        "peremption": "تاريخ الصلاحية",
+        "conservation": "الحفظ",
+        "type_vehicule": "نوع المركبة",
+        "marque_vehicule": "العلامة التجارية",
+        "modele_vehicule": "الطراز",
+        "annee_vehicule": "السنة",
+        "kilometrage": "المسافة المقطوعة",
+        "carburant": "الوقود",
+        "boite_vitesse": "ناقل الحركة",
+        "portes": "عدد الأبواب"
+    }
+    noms_champs_sw = {
+        "superficie": "Eneo",
+        "type_terrain": "Aina ya ardhi",
+        "document_foncier": "Hati ya ardhi",
+        "genre_vetement": "Jinsia",
+        "taille_vetement": "Ukubwa wa nguo",
+        "couleur": "Rangi",
+        "matiere": "Nyenzo",
+        "transaction_maison": "Aina ya muamala",
+        "chambres": "Vyumba vya kulala",
+        "salles_bain": "Bafu",
+        "salons": "Sebule",
+        "maison_superficie": "Eneo la nyumba",
+        "etages": "Sakafu",
+        "garage": "Gereji",
+        "marque": "Chapa",
+        "type_cosmetique": "Aina ya vipodozi",
+        "contenance": "Ujazo",
+        "type_peau": "Aina ya ngozi",
+        "expiration": "Tarehe ya mwisho",
+        "type_aliment": "Aina ya chakula",
+        "quantite": "Kiasi",
+        "etat_aliment": "Hali ya chakula",
+        "peremption": "Tarehe ya mwisho wa matumizi",
+        "conservation": "Uhifadhi",
+        "type_vehicule": "Aina ya gari",
+        "marque_vehicule": "Chapa",
+        "modele_vehicule": "Muundo",
+        "annee_vehicule": "Mwaka",
+        "kilometrage": "Umbali uliosafiri",
+        "carburant": "Mafuta",
+        "boite_vitesse": "Gia",
+        "portes": "Idadi ya milango"
+    }
+
+    noms_champs_ha = {
+        "superficie": "Faɗin fili",
+        "type_terrain": "Nau'in fili",
+        "document_foncier": "Takardar fili",
+        "genre_vetement": "Jinsi",
+        "taille_vetement": "Girman kaya",
+        "couleur": "Launi",
+        "matiere": "Kayan da aka yi da shi",
+        "transaction_maison": "Nau'in ciniki",
+        "chambres": "Dakunan kwana",
+        "salles_bain": "Dakunan wanka",
+        "salons": "Dakunan zama",
+        "maison_superficie": "Faɗin gida",
+        "etages": "Benaye",
+        "garage": "Gidan mota",
+        "marque": "Alama",
+        "type_cosmetique": "Nau'in kayan kwalliya",
+        "contenance": "Adadi",
+        "type_peau": "Nau'in fata",
+        "expiration": "Ranar ƙarewa",
+        "type_aliment": "Nau'in abinci",
+        "quantite": "Yawa",
+        "etat_aliment": "Yanayin abinci",
+        "peremption": "Ranar karewa",
+        "conservation": "Adanawa",
+        "type_vehicule": "Nau'in abin hawa",
+        "marque_vehicule": "Alama",
+        "modele_vehicule": "Samfuri",
+        "annee_vehicule": "Shekara",
+        "kilometrage": "Nisan tafiya",
+        "carburant": "Man fetur",
+        "boite_vitesse": "Kayan sauya kaya",
+        "portes": "Yawan ƙofofi"
+    }
+
+    noms_champs_yo = {
+        "superficie": "Agbegbe",
+        "type_terrain": "Iru ilẹ",
+        "document_foncier": "Iwe ilẹ",
+        "genre_vetement": "Akọ tabi abo",
+        "taille_vetement": "Iwọn aṣọ",
+        "couleur": "Àwọ̀",
+        "matiere": "Ohun elo",
+        "transaction_maison": "Iru iṣowo",
+        "chambres": "Yàrá ìsùn",
+        "salles_bain": "Yàrá ìwẹ̀",
+        "salons": "Yàrá ìgbàlejò",
+        "maison_superficie": "Agbegbe ilé",
+        "etages": "Àwọn ilẹ̀",
+        "garage": "Garáàsì",
+        "marque": "Àmì",
+        "type_cosmetique": "Iru ohun ikunra",
+        "contenance": "Agbára",
+        "type_peau": "Iru awọ ara",
+        "expiration": "Ọjọ́ ìparí",
+        "type_aliment": "Iru oúnjẹ",
+        "quantite": "Iye",
+        "etat_aliment": "Ipò oúnjẹ",
+        "peremption": "Ọjọ́ ìparí lílò",
+        "conservation": "Ìpamọ́",
+        "type_vehicule": "Iru ọkọ",
+        "marque_vehicule": "Àmì",
+        "modele_vehicule": "Àwòṣe",
+        "annee_vehicule": "Ọdún",
+        "kilometrage": "Ìjìnnà tí ọkọ ti rìn",
+        "carburant": "Epo",
+        "boite_vitesse": "Jíjírí ọkọ",
+        "portes": "Iye ilẹ̀kùn"
+    }
+
+    noms_champs_ff = {
+        "superficie": "Ɓetol",
+        "type_terrain": "Fannu leydi",
+        "document_foncier": "Takarda leydi",
+        "genre_vetement": "Jinsi",
+        "taille_vetement": "Ɓetol kolte",
+        "couleur": "Noone",
+        "matiere": "Ngalu",
+        "transaction_maison": "Fannu julaagu",
+        "chambres": "Cuɓe ɗaanirde",
+        "salles_bain": "Cuɓe lootirde",
+        "salons": "Cuɓe jooɗorgal",
+        "maison_superficie": "Ɓetol suudu",
+        "etages": "Leƴƴi",
+        "garage": "Garas",
+        "marque": "Innde",
+        "type_cosmetique": "Fannu kosmetik",
+        "contenance": "Ɓetol",
+        "type_peau": "Fannu ɓanndu",
+        "expiration": "Ñalnde timmugol",
+        "type_aliment": "Fannu ñaamdu",
+        "quantite": "Ɓetol",
+        "etat_aliment": "Noone ñaamdu",
+        "peremption": "Ñalnde timmugol",
+        "conservation": "Reende",
+        "type_vehicule": "Fannu moto",
+        "marque_vehicule": "Innde",
+        "modele_vehicule": "Model",
+        "annee_vehicule": "Hitaande",
+        "kilometrage": "Yahdu",
+        "carburant": "Mootor",
+        "boite_vitesse": "Boîte vitesse",
+        "portes": "Limɗe dammbu"
+    }
+
+    noms_champs_wo = {
+        "superficie": "Wàll",
+        "type_terrain": "Xeetu suuf",
+        "document_foncier": "Kayitu suuf",
+        "genre_vetement": "Xeetu góor ak jigéen",
+        "taille_vetement": "Dayo yére",
+        "couleur": "Melo",
+        "matiere": "Mboolem",
+        "transaction_maison": "Xeetu jaayante",
+        "chambres": "Néegu nelaw",
+        "salles_bain": "Banqaasi sang",
+        "salons": "Néegu dal",
+        "maison_superficie": "Wàll kër",
+        "etages": "Etas",
+        "garage": "Garas",
+        "marque": "Màrk",
+        "type_cosmetique": "Xeetu kosmetik",
+        "contenance": "Dayo",
+        "type_peau": "Xeetu der",
+        "expiration": "Bés bu mu jeex",
+        "type_aliment": "Xeetu lekk",
+        "quantite": "Lim",
+        "etat_aliment": "Nekkinu lekk",
+        "peremption": "Bés bu mu jeex",
+        "conservation": "Denc",
+        "type_vehicule": "Xeetu woto",
+        "marque_vehicule": "Màrk",
+        "modele_vehicule": "Model",
+        "annee_vehicule": "At",
+        "kilometrage": "Dëgg-dëggu woto",
+        "carburant": "Kaarburã",
+        "boite_vitesse": "Boîte vitesse",
+        "portes": "Limub bunt"
+    }
+
+    noms_champs_bm = {
+        "superficie": "Yɔrɔ",
+        "type_terrain": "Dugukolo sugu",
+        "document_foncier": "Dugukolo sɛbɛn",
+        "genre_vetement": "Cɛya ni musoya",
+        "taille_vetement": "Fini bonya",
+        "couleur": "Joli",
+        "matiere": "Fɛn min na",
+        "transaction_maison": "Jaabi sugu",
+        "chambres": "Sunɔgɔso",
+        "salles_bain": "Ko so",
+        "salons": "Dònso",
+        "maison_superficie": "So yɔrɔ",
+        "etages": "San",
+        "garage": "Garasi",
+        "marque": "Tɔgɔ",
+        "type_cosmetique": "Kɔsmetiki sugu",
+        "contenance": "Dan",
+        "type_peau": "Nɔgɔ sugu",
+        "expiration": "Ban don",
+        "type_aliment": "Dumuni sugu",
+        "quantite": "Hakɛ",
+        "etat_aliment": "Dumuni cogoya",
+        "peremption": "Ban don",
+        "conservation": "Lakɔli",
+        "type_vehicule": "Mobili sugu",
+        "marque_vehicule": "Tɔgɔ",
+        "modele_vehicule": "Mɔdɛli",
+        "annee_vehicule": "San",
+        "kilometrage": "Yɔrɔ min mobili taama",
+        "carburant": "Gaz",
+        "boite_vitesse": "Vitɛsi boati",
+        "portes": "Dakun hakɛ"
+    }
+
+    noms_champs_kri = {
+        "superficie": "Big area",
+        "type_terrain": "Lan type",
+        "document_foncier": "Lan paper",
+        "genre_vetement": "Man or woman",
+        "taille_vetement": "Clothes size",
+        "couleur": "Kɔlɔ",
+        "matiere": "Matiɛri",
+        "transaction_maison": "Transaction type",
+        "chambres": "Bedrum dɛm",
+        "salles_bain": "Bafrum dɛm",
+        "salons": "Sitrum dɛm",
+        "maison_superficie": "Os area",
+        "etages": "Fulo dɛm",
+        "garage": "Garaj",
+        "marque": "Bran",
+        "type_cosmetique": "Kɔsmetik type",
+        "contenance": "Kɔntɛna",
+        "type_peau": "Skin type",
+        "expiration": "Expair date",
+        "type_aliment": "Fud type",
+        "quantite": "Kwanti",
+        "etat_aliment": "Fud kondishɔn",
+        "peremption": "Us date",
+        "conservation": "Kipin",
+        "type_vehicule": "Kain motor",
+        "marque_vehicule": "Bran",
+        "modele_vehicule": "Model",
+        "annee_vehicule": "Yia",
+        "kilometrage": "Kilomita",
+        "carburant": "Fyuɛl",
+        "boite_vitesse": "Giya bɔks",
+        "portes": "Dɔ dɛm"
+    }
 
     valeurs_en = {
         "voiture": "Car",
@@ -6169,6 +6654,279 @@ def details_produit(identifiant: int, request: Request):
         "oui": "Ja",
         "non": "Nein"
     }
+    valeurs_it = {
+        "voiture": "Auto",
+        "moto": "Motocicletta",
+        "camion": "Camion",
+        "essence": "Benzina",
+        "diesel": "Diesel",
+        "électrique": "Elettrico",
+        "manuelle": "Manuale",
+        "automatique": "Automatica",
+        "neuf": "Nuovo",
+        "occasion": "Usato",
+        "très bon état": "Ottime condizioni",
+        "bon état": "Buone condizioni",
+        "mauvais état": "Cattive condizioni",
+        "guinée": "Guinea",
+        "sierra leone": "Sierra Leone",
+        "homme": "Uomo",
+        "femme": "Donna",
+        "mixte": "Unisex",
+        "oui": "Sì",
+        "non": "No"
+    }
+
+    valeurs_pt = {
+        "voiture": "Carro",
+        "moto": "Motocicleta",
+        "camion": "Caminhão",
+        "essence": "Gasolina",
+        "diesel": "Diesel",
+        "électrique": "Elétrico",
+        "manuelle": "Manual",
+        "automatique": "Automática",
+        "neuf": "Novo",
+        "occasion": "Usado",
+        "très bon état": "Muito bom estado",
+        "bon état": "Bom estado",
+        "mauvais état": "Mau estado",
+        "guinée": "Guiné",
+        "sierra leone": "Serra Leoa",
+        "homme": "Homem",
+        "femme": "Mulher",
+        "mixte": "Unissex",
+        "oui": "Sim",
+        "non": "Não"
+    }
+
+    valeurs_zh = {
+        "voiture": "汽车",
+        "moto": "摩托车",
+        "camion": "卡车",
+        "essence": "汽油",
+        "diesel": "柴油",
+        "électrique": "电动",
+        "manuelle": "手动",
+        "automatique": "自动",
+        "neuf": "全新",
+        "occasion": "二手",
+        "très bon état": "状况非常好",
+        "bon état": "状况良好",
+        "mauvais état": "状况较差",
+        "guinée": "几内亚",
+        "sierra leone": "塞拉利昂",
+        "homme": "男士",
+        "femme": "女士",
+        "mixte": "男女通用",
+        "oui": "是",
+        "non": "否"
+    }
+
+    valeurs_ar = {
+        "voiture": "سيارة",
+        "moto": "دراجة نارية",
+        "camion": "شاحنة",
+        "essence": "بنزين",
+        "diesel": "ديزل",
+        "électrique": "كهربائي",
+        "manuelle": "يدوي",
+        "automatique": "أوتوماتيكي",
+        "neuf": "جديد",
+        "occasion": "مستعمل",
+        "très bon état": "حالة جيدة جدا",
+        "bon état": "حالة جيدة",
+        "mauvais état": "حالة سيئة",
+        "guinée": "غينيا",
+        "sierra leone": "سيراليون",
+        "homme": "رجال",
+        "femme": "نساء",
+        "mixte": "للجنسين",
+        "oui": "نعم",
+        "non": "لا"
+    }
+
+    valeurs_sw = {
+        "voiture": "Gari",
+        "moto": "Pikipiki",
+        "camion": "Lori",
+        "essence": "Petroli",
+        "diesel": "Dizeli",
+        "électrique": "Umeme",
+        "manuelle": "Mwongozo wa mkono",
+        "automatique": "Otomatiki",
+        "neuf": "Mpya",
+        "occasion": "Imetumika",
+        "très bon état": "Hali nzuri sana",
+        "bon état": "Hali nzuri",
+        "mauvais état": "Hali mbaya",
+        "guinée": "Guinea",
+        "sierra leone": "Sierra Leone",
+        "homme": "Wanaume",
+        "femme": "Wanawake",
+        "mixte": "Mchanganyiko",
+        "oui": "Ndiyo",
+        "non": "Hapana"
+    }
+
+    valeurs_ha = {
+        "voiture": "Mota",
+        "moto": "Babur",
+        "camion": "Motar kaya",
+        "essence": "Man fetur",
+        "diesel": "Diesel",
+        "électrique": "Na lantarki",
+        "manuelle": "Da hannu",
+        "automatique": "Na atomatik",
+        "neuf": "Sabo",
+        "occasion": "An yi amfani da shi",
+        "très bon état": "Yana cikin kyakkyawan yanayi",
+        "bon état": "Yana cikin yanayi mai kyau",
+        "mauvais état": "Yana cikin mummunan yanayi",
+        "guinée": "Gini",
+        "sierra leone": "Saliyo",
+        "homme": "Maza",
+        "femme": "Mata",
+        "mixte": "Na kowa",
+        "oui": "Eh",
+        "non": "A'a"
+    }
+
+    valeurs_yo = {
+        "voiture": "Ọkọ ayọkẹlẹ",
+        "moto": "Alupupu",
+        "camion": "Ọkọ nla",
+        "essence": "Epo petirolu",
+        "diesel": "Diesel",
+        "électrique": "Ina",
+        "manuelle": "Afọwọṣe",
+        "automatique": "Aifọwọyi",
+        "neuf": "Tuntun",
+        "occasion": "Ti a ti lo",
+        "très bon état": "Ipo ti o dara pupọ",
+        "bon état": "Ipo ti o dara",
+        "mauvais état": "Ipo ti ko dara",
+        "guinée": "Guinea",
+        "sierra leone": "Sierra Leone",
+        "homme": "Ọkunrin",
+        "femme": "Obinrin",
+        "mixte": "Fun gbogbo akọ ati abo",
+        "oui": "Bẹẹni",
+        "non": "Rara"
+    }
+
+    valeurs_ff = {
+        "voiture": "Moto",
+        "moto": "Moto",
+        "camion": "Kamiyoŋ",
+        "essence": "Esans",
+        "diesel": "Diesel",
+        "électrique": "Elektrik",
+        "manuelle": "Eɗan",
+        "automatique": "Otomatik",
+        "neuf": "Kesum",
+        "occasion": "Huutaama",
+        "très bon état": "Haal moƴƴi no feewi",
+        "bon état": "Haal moƴƴi",
+        "mauvais état": "Haal boni",
+        "guinée": "Gine",
+        "sierra leone": "Siera Leon",
+        "homme": "Gorko",
+        "femme": "Debbo",
+        "mixte": "Fuu",
+        "oui": "Eey",
+        "non": "Alaa"
+    }
+
+    valeurs_wo = {
+        "voiture": "Woto",
+        "moto": "Motosikal",
+        "camion": "Kamiyoŋ",
+        "essence": "Benzin",
+        "diesel": "Diesel",
+        "électrique": "Elektrik",
+        "manuelle": "Manuel",
+        "automatique": "Otomatik",
+        "neuf": "Bees",
+        "occasion": "Jëfandikoo nañu ko",
+        "très bon état": "Ci xaalis bu baax lool",
+        "bon état": "Ci xaalis bu baax",
+        "mauvais état": "Ci xaalis bu bon",
+        "guinée": "Gine",
+        "sierra leone": "Siera Leon",
+        "homme": "Góor",
+        "femme": "Jigéen",
+        "mixte": "Ñépp",
+        "oui": "Waaw",
+        "non": "Déedéet"
+    }
+
+    valeurs_bm = {
+        "voiture": "Wotɔri",
+        "moto": "Motosikili",
+        "camion": "Kamin",
+        "essence": "Benzini",
+        "diesel": "Diesel",
+        "électrique": "Elektriki",
+        "manuelle": "Maniyɛli",
+        "automatique": "Otɔmatik",
+        "neuf": "Kura",
+        "occasion": "Baara kɛra a la",
+        "très bon état": "A ka ɲi kosɛbɛ",
+        "bon état": "A ka ɲi",
+        "mauvais état": "A ka jugu",
+        "guinée": "Gine",
+        "sierra leone": "Siera Leon",
+        "homme": "Cɛ",
+        "femme": "Muso",
+        "mixte": "Cɛ ni muso",
+        "oui": "Ɔwɔ",
+        "non": "Ayi"
+    }
+
+    valeurs_kri = {
+        "voiture": "Motoka",
+        "moto": "Motobike",
+        "camion": "Lori",
+        "essence": "Petrol",
+        "diesel": "Diesel",
+        "électrique": "Electric",
+        "manuelle": "Manual",
+        "automatique": "Automatic",
+        "neuf": "Nyu",
+        "occasion": "Yus",
+        "très bon état": "In very good condition",
+        "bon état": "In good condition",
+        "mauvais état": "In bad condition",
+        "guinée": "Guinea",
+        "sierra leone": "Sierra Leone",
+        "homme": "Man",
+        "femme": "Woman",
+        "mixte": "For all",
+        "oui": "Yes",
+        "non": "No"
+    }
+    dictionnaires_noms_champs = {
+        "fr": noms_champs,
+        "en": noms_champs_en,
+        "es": noms_champs_es,
+        "de": noms_champs_de,
+        "it": noms_champs_it,
+        "pt": noms_champs_pt,
+        "zh": noms_champs_zh,
+        "ar": noms_champs_ar,
+        "sw": noms_champs_sw,
+        "ha": noms_champs_ha,
+        "yo": noms_champs_yo,
+        "ff": noms_champs_ff,
+        "wo": noms_champs_wo,
+        "bm": noms_champs_bm,
+        "kri": noms_champs_kri
+    }
+
+    noms_champs_langue = dictionnaires_noms_champs.get(
+        langue_cible
+    )
 
     caracteristiques_html = ""
 
@@ -6182,15 +6940,10 @@ def details_produit(identifiant: int, request: Request):
             libelle_affiche = libelle
 
             # Traduction des noms des caractéristiques
-            if anglais:
-                libelle_affiche = noms_champs_en.get(cle, libelle)
-
-            elif espagnol:
-                libelle_affiche = noms_champs_es.get(cle, libelle)
-
-            elif langue_cible == "de":
-                libelle_affiche = noms_champs_de.get(cle, libelle)
-
+            if noms_champs_langue:
+                libelle_affiche = noms_champs_langue.get(
+                    cle, libelle
+                )
             else:
                 libelle_affiche = traduire_texte(
                     libelle, "fr", langue_cible
@@ -6212,6 +6965,11 @@ def details_produit(identifiant: int, request: Request):
             elif langue_cible == "de":
                 valeur_affichee = valeurs_de.get(
                     valeur_cle, valeur_affichee
+                )
+
+            elif langue_cible != "fr":
+                valeur_affichee = traduire_texte(
+                    valeur_affichee, "fr", langue_cible
                 )
 
             # Préserver les marques, modèles et nombres
